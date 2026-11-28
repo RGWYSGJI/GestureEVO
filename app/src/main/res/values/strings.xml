@@ -540,6 +540,8 @@
     <string name="inspire_settings_default_link_open_desc">为指定网站设置固定打开应用</string>
     <string name="inspire_settings_link_radar_title">链接雷达</string>
     <string name="inspire_settings_link_radar_desc">指针靠近屏幕上的链接时高亮并显示打开目标，点击指针或悬停松手按规则跳转</string>
+    <string name="pointer_top_edge_panels_title">顶部松手打开系统面板</string>
+    <string name="pointer_top_edge_panels_summary">将指针移到屏幕顶部再松手，左侧打开通知中心，右侧打开控制中心。</string>
     <string name="link_radar_open_link">松手打开链接</string>
     <string name="link_radar_open_in">松手在 %1$s 中打开</string>
     <string name="link_radar_release_select">松手选择链接 · %1$d</string>

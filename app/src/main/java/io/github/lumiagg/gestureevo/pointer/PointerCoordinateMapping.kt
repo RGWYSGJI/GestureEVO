@@ -2,6 +2,11 @@ package io.github.lumiagg.gestureevo.pointer
 
 import io.github.lumiagg.gestureevo.utils.Point
 
+internal enum class PointerTopEdgePanel {
+    NOTIFICATIONS,
+    QUICK_SETTINGS,
+}
+
 /** Maps a touch-pad point into the full-screen pointer coordinate space. */
 internal data class PointerCoordinateMapping(
     val screenWidth: Int,
@@ -15,6 +20,12 @@ internal data class PointerCoordinateMapping(
         normalize(input.x, touchLeft, touchWidth) * screenWidth,
         normalize(input.y, touchTop, touchHeight) * screenHeight,
     )
+
+    fun topEdgePanel(point: Point, edgeHeight: Float): PointerTopEdgePanel? {
+        if (point.y !in 0f..edgeHeight) return null
+        return if (point.x < screenWidth / 2f) PointerTopEdgePanel.NOTIFICATIONS
+        else PointerTopEdgePanel.QUICK_SETTINGS
+    }
 
     private fun normalize(value: Float, origin: Int, size: Int): Float =
         ((value - origin) / size).coerceIn(0f, 1f)

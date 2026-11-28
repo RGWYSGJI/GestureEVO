@@ -6,6 +6,7 @@ import io.github.lumiagg.gestureevo.databinding.GestureActionPointerViewBinding
 
 import io.github.lumiagg.gestureevo.databinding.PointerFloatingViewBinding
 
+import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
@@ -32,6 +33,8 @@ import com.google.android.material.card.MaterialCardView
 import com.google.zxing.common.detector.MathUtils.distance
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
+import io.github.lumiagg.gestureevo.gesture.AccessibilityActionEvent
+import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceAccessibilityActionEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceInspireEvent
 import io.github.lumiagg.gestureevo.gesture.GestureManager.InteractionMode
 import io.github.lumiagg.gestureevo.gesture.GestureService
@@ -56,6 +59,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_ARROW_SPEED
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_WHEEL_SPEED
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_POINTER_TOUCH_AREA_OFFSET_DP
+import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_POINTER_TOP_EDGE_PANELS
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_SHOW_POINTER_TRAIL
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.Point
@@ -140,6 +144,7 @@ class PointerFloating(
     private var mouseWheelScrollRemainderPx = 0f
     private var mouseWheelFallbackJob: Job? = null
     private var pointerVisibleRequested = false
+    private var topEdgePanelsEnabled = false
 
     /** True while the pointer is controlled by the simulated mouse touch pad. */
     val isMouseMode: Boolean get() = mouseModeActive
@@ -406,6 +411,7 @@ class PointerFloating(
         pointerVisibleRequested = true
         ensureViewsAttached()
         updateTouchAreaConfig()
+        topEdgePanelsEnabled = context.settingsStore.readKey(KEY_POINTER_TOP_EDGE_PANELS, false)
         pointerManger.updatePointerColorConfig()
         pointerManger.updatePointerAppearanceConfig()
         highlightRectView.setStrokeColor(pointerManger.getPointerColor())
@@ -1721,8 +1727,20 @@ class PointerFloating(
                     }
                     trailView.clearTrail()
                 } else {
+                    val mapping = coordinateMapping()
                     val targetPoint = computePosition()
                     trailView.clearTrail()
+                    if (topEdgePanelsEnabled && !isLongPressRunning && mapping != null) {
+                        val panel = mapping.topEdgePanel(targetPoint, 24f.dp2px)
+                        if (panel != null) {
+                            val action = when (panel) {
+                                PointerTopEdgePanel.NOTIFICATIONS -> AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
+                                PointerTopEdgePanel.QUICK_SETTINGS -> AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
+                            }
+                            context.launch { produceAccessibilityActionEvent(AccessibilityActionEvent(action)) }
+                            return
+                        }
+                    }
                     Log.d(
                         "PointerFloating",
                         "handleActionUp: ${targetPoint.x}, ${targetPoint.y}"

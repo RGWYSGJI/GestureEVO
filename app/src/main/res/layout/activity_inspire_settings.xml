@@ -577,6 +577,19 @@
                             android:layout_height="wrap_content" />
                     </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
                     <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
+                        android:id="@+id/pointer_top_edge_panels_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowTitle="@string/pointer_top_edge_panels_title"
+                        app:settingsRowSummary="@string/pointer_top_edge_panels_summary"
+                    >
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/pointerTopEdgePanelsSwitch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
                         android:id="@+id/pointer_drag_mode_row"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

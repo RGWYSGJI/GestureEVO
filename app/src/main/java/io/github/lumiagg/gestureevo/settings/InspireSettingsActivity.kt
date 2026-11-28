@@ -92,6 +92,7 @@ class InspireSettingsActivity : AppCompatActivity() {
 
         const val KEY_POINTER_TOUCH_AREA_OFFSET_DP = "key_pointer_touch_area_offset_dp"
         const val KEY_ENABLE_POINTER_DRAG_MODE = "key_enable_pointer_drag_mode"
+        const val KEY_POINTER_TOP_EDGE_PANELS = "key_pointer_top_edge_panels"
         const val KEY_MOUSE_ARROW_SPEED = "key_mouse_arrow_speed"
         const val KEY_MOUSE_WHEEL_SPEED = "key_mouse_wheel_speed"
         const val KEY_PIN_POOL_DISPLAY_MODE = "key_pin_pool_display_mode"
@@ -214,6 +215,9 @@ class InspireSettingsActivity : AppCompatActivity() {
         )
 
         binding.screenContentLinkRadarSwitch.isChecked = settingsStore.readKey(KEY_SCREEN_CONTENT_LINK_RADAR, false)
+
+        binding.pointerTopEdgePanelsSwitch.isChecked =
+            settingsStore.readKey(KEY_POINTER_TOP_EDGE_PANELS, false)
 
         // Pointer trail
         binding.pointerTrailSwitch.isChecked =
@@ -521,6 +525,7 @@ class InspireSettingsActivity : AppCompatActivity() {
         )
 
         saveSwitchOnChange(binding.screenContentLinkRadarSwitch, KEY_SCREEN_CONTENT_LINK_RADAR)
+        saveSwitchOnChange(binding.pointerTopEdgePanelsSwitch, KEY_POINTER_TOP_EDGE_PANELS)
 
         binding.pinPoolModeRow.setOnClickListener {
             showPinPoolModeDialog()
