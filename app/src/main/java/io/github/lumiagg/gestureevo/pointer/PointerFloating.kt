@@ -373,6 +373,7 @@ class PointerFloating(
         const val TRAIL_STENCIL_GROWTH_DP = 10f
 
         /** Simulated mouse mode. */
+        const val TOP_EDGE_PANEL_HEIGHT_DP = 24f
         const val MOUSE_LONG_PRESS_DURATION_MS = 600L
         const val MOUSE_SCROLL_DURATION_MS = 260L
         const val MOUSE_SCROLL_REPEAT_DELAY_MS = 40L
@@ -1315,8 +1316,25 @@ class PointerFloating(
             }
         }
 
+        private fun consumeTopEdgePanel(point: Point): Boolean {
+            if (!topEdgePanelsEnabled) return false
+            val screenWidth = pointerFloatingView.width
+            if (screenWidth <= 0) return false
+            if (point.y !in 0f..TOP_EDGE_PANEL_HEIGHT_DP.dp2px) return false
+            val action = if (point.x < screenWidth / 2f) {
+                AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
+            } else {
+                AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
+            }
+            context.launch {
+                produceAccessibilityActionEvent(AccessibilityActionEvent(action))
+            }
+            return true
+        }
+
         private fun handleMouseTap() {
             if (mouseLongPressHoldActive) return
+            if (consumeTopEdgePanel(pointerCenter())) return
             pulseClickFeedback()
             val point = pointerCenter()
             // Match the normal pointer's tap path: click immediately after release, no
@@ -1727,19 +1745,10 @@ class PointerFloating(
                     }
                     trailView.clearTrail()
                 } else {
-                    val mapping = coordinateMapping()
                     val targetPoint = computePosition()
                     trailView.clearTrail()
-                    if (topEdgePanelsEnabled && !isLongPressRunning && mapping != null) {
-                        val panel = mapping.topEdgePanel(targetPoint, 24f.dp2px)
-                        if (panel != null) {
-                            val action = when (panel) {
-                                PointerTopEdgePanel.NOTIFICATIONS -> AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
-                                PointerTopEdgePanel.QUICK_SETTINGS -> AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
-                            }
-                            context.launch { produceAccessibilityActionEvent(AccessibilityActionEvent(action)) }
-                            return
-                        }
+                    if (!isLongPressRunning && consumeTopEdgePanel(targetPoint)) {
+                        return
                     }
                     Log.d(
                         "PointerFloating",
