@@ -415,6 +415,14 @@ class GestureAddActionActivity : AppCompatActivity() {
         configBinding.actionDualOpen.isVisible = (appOptions && params["pkg"] != null) || link?.isDualOpen == true
         configBinding.configureAction.isVisible = link?.actionType in CONFIGURABLE_ACTIONS
         configBinding.executionToggle.isVisible = link != null
+        updateActionDelay(configBinding, link)
+        if (link == null) configBinding.executionOptions.isVisible = false
+    }
+
+    private fun updateActionDelay(
+        configBinding: ActivityGestureAddActionConfigBinding,
+        link: GestureActionLink?,
+    ) {
         configBinding.actionDelay.isVisible = when (link?.actionType) {
             null, GestureActionType.NONE, GestureActionType.CLICK_THROUGH -> false
             GestureActionType.SHOW_ACTION_VIEW -> !selectTriggerActionMode
@@ -426,12 +434,18 @@ class GestureAddActionActivity : AppCompatActivity() {
         } else {
             getString(R.string.action_delay_title)
         }
-        if (link == null) configBinding.executionOptions.isVisible = false
+    }
+
+    private fun preservedDelayMs(
+        configBinding: ActivityGestureAddActionConfigBinding,
+        link: GestureActionLink,
+    ): Long {
+        val previous = parseValidLink(configBinding.actionLink.text.toString())
+        return previous?.takeIf { it.actionType == link.actionType }?.delayMs ?: 0
     }
 
     private fun commitAction(configBinding: ActivityGestureAddActionConfigBinding, link: GestureActionLink) {
-        val previous = parseValidLink(configBinding.actionLink.text.toString())
-        link.delayMs = previous?.takeIf { it.actionType == link.actionType }?.delayMs ?: 0
+        link.delayMs = preservedDelayMs(configBinding, link)
         if (configBinding == binding.shortAction && actionItem.iconType == IconType.OTHER) actionItem.name = null
         fillActionConfig(configBinding, link.buildLink())
         if (configBinding == binding.shortAction && !selectTriggerActionMode && !externalActionMode &&

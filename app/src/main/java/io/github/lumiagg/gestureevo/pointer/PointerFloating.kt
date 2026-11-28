@@ -1,11 +1,5 @@
 package io.github.lumiagg.gestureevo.pointer
 
-import io.github.lumiagg.gestureevo.databinding.PointerFloatingTouchViewBinding
-
-import io.github.lumiagg.gestureevo.databinding.GestureActionPointerViewBinding
-
-import io.github.lumiagg.gestureevo.databinding.PointerFloatingViewBinding
-
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.content.Context
@@ -20,18 +14,22 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.utils.widget.ImageFilterView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.doOnNextLayout
-import android.widget.FrameLayout
 import com.google.android.material.card.MaterialCardView
 import com.google.zxing.common.detector.MathUtils.distance
 import io.github.lumiagg.gestureevo.R
+import io.github.lumiagg.gestureevo.databinding.GestureActionPointerViewBinding
+import io.github.lumiagg.gestureevo.databinding.PointerFloatingTouchViewBinding
+import io.github.lumiagg.gestureevo.databinding.PointerFloatingViewBinding
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
 import io.github.lumiagg.gestureevo.gesture.AccessibilityActionEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceAccessibilityActionEvent
@@ -43,8 +41,8 @@ import io.github.lumiagg.gestureevo.gesture.TriggerSide
 import io.github.lumiagg.gestureevo.inspire.SmartSegmenter
 import io.github.lumiagg.gestureevo.inspire.resolveScreenContentRect
 import io.github.lumiagg.gestureevo.pointer.ui.HighlightRectView
-import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_POINTER_COLOR
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_POINTER_CLICK_FEEDBACK
+import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_POINTER_COLOR
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_POINTER_SHAPE
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_POINTER_SIZE
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.POINTER_SHAPE_ARROW
@@ -55,11 +53,10 @@ import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companio
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.POINTER_SIZE_MAX
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.POINTER_SIZE_MIN
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_ENABLE_POINTER_DRAG_MODE
-import android.view.accessibility.AccessibilityNodeInfo
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_ARROW_SPEED
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_WHEEL_SPEED
-import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_POINTER_TOUCH_AREA_OFFSET_DP
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_POINTER_TOP_EDGE_PANELS
+import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_POINTER_TOUCH_AREA_OFFSET_DP
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_SHOW_POINTER_TRAIL
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.Point
@@ -69,20 +66,6 @@ import io.github.lumiagg.gestureevo.utils.dp2px
 import io.github.lumiagg.gestureevo.utils.postOnMain
 import io.github.lumiagg.gestureevo.utils.readKey
 import io.github.lumiagg.gestureevo.utils.settingsStore
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import java.lang.ref.WeakReference
 import java.util.Collections
 import java.util.LinkedList
@@ -91,7 +74,20 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
-
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 class PointerFloating(
     private val context: GestureService,
@@ -372,8 +368,10 @@ class PointerFloating(
         const val TRAIL_STENCIL_MIN_DP = 4f
         const val TRAIL_STENCIL_GROWTH_DP = 10f
 
-        /** Simulated mouse mode. */
+        /** Height of the top-edge band that opens system panels. */
         const val TOP_EDGE_PANEL_HEIGHT_DP = 24f
+
+        /** Simulated mouse mode. */
         const val MOUSE_LONG_PRESS_DURATION_MS = 600L
         const val MOUSE_SCROLL_DURATION_MS = 260L
         const val MOUSE_SCROLL_REPEAT_DELAY_MS = 40L
@@ -1318,13 +1316,12 @@ class PointerFloating(
 
         private fun consumeTopEdgePanel(point: Point): Boolean {
             if (!topEdgePanelsEnabled) return false
-            val screenWidth = pointerFloatingView.width
-            if (screenWidth <= 0) return false
-            if (point.y !in 0f..TOP_EDGE_PANEL_HEIGHT_DP.dp2px) return false
-            val action = if (point.x < screenWidth / 2f) {
-                AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
-            } else {
-                AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
+            val panel = moveTouchHandler.coordinateMapping()
+                ?.topEdgePanel(point, TOP_EDGE_PANEL_HEIGHT_DP.dp2px)
+                ?: return false
+            val action = when (panel) {
+                PointerTopEdgePanel.NOTIFICATIONS -> AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
+                PointerTopEdgePanel.QUICK_SETTINGS -> AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
             }
             context.launch {
                 produceAccessibilityActionEvent(AccessibilityActionEvent(action))
