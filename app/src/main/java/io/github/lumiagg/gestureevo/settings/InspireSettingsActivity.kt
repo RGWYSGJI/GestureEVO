@@ -70,6 +70,7 @@ class InspireSettingsActivity : AppCompatActivity() {
         // Preference keys
         const val KEY_OCR_PRIORITY = "inspire_ocr_priority"
         const val KEY_INSPIRE_DOUBLE_CHECK = "key_inspire_double_check"
+        const val KEY_INSPIRE_HIGHLIGHT_SELECTION_TEXT = "key_inspire_highlight_selection_text"
         const val KEY_SCREEN_CONTENT_LINK_RADAR = "key_screen_content_link_radar"
         const val KEY_INSPIRE_SELECTION_VIBRATE = "key_inspire_selection_vibrate"
         const val KEY_INSPIRE_EDGE_BACK = "key_inspire_edge_back"
@@ -157,6 +158,9 @@ class InspireSettingsActivity : AppCompatActivity() {
 
         // Double confirmation
         binding.doubleCheckSwitch.isChecked = settingsStore.readKey(KEY_INSPIRE_DOUBLE_CHECK, false)
+        binding.highlightSelectionTextSwitch.isChecked =
+            settingsStore.readKey(KEY_INSPIRE_HIGHLIGHT_SELECTION_TEXT, true)
+        updateHighlightSelectionTextVisibility(binding.doubleCheckSwitch.isChecked)
 
         // Vibrate on selection enter
         binding.selectionVibrateSwitch.isChecked =
@@ -301,7 +305,12 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
 
         // Double confirmation
-        saveSwitchOnChange(binding.doubleCheckSwitch, KEY_INSPIRE_DOUBLE_CHECK)
+        saveSwitchOnChange(
+            binding.doubleCheckSwitch,
+            KEY_INSPIRE_DOUBLE_CHECK,
+            ::updateHighlightSelectionTextVisibility,
+        )
+        saveSwitchOnChange(binding.highlightSelectionTextSwitch, KEY_INSPIRE_HIGHLIGHT_SELECTION_TEXT)
 
         // Vibrate on selection enter
         saveSwitchOnChange(binding.selectionVibrateSwitch, KEY_INSPIRE_SELECTION_VIBRATE)
@@ -533,12 +542,21 @@ class InspireSettingsActivity : AppCompatActivity() {
         saveSwitchOnChange(binding.pinPoolAutoCopyClipboardSwitch, KEY_PIN_POOL_AUTO_COPY_IMAGE_TO_CLIPBOARD)
     }
 
-    private fun saveSwitchOnChange(switch: CompoundButton, key: String) {
+    private fun saveSwitchOnChange(
+        switch: CompoundButton,
+        key: String,
+        onChanged: ((Boolean) -> Unit)? = null,
+    ) {
         switch.setOnCheckedChangeListener { _, isChecked ->
+            onChanged?.invoke(isChecked)
             lifecycleScope.launch {
                 settingsStore.saveKey(key, isChecked)
             }
         }
+    }
+
+    private fun updateHighlightSelectionTextVisibility(doubleCheckEnabled: Boolean) {
+        binding.highlightSelectionTextRow.visibility = if (doubleCheckEnabled) View.VISIBLE else View.GONE
     }
 
     private fun updateOcrPriorityState(enabled: Boolean) {
