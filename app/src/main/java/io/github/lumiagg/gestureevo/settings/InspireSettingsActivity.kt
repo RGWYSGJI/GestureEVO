@@ -39,6 +39,7 @@ import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.DurationSliderBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.PointerTouchAreaOffsetBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
+import io.github.lumiagg.gestureevo.settings.ui.SettingsChoiceRow
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
 import io.github.lumiagg.gestureevo.sideappindex.KEY_SIDE_APP_INDEX_REVERSE_LETTERS
 import io.github.lumiagg.gestureevo.utils.ToastHelper
@@ -171,32 +172,16 @@ class InspireSettingsActivity : AppCompatActivity() {
         binding.defaultImageTextOverlaySwitch.isChecked =
             settingsStore.readKey(KEY_DEFAULT_IMAGE_TEXT_OVERLAY, false)
         binding.strongCopySwitch.isChecked = settingsStore.readKey(KEY_INSPIRE_STRONG_COPY, false)
-        // Default share behavior
-        val defaultShareBehavior = settingsStore.readKey(KEY_DEFAULT_SHARE_BEHAVIOR, "tokenization")
-        updateDefaultShareBehaviorText(defaultShareBehavior)
+        setupDetailChoices()
         binding.globalPressEarlyTextSwitch.isChecked = settingsStore.readKey(KEY_GLOBAL_PRESS_EARLY_TEXT, false)
         binding.globalPressImmediateSwitch.isChecked = settingsStore.readKey(io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_IMMEDIATE, false)
         binding.globalPressSwitch.isChecked = settingsStore.readKey(KEY_GLOBAL_PRESS_ENABLED, false)
         updateGlobalPressSettingsEnabled()
-        binding.selectedGlobalPressTimeoutText.text = getString(
-            R.string.global_press_milliseconds, settingsStore.readKey(KEY_GLOBAL_PRESS_TIMEOUT, DEFAULT_GLOBAL_PRESS_TIMEOUT_MS)
-        )
         updateGlobalPressAllowedText(settingsStore.readKey(KEY_GLOBAL_PRESS_ALLOWED, "").split('|'))
         binding.externalDropSwitch.isChecked = settingsStore.readKey(KEY_EXTERNAL_DROP_ENABLED, true)
         binding.externalDropConversionSwitch.isChecked = settingsStore.readKey(KEY_EXTERNAL_DROP_CONVERSION, false)
         binding.externalDropEnginesSwitch.isChecked = settingsStore.readKey(KEY_EXTERNAL_DROP_SHOW_ENGINES, true)
-        updateExternalDropPositionText(
-            settingsStore.readKey(KEY_EXTERNAL_DROP_POSITION, EXTERNAL_DROP_POSITION_BOTTOM)
-        )
-        updateExternalDropSidebarMaxColumnsText(
-            settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_MAX_COLUMNS, 2)
-        )
-        updateExternalDropSidebarMaxHeightText(
-            settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_MAX_HEIGHT_PERCENT, 50)
-        )
-        updateExternalDropSidebarFillPriorityText(
-            settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_FILL_PRIORITY, EXTERNAL_DROP_FILL_HEIGHT)
-        )
+        updateExternalDropSettingsEnabled()
 
         binding.screenContentLinkRadarSwitch.isChecked = settingsStore.readKey(KEY_SCREEN_CONTENT_LINK_RADAR, false)
 
@@ -219,9 +204,6 @@ class InspireSettingsActivity : AppCompatActivity() {
             .coerceIn(0.1f, 3.0f)
         binding.mouseWheelSpeedSeek.progress = ((wheelSpeed - 0.1f) * 10f).roundToInt()
         binding.mouseWheelSpeedValue.text = formatMouseSpeed(wheelSpeed)
-        val pinPoolDisplayMode =
-            settingsStore.readKey(KEY_PIN_POOL_DISPLAY_MODE, PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR)
-        updatePinPoolModeText(pinPoolDisplayMode)
         binding.pinPoolLocalRuleExtractionSwitch.isChecked = settingsStore.readKey(
             KEY_PIN_POOL_LOCAL_RULE_EXTRACTION,
             DEFAULT_PIN_POOL_LOCAL_RULE_EXTRACTION
@@ -312,10 +294,6 @@ class InspireSettingsActivity : AppCompatActivity() {
 
         saveSwitchOnChange(binding.strongCopySwitch, KEY_INSPIRE_STRONG_COPY)
 
-        binding.defaultShareBehaviorRow.setOnClickListener {
-            showDefaultShareBehaviorDialog()
-        }
-
         binding.globalPressSwitch.setOnCheckedChangeListener { _, enabled ->
             updateGlobalPressSettingsEnabled()
             lifecycleScope.launch {
@@ -337,21 +315,6 @@ class InspireSettingsActivity : AppCompatActivity() {
             binding.globalPressImmediateSwitch,
             io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_IMMEDIATE,
         )
-        binding.globalPressTimeoutRow.setOnClickListener {
-            lifecycleScope.launch {
-                val values = intArrayOf(300, 500, 700, 1000, 1500, 2000)
-                val current = settingsStore.readKey(KEY_GLOBAL_PRESS_TIMEOUT, DEFAULT_GLOBAL_PRESS_TIMEOUT_MS)
-                MaterialAlertDialogBuilder(this@InspireSettingsActivity)
-                    .setTitle(R.string.global_press_timeout)
-                    .setSingleChoiceItems(values.map { getString(R.string.global_press_milliseconds, it) }.toTypedArray(), values.indexOf(current)) { dialog, which ->
-                        lifecycleScope.launch {
-                            settingsStore.saveKey(KEY_GLOBAL_PRESS_TIMEOUT, values[which])
-                            binding.selectedGlobalPressTimeoutText.text = getString(R.string.global_press_milliseconds, values[which])
-                        }
-                        dialog.dismiss()
-                    }.show()
-            }
-        }
         binding.globalPressAllowedRow.setOnClickListener {
             lifecycleScope.launch {
                 val packages = settingsStore.readKey(KEY_GLOBAL_PRESS_ALLOWED, "").split('|').filter(String::isNotBlank).toMutableList()
@@ -373,23 +336,10 @@ class InspireSettingsActivity : AppCompatActivity() {
             lifecycleScope.launch { settingsStore.saveKey(KEY_EXTERNAL_DROP_ENABLED, isChecked) }
         }
         saveSwitchOnChange(binding.externalDropConversionSwitch, KEY_EXTERNAL_DROP_CONVERSION)
-        binding.externalDropPositionRow.setOnClickListener {
-            showExternalDropPositionDialog()
-        }
         binding.externalDropEnginesSwitch.setOnCheckedChangeListener { _, isChecked ->
             updateExternalDropSettingsEnabled()
             lifecycleScope.launch { settingsStore.saveKey(KEY_EXTERNAL_DROP_SHOW_ENGINES, isChecked) }
         }
-        binding.externalDropSidebarMaxColumnsRow.setOnClickListener {
-            showExternalDropSidebarMaxColumnsDialog()
-        }
-        binding.externalDropSidebarMaxHeightRow.setOnClickListener {
-            showExternalDropSidebarMaxHeightDialog()
-        }
-        binding.externalDropSidebarFillPriorityRow.setOnClickListener {
-            showExternalDropSidebarFillPriorityDialog()
-        }
-
         binding.accessibilityBlacklistRow.setOnClickListener {
             BlackListSelectAPPBottomSheet(
                 this,
@@ -467,10 +417,6 @@ class InspireSettingsActivity : AppCompatActivity() {
 
         saveSwitchOnChange(binding.screenContentLinkRadarSwitch, KEY_SCREEN_CONTENT_LINK_RADAR)
         saveSwitchOnChange(binding.pointerTopEdgePanelsSwitch, KEY_POINTER_TOP_EDGE_PANELS)
-
-        binding.pinPoolModeRow.setOnClickListener {
-            showPinPoolModeDialog()
-        }
 
         saveSwitchOnChange(binding.pinPoolLocalRuleExtractionSwitch, KEY_PIN_POOL_LOCAL_RULE_EXTRACTION)
 
@@ -636,13 +582,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateDefaultShareBehaviorText(value: String) {
-        binding.selectedDefaultShareBehaviorText.text = when (value) {
-            "pinpool" -> getString(R.string.inspire_settings_share_to_pinpool)
-            else -> getString(R.string.inspire_settings_share_to_tokenization)
-        }
-    }
-
     private fun updateGlobalPressSettingsEnabled() {
         val enabled = binding.globalPressSwitch.isChecked
         listOf(
@@ -675,195 +614,92 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateExternalDropPositionText(value: String) {
-        externalDropPosition = when (value) {
-            EXTERNAL_DROP_POSITION_LEFT, EXTERNAL_DROP_POSITION_RIGHT -> value
-            else -> EXTERNAL_DROP_POSITION_BOTTOM
-        }
-        updateExternalDropSettingsEnabled()
-        binding.selectedExternalDropPositionText.text = getString(
-            when (value) {
-                EXTERNAL_DROP_POSITION_LEFT -> R.string.inspire_settings_external_drop_position_left
-                EXTERNAL_DROP_POSITION_RIGHT -> R.string.inspire_settings_external_drop_position_right
-                else -> R.string.inspire_settings_external_drop_position_bottom
+    private suspend fun setupDetailChoices() {
+        val shareBehavior = settingsStore.readKey(KEY_DEFAULT_SHARE_BEHAVIOR, "tokenization")
+        bindStoredChoice(
+            binding.defaultShareBehaviorRow, KEY_DEFAULT_SHARE_BEHAVIOR, listOf("tokenization", "pinpool"),
+            if (shareBehavior == "pinpool") "pinpool" else "tokenization",
+            label = { getString(if (it == "pinpool") R.string.inspire_settings_share_to_pinpool
+                else R.string.inspire_settings_share_to_tokenization) },
+        )
+        bindStoredChoice(
+            binding.globalPressTimeoutRow, KEY_GLOBAL_PRESS_TIMEOUT, listOf(300, 500, 700, 1000, 1500, 2000),
+            settingsStore.readKey(KEY_GLOBAL_PRESS_TIMEOUT, DEFAULT_GLOBAL_PRESS_TIMEOUT_MS),
+            label = { getString(R.string.global_press_milliseconds, it) },
+        )
+        val positions = listOf(EXTERNAL_DROP_POSITION_BOTTOM, EXTERNAL_DROP_POSITION_LEFT, EXTERNAL_DROP_POSITION_RIGHT)
+        externalDropPosition = settingsStore.readKey(KEY_EXTERNAL_DROP_POSITION, EXTERNAL_DROP_POSITION_BOTTOM)
+            .takeIf { it in positions } ?: EXTERNAL_DROP_POSITION_BOTTOM
+        bindStoredChoice(
+            binding.externalDropPositionRow, KEY_EXTERNAL_DROP_POSITION, positions, externalDropPosition,
+            label = { value ->
+                getString(when (value) {
+                    EXTERNAL_DROP_POSITION_LEFT -> R.string.inspire_settings_external_drop_position_left
+                    EXTERNAL_DROP_POSITION_RIGHT -> R.string.inspire_settings_external_drop_position_right
+                    else -> R.string.inspire_settings_external_drop_position_bottom
+                })
+            },
+            onChanged = { value ->
+                externalDropPosition = value
+                updateExternalDropSettingsEnabled()
+            },
+        )
+        bindStoredChoice(
+            binding.externalDropSidebarMaxColumnsRow, KEY_EXTERNAL_DROP_SIDEBAR_MAX_COLUMNS, listOf(1, 2, 3),
+            settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_MAX_COLUMNS, 2).coerceIn(1, 3),
+            label = { it.toString() },
+        )
+        bindStoredChoice(
+            binding.externalDropSidebarMaxHeightRow, KEY_EXTERNAL_DROP_SIDEBAR_MAX_HEIGHT_PERCENT,
+            listOf(30, 40, 50, 60, 70, 80),
+            settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_MAX_HEIGHT_PERCENT, 50).coerceIn(30, 80),
+            label = { getString(R.string.inspire_settings_external_drop_sidebar_height_percent, it) },
+        )
+        val fillPriority = settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_FILL_PRIORITY, EXTERNAL_DROP_FILL_HEIGHT)
+        bindStoredChoice(
+            binding.externalDropSidebarFillPriorityRow, KEY_EXTERNAL_DROP_SIDEBAR_FILL_PRIORITY,
+            listOf(EXTERNAL_DROP_FILL_HEIGHT, EXTERNAL_DROP_FILL_COLUMNS),
+            if (fillPriority == EXTERNAL_DROP_FILL_COLUMNS) EXTERNAL_DROP_FILL_COLUMNS else EXTERNAL_DROP_FILL_HEIGHT,
+            label = {
+                getString(if (it == EXTERNAL_DROP_FILL_COLUMNS) R.string.inspire_settings_external_drop_fill_columns
+                    else R.string.inspire_settings_external_drop_fill_height)
+            },
+        )
+        val modes = listOf(
+            PIN_POOL_DISPLAY_MODE_FULLSCREEN,
+            PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR,
+            PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR,
+            PIN_POOL_DISPLAY_MODE_FOLLOW_TRIGGER,
+        )
+        val mode = settingsStore.readKey(KEY_PIN_POOL_DISPLAY_MODE, PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR)
+            .takeIf { it in modes } ?: PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR
+        bindStoredChoice(binding.pinPoolModeRow, KEY_PIN_POOL_DISPLAY_MODE, modes, mode, label = { value ->
+            getString(when (value) {
+                PIN_POOL_DISPLAY_MODE_FULLSCREEN -> R.string.inspire_settings_pin_pool_mode_fullscreen
+                PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR -> R.string.inspire_settings_pin_pool_mode_left_sidebar
+                PIN_POOL_DISPLAY_MODE_FOLLOW_TRIGGER -> R.string.inspire_settings_pin_pool_mode_follow_trigger
+                else -> R.string.inspire_settings_pin_pool_mode_right_sidebar
+            })
+        })
+    }
+
+    private inline fun <reified T : Any> bindStoredChoice(
+        row: SettingsChoiceRow,
+        key: String,
+        values: List<T>,
+        current: T,
+        label: (T) -> String,
+        crossinline onChanged: (T) -> Unit = {},
+    ) {
+        row.setOptions(values.map(label))
+        val index = values.indexOf(current)
+        if (index >= 0) row.setSelection(index) else row.setStatus(label(current))
+        row.setOnChoiceListener { position ->
+            val value = values[position]
+            lifecycleScope.launch {
+                settingsStore.saveKey(key, value)
+                onChanged(value)
             }
-        )
-    }
-
-    private fun showExternalDropPositionDialog() {
-        val options = arrayOf(
-            getString(R.string.inspire_settings_external_drop_position_bottom),
-            getString(R.string.inspire_settings_external_drop_position_left),
-            getString(R.string.inspire_settings_external_drop_position_right)
-        )
-        lifecycleScope.launch {
-            val current = settingsStore.readKey(KEY_EXTERNAL_DROP_POSITION, EXTERNAL_DROP_POSITION_BOTTOM)
-            val checkedItem = when (current) {
-                EXTERNAL_DROP_POSITION_LEFT -> 1
-                EXTERNAL_DROP_POSITION_RIGHT -> 2
-                else -> 0
-            }
-            MaterialAlertDialogBuilder(this@InspireSettingsActivity)
-                .setTitle(R.string.inspire_settings_external_drop_position)
-                .setSingleChoiceItems(options, checkedItem) { dialog, which ->
-                    val value = when (which) {
-                        1 -> EXTERNAL_DROP_POSITION_LEFT
-                        2 -> EXTERNAL_DROP_POSITION_RIGHT
-                        else -> EXTERNAL_DROP_POSITION_BOTTOM
-                    }
-                    lifecycleScope.launch {
-                        settingsStore.saveKey(KEY_EXTERNAL_DROP_POSITION, value)
-                        updateExternalDropPositionText(value)
-                    }
-                    dialog.dismiss()
-                }
-                .show()
-        }
-    }
-
-    private fun updateExternalDropSidebarMaxColumnsText(value: Int) {
-        binding.selectedExternalDropSidebarMaxColumnsText.text = value.coerceIn(1, 3).toString()
-    }
-
-    private fun showExternalDropSidebarMaxColumnsDialog() {
-        val values = listOf(1, 2, 3)
-        lifecycleScope.launch {
-            val current = settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_MAX_COLUMNS, 2).coerceIn(1, 3)
-            MaterialAlertDialogBuilder(this@InspireSettingsActivity)
-                .setTitle(R.string.inspire_settings_external_drop_sidebar_max_columns)
-                .setSingleChoiceItems(values.map { it.toString() }.toTypedArray(), values.indexOf(current)) { dialog, which ->
-                    val value = values[which]
-                    lifecycleScope.launch {
-                        settingsStore.saveKey(KEY_EXTERNAL_DROP_SIDEBAR_MAX_COLUMNS, value)
-                        updateExternalDropSidebarMaxColumnsText(value)
-                    }
-                    dialog.dismiss()
-                }
-                .show()
-        }
-    }
-
-    private fun updateExternalDropSidebarMaxHeightText(value: Int) {
-        binding.selectedExternalDropSidebarMaxHeightText.text = getString(
-            R.string.inspire_settings_external_drop_sidebar_height_percent, value.coerceIn(30, 80)
-        )
-    }
-
-    private fun showExternalDropSidebarMaxHeightDialog() {
-        val values = listOf(30, 40, 50, 60, 70, 80)
-        val options = values.map {
-            getString(R.string.inspire_settings_external_drop_sidebar_height_percent, it)
-        }.toTypedArray()
-        lifecycleScope.launch {
-            val current = settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_MAX_HEIGHT_PERCENT, 50).coerceIn(30, 80)
-            MaterialAlertDialogBuilder(this@InspireSettingsActivity)
-                .setTitle(R.string.inspire_settings_external_drop_sidebar_max_height)
-                .setSingleChoiceItems(options, values.indexOf(current)) { dialog, which ->
-                    val value = values[which]
-                    lifecycleScope.launch {
-                        settingsStore.saveKey(KEY_EXTERNAL_DROP_SIDEBAR_MAX_HEIGHT_PERCENT, value)
-                        updateExternalDropSidebarMaxHeightText(value)
-                    }
-                    dialog.dismiss()
-                }
-                .show()
-        }
-    }
-
-    private fun updateExternalDropSidebarFillPriorityText(value: String) {
-        binding.selectedExternalDropSidebarFillPriorityText.setText(
-            if (value == EXTERNAL_DROP_FILL_COLUMNS) R.string.inspire_settings_external_drop_fill_columns
-            else R.string.inspire_settings_external_drop_fill_height
-        )
-    }
-
-    private fun showExternalDropSidebarFillPriorityDialog() {
-        val options = arrayOf(
-            getString(R.string.inspire_settings_external_drop_fill_height),
-            getString(R.string.inspire_settings_external_drop_fill_columns)
-        )
-        lifecycleScope.launch {
-            val current = settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_FILL_PRIORITY, EXTERNAL_DROP_FILL_HEIGHT)
-            val checkedItem = if (current == EXTERNAL_DROP_FILL_COLUMNS) 1 else 0
-            MaterialAlertDialogBuilder(this@InspireSettingsActivity)
-                .setTitle(R.string.inspire_settings_external_drop_sidebar_fill_priority)
-                .setSingleChoiceItems(options, checkedItem) { dialog, which ->
-                    val value = if (which == 1) EXTERNAL_DROP_FILL_COLUMNS else EXTERNAL_DROP_FILL_HEIGHT
-                    lifecycleScope.launch {
-                        settingsStore.saveKey(KEY_EXTERNAL_DROP_SIDEBAR_FILL_PRIORITY, value)
-                        updateExternalDropSidebarFillPriorityText(value)
-                    }
-                    dialog.dismiss()
-                }
-                .show()
-        }
-    }
-
-    private fun updatePinPoolModeText(value: String) {
-        binding.selectedPinPoolModeText.text = when (value) {
-            PIN_POOL_DISPLAY_MODE_FULLSCREEN -> getString(R.string.inspire_settings_pin_pool_mode_fullscreen)
-            PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR -> getString(R.string.inspire_settings_pin_pool_mode_left_sidebar)
-            PIN_POOL_DISPLAY_MODE_FOLLOW_TRIGGER -> getString(R.string.inspire_settings_pin_pool_mode_follow_trigger)
-            else -> getString(R.string.inspire_settings_pin_pool_mode_right_sidebar)
-        }
-    }
-
-    private fun showPinPoolModeDialog() {
-        val options = arrayOf(
-            getString(R.string.inspire_settings_pin_pool_mode_fullscreen),
-            getString(R.string.inspire_settings_pin_pool_mode_left_sidebar),
-            getString(R.string.inspire_settings_pin_pool_mode_right_sidebar),
-            getString(R.string.inspire_settings_pin_pool_mode_follow_trigger),
-        )
-        lifecycleScope.launch {
-            val current = settingsStore.readKey(
-                KEY_PIN_POOL_DISPLAY_MODE,
-                PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR
-            )
-            val checkedItem = when (current) {
-                PIN_POOL_DISPLAY_MODE_FULLSCREEN -> 0
-                PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR -> 1
-                PIN_POOL_DISPLAY_MODE_FOLLOW_TRIGGER -> 3
-                else -> 2
-            }
-            MaterialAlertDialogBuilder(this@InspireSettingsActivity)
-                .setTitle(R.string.inspire_settings_pin_pool_mode_title)
-                .setSingleChoiceItems(options, checkedItem) { dialog, which ->
-                    val value = when (which) {
-                        0 -> PIN_POOL_DISPLAY_MODE_FULLSCREEN
-                        1 -> PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR
-                        3 -> PIN_POOL_DISPLAY_MODE_FOLLOW_TRIGGER
-                        else -> PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR
-                    }
-                    lifecycleScope.launch {
-                        settingsStore.saveKey(KEY_PIN_POOL_DISPLAY_MODE, value)
-                        updatePinPoolModeText(value)
-                    }
-                    dialog.dismiss()
-                }
-                .show()
-        }
-    }
-
-    private fun showDefaultShareBehaviorDialog() {
-        val options = arrayOf(
-            getString(R.string.inspire_settings_share_to_tokenization),
-            getString(R.string.inspire_settings_share_to_pinpool)
-        )
-        lifecycleScope.launch {
-            val current = settingsStore.readKey(KEY_DEFAULT_SHARE_BEHAVIOR, "tokenization")
-            val checkedItem = if (current == "pinpool") 1 else 0
-            MaterialAlertDialogBuilder(this@InspireSettingsActivity)
-                .setTitle(R.string.inspire_settings_default_share_behavior_title)
-                .setSingleChoiceItems(options, checkedItem) { dialog, which ->
-                    val value = if (which == 1) "pinpool" else "tokenization"
-                    lifecycleScope.launch {
-                        settingsStore.saveKey(KEY_DEFAULT_SHARE_BEHAVIOR, value)
-                        updateDefaultShareBehaviorText(value)
-                    }
-                    dialog.dismiss()
-                }
-                .show()
         }
     }
 
