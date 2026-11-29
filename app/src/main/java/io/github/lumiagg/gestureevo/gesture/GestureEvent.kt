@@ -50,7 +50,6 @@ data class AccessibilityActionEvent(
     val action: Int,
 )
 
-
 data class SearchEvent(val task: InjectionTask)
 
 data class PinPoolEvent(val show: Boolean, val side: String? = null)
@@ -75,9 +74,7 @@ object EventBusManager {
     suspend fun produceActionViewEvent(event: ActionViewEvent) =
         actionViewEventBus.emitOnIo(event)
 
-    suspend fun produceAccessibilityActionEvent(
-        action: AccessibilityActionEvent,
-    ) {
+    suspend fun produceAccessibilityActionEvent(action: AccessibilityActionEvent) {
         accessibilityActionEventBus.emit(action)
     }
 
@@ -86,7 +83,6 @@ object EventBusManager {
 
     suspend fun producePointerEvent(event: PointerEvent) =
         pointerEventBus.emitOnIo(event)
-
 
     suspend fun produceFreeTriggerEvent(event: FreeTriggerEvent) =
         freeTriggerEventBus.emitOnIo(event)

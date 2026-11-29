@@ -35,16 +35,17 @@ class APPModel() : BaseModel() {
         const val FLAG_ACCESSIBILITY_DISABLED: Int = 1.shl(9)
     }
 
-    override fun equals(other: Any?): Boolean {
-        return when (other) {
+    override fun equals(other: Any?): Boolean =
+        when (other) {
             !is APPModel -> false
-            else -> this === other || (this.name == other.name && this.pkgName == other.pkgName && this.userId == other.userId && this.state == other.state)
+            else -> this === other ||
+                (name == other.name &&
+                    pkgName == other.pkgName &&
+                    userId == other.userId &&
+                    state == other.state)
         }
-    }
 
-    override fun hashCode(): Int {
-        return Objects.hash(name, pkgName, userId, state)
-    }
+    override fun hashCode(): Int = Objects.hash(name, pkgName, userId, state)
 
     /*
      * Clear a specific bit:

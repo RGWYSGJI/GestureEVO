@@ -24,8 +24,9 @@ internal data class BackupAppStates(
     }
 
     fun applyTo(app: APPModel) {
-        app.setState(APPModel.FLAG_GESTURE_DISABLE, app.pkgName in gestureDisabled)
-        app.setState(APPModel.FLAG_RECENT_APPS_DISABLE, app.pkgName in recentDisabled)
-        app.setState(APPModel.FLAG_ACCESSIBILITY_DISABLED, app.pkgName in accessibilityDisabled)
+        val packageName = app.pkgName
+        app.setState(APPModel.FLAG_GESTURE_DISABLE, packageName in gestureDisabled)
+        app.setState(APPModel.FLAG_RECENT_APPS_DISABLE, packageName in recentDisabled)
+        app.setState(APPModel.FLAG_ACCESSIBILITY_DISABLED, packageName in accessibilityDisabled)
     }
 }

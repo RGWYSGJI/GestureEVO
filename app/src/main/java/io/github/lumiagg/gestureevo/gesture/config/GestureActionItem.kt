@@ -10,7 +10,10 @@ import io.github.lumiagg.gestureevo.utils.MoshiUtils
 import io.github.lumiagg.gestureevo.utils.toGestureActionType
 
 enum class IconType {
-    URI, TEXT, OTHER, INVISIBLE
+    URI,
+    TEXT,
+    OTHER,
+    INVISIBLE,
 }
 
 @JsonClass(generateAdapter = true)
@@ -131,9 +134,7 @@ class GestureActionItem {
         it.secondStageLink = secondStageLink
     }
 
-    fun toJson(format: Boolean = true): String {
-        return MoshiUtils.toJson(this, format = format)
-    }
+    fun toJson(format: Boolean = true): String = MoshiUtils.toJson(this, format = format)
 
     companion object {
         fun toModel(json: String): GestureActionItem? =
@@ -188,7 +189,7 @@ enum class GestureActionType {
         if (query.isEmpty()) return false
         val queryLowercase = query.lowercase()
         return showName(context).contains(queryLowercase, ignoreCase = true) ||
-                name.contains(queryLowercase, ignoreCase = true)
+            name.contains(queryLowercase, ignoreCase = true)
     }
 
     companion object {
@@ -200,15 +201,14 @@ enum class GestureActionType {
             PIN_POOL,
             POINTER,
             TOUCHPAD,
-            TEMP_DND
+            TEMP_DND,
         )
 
-        fun valueOfSafe(value: String): GestureActionType {
-            return try {
+        fun valueOfSafe(value: String): GestureActionType =
+            try {
                 valueOf(value)
-            } catch (e: IllegalArgumentException) {
+            } catch (_: IllegalArgumentException) {
                 NONE
             }
-        }
     }
 }
