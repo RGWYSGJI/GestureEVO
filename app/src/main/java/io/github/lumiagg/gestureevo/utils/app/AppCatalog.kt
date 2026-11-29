@@ -79,7 +79,10 @@ internal suspend fun syncAppCatalogPackage(context: Context, packageName: String
                     dao.update(existing)
                 }
             } else {
-                val model = existing ?: APPModel(packageName, packageName)
+                val model = existing ?: APPModel(
+                    appDisplayName(context, info) ?: packageName,
+                    packageName,
+                )
                 model.refreshCatalogMetadata(context, info)
                 if (existing == null) dao.insert(model) else dao.update(model)
             }
@@ -88,7 +91,10 @@ internal suspend fun syncAppCatalogPackage(context: Context, packageName: String
 }
 
 private fun APPModel.refreshCatalogMetadata(context: Context, info: ApplicationInfo) {
-    appDisplayName(context, info)?.let { if (name != it) name = it }
+    // Keep user-defined aliases: only fill a blank name, never overwrite an existing one.
+    if (name.isBlank()) {
+        appDisplayName(context, info)?.let { name = it }
+    }
     isRemove = false
     // Preserve support for launching frozen apps and all unrelated user-configured flags.
     val launchable = !info.enabled || context.packageManager.getLaunchIntentForPackage(pkgName) != null
