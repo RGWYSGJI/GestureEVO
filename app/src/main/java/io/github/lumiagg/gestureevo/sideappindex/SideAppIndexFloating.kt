@@ -66,13 +66,13 @@ internal class SideAppIndexFloating(private val service: GestureService) :
             val reverseLetters = service.settingsStore.readKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, false)
             val dismissOnRelease = service.settingsStore.readKey(KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE, false)
             val haptics = service.settingsStore.readKey(KEY_SIDE_APP_INDEX_HAPTICS, true)
-            val apps = ioResult { loadAppsBySection() }
             if (panel === view) {
                 view.dismissOnUntouchedRelease = dismissOnRelease
                 view.hapticsEnabled = haptics
                 touch?.let(view::beginTracking)
-                view.showApps(apps, reverseLetters)
             }
+            val apps = ioResult { loadAppsBySection() }
+            if (panel === view) view.showApps(apps, reverseLetters)
         }
     }
 
