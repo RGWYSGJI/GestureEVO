@@ -523,19 +523,17 @@ class GestureMainFloating(private val context: GestureService) :
             .filterNot { it.pkgName in excludeAppPackages }
             .map { it.pkgName }
 
-        val changedIconItems = ArrayList<ModelItem>(recentAppsItems.size)
-
-        recentAppsItems.forEachIndexed { index, item ->
-            val targetPkg = recentAppPackages.getOrNull(index) ?: return@forEachIndexed
-            val pkgChanged =
+        val changedIconItems = recentAppsItems.mapIndexedNotNull { index, item ->
+            val targetPkg = recentAppPackages.getOrNull(index) ?: return@mapIndexedNotNull null
+            val packageChanged =
                 item.model.firstStagePkg != targetPkg || item.model.secondStagePkg != targetPkg
-            if (!pkgChanged) return@forEachIndexed
+            if (!packageChanged) return@mapIndexedNotNull null
 
             with(item.model) {
                 addParam("pkg", targetPkg, true)
                 addParam("pkg", targetPkg, false)
             }
-            changedIconItems.add(item)
+            item
         }
 
         if (changedIconItems.isEmpty()) return@withContext

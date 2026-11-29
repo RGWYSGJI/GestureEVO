@@ -21,11 +21,12 @@ internal data class PointerCoordinateMapping(
         normalize(input.y, touchTop, touchHeight) * screenHeight,
     )
 
-    fun topEdgePanel(point: Point, edgeHeight: Float): PointerTopEdgePanel? {
-        if (point.y !in 0f..edgeHeight) return null
-        return if (point.x < screenWidth / 2f) PointerTopEdgePanel.NOTIFICATIONS
-        else PointerTopEdgePanel.QUICK_SETTINGS
-    }
+    fun topEdgePanel(point: Point, edgeHeight: Float): PointerTopEdgePanel? =
+        when {
+            point.y !in 0f..edgeHeight -> null
+            point.x < screenWidth / 2f -> PointerTopEdgePanel.NOTIFICATIONS
+            else -> PointerTopEdgePanel.QUICK_SETTINGS
+        }
 
     private fun normalize(value: Float, origin: Int, size: Int): Float =
         ((value - origin) / size).coerceIn(0f, 1f)
