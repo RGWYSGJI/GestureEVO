@@ -133,15 +133,20 @@ class BackgroundStabilityActivity : AppCompatActivity() {
     }
 
     private fun refreshShizukuStatus() {
-        val granted = Shizuku.pingBinder() &&
+        binding.shizukuStatus.setText(
+            if (isShizukuPermissionGranted()) {
+                R.string.background_stability_shizuku_status_enabled
+            } else {
+                R.string.background_stability_shizuku_status_unavailable
+            }
+        )
+    }
+
+    private fun isShizukuPermissionGranted(): Boolean =
+        Shizuku.pingBinder() &&
             runCatching {
                 Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
             }.getOrDefault(false)
-        binding.shizukuStatus.setText(
-            if (granted) R.string.background_stability_shizuku_status_enabled
-            else R.string.background_stability_shizuku_status_unavailable
-        )
-    }
 
     private fun showErrorDialog(title: String, message: String) {
         MaterialAlertDialogBuilder(this)

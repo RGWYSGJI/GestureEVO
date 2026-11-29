@@ -1319,15 +1319,17 @@ class PointerFloating(
             val panel = moveTouchHandler.coordinateMapping()
                 ?.topEdgePanel(point, TOP_EDGE_PANEL_HEIGHT_DP.dp2px)
                 ?: return false
-            val action = when (panel) {
-                PointerTopEdgePanel.NOTIFICATIONS -> AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
-                PointerTopEdgePanel.QUICK_SETTINGS -> AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
-            }
             context.launch {
-                produceAccessibilityActionEvent(AccessibilityActionEvent(action))
+                produceAccessibilityActionEvent(AccessibilityActionEvent(panel.globalAction))
             }
             return true
         }
+
+        private val PointerTopEdgePanel.globalAction: Int
+            get() = when (this) {
+                PointerTopEdgePanel.NOTIFICATIONS -> AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
+                PointerTopEdgePanel.QUICK_SETTINGS -> AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
+            }
 
         private fun handleMouseTap() {
             if (mouseLongPressHoldActive) return
