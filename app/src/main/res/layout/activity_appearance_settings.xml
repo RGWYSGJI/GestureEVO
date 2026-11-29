@@ -381,16 +381,18 @@
                 android:id="@+id/sideAppIndexLetterAlphaValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="100%"
+                android:text="@string/side_app_index_alpha_default"
                 android:textAppearance="?attr/textAppearanceBodyMedium" />
             </LinearLayout>
-            <SeekBar
-              android:id="@+id/sideAppIndexLetterAlphaSeek"
+            <com.google.android.material.slider.Slider
+              android:id="@+id/sideAppIndexLetterAlphaSlider"
               android:layout_width="match_parent"
-              android:layout_height="48dp"
-              android:max="100"
-              android:progress="100"
-              android:splitTrack="false" />
+              android:layout_height="wrap_content"
+              android:stepSize="1"
+              android:value="100"
+              android:valueFrom="0"
+              android:valueTo="100"
+              app:labelBehavior="gone" />
             <TextView
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
@@ -418,16 +420,18 @@
                 android:id="@+id/sideAppIndexRailAlphaValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="100%"
+                android:text="@string/side_app_index_alpha_default"
                 android:textAppearance="?attr/textAppearanceBodyMedium" />
             </LinearLayout>
-            <SeekBar
-              android:id="@+id/sideAppIndexRailAlphaSeek"
+            <com.google.android.material.slider.Slider
+              android:id="@+id/sideAppIndexRailAlphaSlider"
               android:layout_width="match_parent"
-              android:layout_height="48dp"
-              android:max="100"
-              android:progress="100"
-              android:splitTrack="false" />
+              android:layout_height="wrap_content"
+              android:stepSize="1"
+              android:value="100"
+              android:valueFrom="0"
+              android:valueTo="100"
+              app:labelBehavior="gone" />
             <TextView
               android:layout_width="match_parent"
               android:layout_height="wrap_content"

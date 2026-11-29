@@ -247,7 +247,10 @@ internal class SideAppIndexView(
         )
         GlassEffectUtils.applyFixedGlassChrome(card)
         railBackground.setColor(
-            withAlpha(DynamicColorUtils.surfaceContainerHighestColor, appearance.railBackgroundAlpha)
+            applyAlphaPercent(
+                DynamicColorUtils.surfaceContainerHighestColor,
+                appearance.railBackgroundAlpha,
+            )
         )
         styleIndexLabel(section, true)
         status.setTextColor(DynamicColorUtils.onSurfaceVariantColor)
@@ -671,11 +674,20 @@ internal class SideAppIndexView(
         view.background = if (selected) GradientDrawable().apply {
             cornerRadius = 12.dp2px
             setColor(
-                withAlpha(DynamicColorUtils.secondaryContainerColor, appearance.letterBackgroundAlpha)
+                applyAlphaPercent(
+                    DynamicColorUtils.secondaryContainerColor,
+                    appearance.letterBackgroundAlpha,
+                )
             )
         } else null
     }
 
-    private fun withAlpha(color: Int, alphaPercent: Int): Int =
-        ColorUtils.setAlphaComponent(color, alphaPercent.coerceIn(0, 100) * 255 / 100)
+    private fun applyAlphaPercent(color: Int, alphaPercent: Int): Int =
+        ColorUtils.setAlphaComponent(
+            color,
+            alphaPercent.coerceIn(
+                SideAppIndexAppearance.MIN_ALPHA,
+                SideAppIndexAppearance.MAX_ALPHA,
+            ) * 255 / SideAppIndexAppearance.MAX_ALPHA,
+        )
 }

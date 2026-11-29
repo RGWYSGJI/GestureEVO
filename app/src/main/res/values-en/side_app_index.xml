@@ -17,4 +17,5 @@
   <string name="side_app_index_rail_alpha">Index rail background opacity</string>
   <string name="side_app_index_rail_alpha_summary">Adjust the opacity of the entire vertical index rail</string>
   <string name="side_app_index_alpha_percent">%1$d%%</string>
+  <string name="side_app_index_alpha_default">100%</string>
 </resources>
