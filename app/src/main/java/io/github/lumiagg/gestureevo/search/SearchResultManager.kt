@@ -902,15 +902,17 @@ class SearchResultManager(
         val context = activity.applicationContext
         // Older Android versions need a Looper when creating the clipboard service.
         val clip = ClipboardUtils.readPrimaryClip(context) ?: return@withContext emptyList()
-        val hasAttachedImages = activity.getAttachedImageUris().isNotEmpty()
-        val clipboardImage = if (hasAttachedImages) {
+        fun hasAttachedImages() = activity.getAttachedImageUris().isNotEmpty()
+        val clipboardImage = if (hasAttachedImages()) {
             null
         } else {
             withContext(ioDispatcher) { ClipboardUtils.getImage(context, clip) }
         }
         val clipboardText = ClipboardUtils.getText(clip)
         buildList {
-            if (clipboardImage != null) add(SearchResult.PasteImageResult(clipboardImage))
+            if (clipboardImage != null && !hasAttachedImages()) {
+                add(SearchResult.PasteImageResult(clipboardImage))
+            }
             if (clipboardText.isNotEmpty()) add(SearchResult.PasteResult(clipboardText))
         }
     }
