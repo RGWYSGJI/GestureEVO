@@ -6,6 +6,7 @@ import android.view.WindowManager
 import androidx.core.view.doOnPreDraw
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
+import io.github.lumiagg.gestureevo.db.getHiddenSearchResultDao
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
 import io.github.lumiagg.gestureevo.gesture.GestureService
 import io.github.lumiagg.gestureevo.gesture.TriggerSide
@@ -105,16 +106,25 @@ internal class SideAppIndexFloating(private val service: GestureService) :
         applyOverlayBlur(view, params, radius, originOs, fallbackToWindow = true)
     }
 
-    private suspend fun loadAppsBySection(): Map<Char, List<APPModel>> =
-        getAPPDao().getAll(APPModel.FLAG_LAUNCHER)
+    private suspend fun loadAppsBySection(): Map<Char, List<APPModel>> {
+        val hiddenAppKeys: Set<String> = runCatching {
+            getHiddenSearchResultDao().getKeys()
+                .asSequence()
+                .filter { it.startsWith("app:") }
+                .toHashSet()
+        }.getOrElse { emptySet() }
+
+        return getAPPDao().getAll(APPModel.FLAG_LAUNCHER)
             .asSequence()
             .filterNot { it.isRemove || it.pkgName.isBlank() }
+            .filterNot { "app:${it.userId}:${it.pkgName}" in hiddenAppKeys }
             .distinctBy { it.pkgName to it.userId }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { app: APPModel -> app.pinyinFK }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
                 .thenBy { it.pkgName }
                 .thenBy { it.userId })
             .groupBy { appIndexLetter(it.name, it.pinyinFK) }
+    }
 
     private fun openApp(app: APPModel, side: String, freeform: Boolean) {
         dismiss {
