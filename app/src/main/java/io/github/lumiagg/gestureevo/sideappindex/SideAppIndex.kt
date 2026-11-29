@@ -4,8 +4,6 @@ import kotlin.math.abs
 
 internal const val APP_INDEX_LETTERS = "#ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 internal const val KEY_SIDE_APP_INDEX_REVERSE_LETTERS = "key_side_app_index_reverse_letters"
-internal const val KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE = "key_side_app_index_dismiss_on_release"
-internal const val KEY_SIDE_APP_INDEX_HAPTICS = "key_side_app_index_haptics"
 
 internal fun appIndexLetters(reverseLetters: Boolean): String =
     if (reverseLetters) APP_INDEX_LETTERS.reversed() else APP_INDEX_LETTERS
@@ -50,17 +48,13 @@ internal class SideAppIndexDrag(
 ) {
     var selectingApps = false
         private set
-
-    var hasDragged = false
-        private set
-
-    val isUntouched: Boolean
-        get() = !hasDragged && !selectingApps
+    private var hasDragged = false
 
     fun move(x: Float, y: Float, overIndex: Boolean): Boolean {
         val inward = if (left) x - startX else startX - x
-        hasDragged = hasDragged || exceedsTouchSlop(x, y)
-        if (!selectingApps && !hasDragged) return false
+        val moved = exceedsTouchSlop(x, y)
+        hasDragged = hasDragged || moved
+        if (!selectingApps && !moved) return false
         if (overIndex) {
             selectingApps = false
         } else if (inward > slop) {

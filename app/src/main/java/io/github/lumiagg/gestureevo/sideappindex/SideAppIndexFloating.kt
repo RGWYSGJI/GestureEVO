@@ -44,6 +44,7 @@ internal class SideAppIndexFloating(private val service: GestureService) :
             onDismiss = { dismiss() },
         )
         panel = view
+        touch?.let(view::beginTracking)
         val params = WindowManager.LayoutParams().apply {
             configureAccessibilityOverlay(
                 flags = WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
@@ -63,14 +64,9 @@ internal class SideAppIndexFloating(private val service: GestureService) :
         }
         observeAppearance(scope, view, params)
         scope.launch(Dispatchers.Main.immediate) {
-            val options = readSessionOptions()
-            if (panel === view) {
-                view.dismissOnUntouchedRelease = options.dismissOnRelease
-                view.hapticsEnabled = options.haptics
-                touch?.let(view::beginTracking)
-            }
+            val reverseLetters = service.settingsStore.readKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, false)
             val apps = ioResult { loadAppsBySection() }
-            if (panel === view) view.showApps(apps, options.reverseLetters)
+            if (panel === view) view.showApps(apps, reverseLetters)
         }
     }
 
@@ -110,27 +106,18 @@ internal class SideAppIndexFloating(private val service: GestureService) :
         applyOverlayBlur(view, params, radius, originOs, fallbackToWindow = true)
     }
 
-    private suspend fun readSessionOptions(): SessionOptions = SessionOptions(
-        reverseLetters = service.settingsStore.readKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, false),
-        dismissOnRelease = service.settingsStore.readKey(KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE, false),
-        haptics = service.settingsStore.readKey(KEY_SIDE_APP_INDEX_HAPTICS, true),
-    )
-
-    private suspend fun hiddenAppKeys(): Set<String> = runCatching {
-        getHiddenSearchResultDao().getKeys()
-            .asSequence()
-            .filter { it.startsWith("app:") }
-            .toHashSet()
-    }.getOrElse { emptySet() }
-
-    private fun APPModel.appKey(): String = "app:$userId:$pkgName"
-
     private suspend fun loadAppsBySection(): Map<Char, List<APPModel>> {
-        val hiddenApps = hiddenAppKeys()
+        val hiddenApps = runCatching {
+            getHiddenSearchResultDao().getKeys()
+                .asSequence()
+                .filter { it.startsWith("app:") }
+                .toHashSet()
+        }.getOrElse { emptySet() }
+
         return getAPPDao().getAll(APPModel.FLAG_LAUNCHER)
             .asSequence()
             .filterNot { it.isRemove || it.pkgName.isBlank() }
-            .filterNot { it.appKey() in hiddenApps }
+            .filterNot { "app:${it.userId}:${it.pkgName}" in hiddenApps }
             .distinctBy { it.pkgName to it.userId }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { app: APPModel -> app.pinyinFK }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
@@ -138,12 +125,6 @@ internal class SideAppIndexFloating(private val service: GestureService) :
                 .thenBy { it.userId })
             .groupBy { appIndexLetter(it.name, it.pinyinFK) }
     }
-
-    private data class SessionOptions(
-        val reverseLetters: Boolean,
-        val dismissOnRelease: Boolean,
-        val haptics: Boolean,
-    )
 
     private fun openApp(app: APPModel, side: String, freeform: Boolean) {
         dismiss {
