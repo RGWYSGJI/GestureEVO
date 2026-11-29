@@ -286,15 +286,9 @@ class InspireSettingsActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        binding.sideAppIndexReverseLettersSwitch.setOnCheckedChangeListener { _, enabled ->
-            lifecycleScope.launch { settingsStore.saveKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, enabled) }
-        }
-        binding.sideAppIndexDismissOnReleaseSwitch.setOnCheckedChangeListener { _, enabled ->
-            lifecycleScope.launch { settingsStore.saveKey(KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE, enabled) }
-        }
-        binding.sideAppIndexHapticsSwitch.setOnCheckedChangeListener { _, enabled ->
-            lifecycleScope.launch { settingsStore.saveKey(KEY_SIDE_APP_INDEX_HAPTICS, enabled) }
-        }
+        saveSwitchOnChange(binding.sideAppIndexReverseLettersSwitch, KEY_SIDE_APP_INDEX_REVERSE_LETTERS)
+        saveSwitchOnChange(binding.sideAppIndexDismissOnReleaseSwitch, KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE)
+        saveSwitchOnChange(binding.sideAppIndexHapticsSwitch, KEY_SIDE_APP_INDEX_HAPTICS)
         // OCR-priority switch listener
         binding.ocrPrioritySwitch.setOnCheckedChangeListener { _, isChecked ->
             lifecycleScope.launch {
