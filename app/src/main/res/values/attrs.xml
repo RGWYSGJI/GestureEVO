@@ -1,17 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <declare-styleable name="KeyboardLetterView">
-        <attr name="topLetterText" format="string" />
-        <attr name="leftLetterText" format="string" />
-        <attr name="rightLetterText" format="string" />
-    </declare-styleable>
-
-    <declare-styleable name="KeyboardFuncView">
-        <attr name="funcTopLetterText" format="string" />
-        <attr name="icon" format="reference" />
-        <attr name="func" format="string" />
-    </declare-styleable>
-
     <declare-styleable name="BigBangLayout">
         <attr name="itemSpace" format="dimension"/>
         <attr name="lineSpace" format="dimension"/>
