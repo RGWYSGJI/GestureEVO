@@ -855,11 +855,14 @@ class SearchResultManager(
             }
         }
 
+        val lookupQuery = normalizeQuickSearchQuery(normalizedQuery)
+        if (lookupQuery.isEmpty()) return filterHistory(normalizedQuery)
+
         return coroutineScope {
             val historyDeferred = async { filterHistory(normalizedQuery) }
-            val appDeferred = async { filterApps(normalizedQuery) }
-            val shortcutDeferred = async { filterShortcuts(normalizedQuery) }
-            val contactDeferred = async { filterContacts(normalizedQuery) }
+            val appDeferred = async { filterApps(lookupQuery) }
+            val shortcutDeferred = async { filterShortcuts(lookupQuery) }
+            val contactDeferred = async { filterContacts(lookupQuery) }
             val smsDeferred = async { loadSmsPage(normalizedQuery, 0) }
 
             val smsPage = smsDeferred.await()
@@ -920,9 +923,10 @@ class SearchResultManager(
     private fun buildActionResults(analysis: QueryAnalysis): List<SearchResult> {
         val results = ArrayList<SearchResult>(8)
         val query = analysis.text
+        val lookupQuery = normalizeQuickSearchQuery(query)
 
-        results.addAll(buildGestureActionResults(query))
-        if (matchesGestureEvoSettings(query)) {
+        results.addAll(buildGestureActionResults(lookupQuery))
+        if (matchesGestureEvoSettings(lookupQuery)) {
             results.add(SearchResult.AppSettingsResult)
         }
 
