@@ -48,12 +48,15 @@ internal class SideAppIndexDrag(
 ) {
     var selectingApps = false
         private set
-    private var hasDragged = false
+
+    val hasDragged: Boolean
+        get() = moved
+    private var moved = false
 
     fun move(x: Float, y: Float, overIndex: Boolean): Boolean {
         val inward = if (left) x - startX else startX - x
         val moved = exceedsTouchSlop(x, y)
-        hasDragged = hasDragged || moved
+        this.moved = this.moved || moved
         if (!selectingApps && !moved) return false
         if (overIndex) {
             selectingApps = false

@@ -434,9 +434,10 @@ internal class SideAppIndexView(
             val selected = rows.apps.getOrNull(rows.highlighted)
                 ?.takeIf { drag.confirms(rows.highlighted, appPositionAt(point.x, point.y)) }
             val freeform = releaseHold(selected)
+            val untouched = !drag.hasDragged && !drag.selectingApps
             finishTracking()
             when {
-                dismiss -> onDismiss()
+                dismiss || (untouched && selected == null) -> onDismiss()
                 selected != null -> onOpen(selected, freeform)
             }
             return true
