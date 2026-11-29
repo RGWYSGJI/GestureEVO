@@ -178,6 +178,11 @@
     <string name="background_stability_autostart_title">Autostart Permission</string>
     <string name="background_stability_autostart_description">Please allow autostart in system settings to ensure stable service operation</string>
     <string name="background_stability_autostart_action">Set Autostart</string>
+    <string name="background_stability_shizuku_title">Shizuku Permission</string>
+    <string name="background_stability_shizuku_description">Run shell-level actions through Shizuku; make sure Shizuku is installed and running.</string>
+    <string name="background_stability_shizuku_action">Request Shizuku Permission</string>
+    <string name="background_stability_shizuku_status_enabled">Connected and authorized</string>
+    <string name="background_stability_shizuku_status_unavailable">Not connected or not authorized</string>
     <string name="background_stability_adb_title">ADB Permission</string>
     <string name="background_stability_adb_description">Use the following ADB command to grant special permissions to the app:</string>
     <string name="background_stability_adb_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>

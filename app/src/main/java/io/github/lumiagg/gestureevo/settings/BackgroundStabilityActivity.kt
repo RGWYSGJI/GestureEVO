@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -14,10 +15,12 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.ActivityBackgroundStabilityBinding
+import io.github.lumiagg.gestureevo.utils.app.AShizuku
 import io.github.lumiagg.gestureevo.utils.readKey
 import io.github.lumiagg.gestureevo.utils.saveKey
 import io.github.lumiagg.gestureevo.utils.settingsStore
 import kotlinx.coroutines.launch
+import rikka.shizuku.Shizuku
 
 class BackgroundStabilityActivity : AppCompatActivity() {
 
@@ -36,7 +39,13 @@ class BackgroundStabilityActivity : AppCompatActivity() {
 
         setupToolbar()
         setupButtons()
+        refreshShizukuStatus()
         SettingsSearchNavigator.focusAnchorIfNeeded(binding.root, intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshShizukuStatus()
     }
 
     private fun setupToolbar() {
@@ -51,13 +60,16 @@ class BackgroundStabilityActivity : AppCompatActivity() {
             openBatterySettings()
         }
 
-
         binding.autoStartButton.setOnClickListener {
             openAutoStartSettings()
         }
 
         binding.copyAdbButton.setOnClickListener {
             copyAdbCommand()
+        }
+
+        binding.shizukuButton.setOnClickListener {
+            requestShizukuPermission()
         }
 
         lifecycleScope.launch {
@@ -111,6 +123,24 @@ class BackgroundStabilityActivity : AppCompatActivity() {
         )
         clipboard.setPrimaryClip(clip)
         Toast.makeText(this, getString(R.string.background_adb_copied), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun requestShizukuPermission() {
+        lifecycleScope.launch {
+            AShizuku.checkPermission(this@BackgroundStabilityActivity)
+            refreshShizukuStatus()
+        }
+    }
+
+    private fun refreshShizukuStatus() {
+        val granted = Shizuku.pingBinder() &&
+            runCatching {
+                Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+            }.getOrDefault(false)
+        binding.shizukuStatus.setText(
+            if (granted) R.string.background_stability_shizuku_status_enabled
+            else R.string.background_stability_shizuku_status_unavailable
+        )
     }
 
     private fun showErrorDialog(title: String, message: String) {

@@ -202,6 +202,11 @@
     <string name="background_stability_autostart_title">自启动权限</string>
     <string name="background_stability_autostart_description">请在系统设置中允许应用自启动，确保服务的稳定运行</string>
     <string name="background_stability_autostart_action">设置自启动</string>
+    <string name="background_stability_shizuku_title">Shizuku 权限</string>
+    <string name="background_stability_shizuku_description">通过 Shizuku 执行需要 shell 权限的操作；请确认已安装并启动 Shizuku。</string>
+    <string name="background_stability_shizuku_action">请求 Shizuku 权限</string>
+    <string name="background_stability_shizuku_status_enabled">已连接并授权</string>
+    <string name="background_stability_shizuku_status_unavailable">未连接或未授权</string>
     <string name="background_stability_adb_title">ADB权限</string>
     <string name="background_stability_adb_description">使用以下ADB命令授予应用特殊权限，以便于应用可以自行开启无障碍服务：</string>
     <string name="background_stability_adb_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
