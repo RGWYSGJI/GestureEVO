@@ -4,7 +4,6 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.util.Log
 import android.view.MotionEvent
-import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
@@ -381,7 +380,6 @@ class GestureManager(
                     if (gestureType.type != GestureType.TOUCH &&
                         gestureType.phase == GesturePhase.TD &&
                         gestureIsEnable(gestureType, triggerConfig, actionType) &&
-                        actionType != GestureActionType.CLICK_THROUGH &&
                         allowTriggerVibration
                     ) {
                         VibratorUtils.vibrator(context, true)
@@ -414,29 +412,6 @@ class GestureManager(
                         GestureActionType.PAUSE_GESTURE -> {
                             ActionProxy(context, action?.firstStageLink ?: "")
                                 .execute(sourceTriggerTag = triggerConfig.tag)
-                        }
-
-                        GestureActionType.CLICK_THROUGH -> {
-                            val success =
-                                freeTriggerFloating.setVisibility(triggerConfig.tag, false)
-                            delay(25)
-                            if (success) {
-                                val longPressDuration =
-                                    ViewConfiguration.getLongPressTimeout().toLong() + 100L
-                                val clickDuration =
-                                    if (gestureType.type == GestureType.LONG_PRESS) {
-                                        longPressDuration
-                                    } else {
-                                        100L
-                                    }
-                                gestureService.performClickAsync(
-                                    event.rawX,
-                                    event.rawY,
-                                    clickDuration
-                                )
-                                delay(25)
-                            }
-                            freeTriggerFloating.setVisibility(triggerConfig.tag, true)
                         }
 
                         else -> {

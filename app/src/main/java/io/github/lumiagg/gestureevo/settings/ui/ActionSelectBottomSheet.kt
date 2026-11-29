@@ -36,7 +36,6 @@ internal fun showActionSelectBottomSheet(
     current: GestureActionLink,
     allowWheel: Boolean = true,
     allowNone: Boolean = true,
-    allowClickThrough: Boolean = true,
     onSelected: (ActionChoice) -> Unit
 ) {
     val context = DynamicColorUtils.dynamicThemedContext(activity)
@@ -49,7 +48,7 @@ internal fun showActionSelectBottomSheet(
     activity.lifecycle.addObserver(observer)
     dialog.setOnDismissListener { activity.lifecycle.removeObserver(observer) }
 
-    val categories = actionCategories(Build.VERSION.SDK_INT, allowWheel, allowNone, allowClickThrough)
+    val categories = actionCategories(Build.VERSION.SDK_INT, allowWheel, allowNone)
     fun render(query: String) {
         binding.actionCategories.removeAllViews()
         var count = 0
@@ -160,8 +159,7 @@ private fun ActionChoice.iconRes(): Int = when (type) {
 internal fun actionCategories(
     sdk: Int,
     allowWheel: Boolean = true,
-    allowNone: Boolean = true,
-    allowClickThrough: Boolean = true
+    allowNone: Boolean = true
 ): List<Pair<Int, List<ActionChoice>>> {
     fun simple(type: GestureActionType) = ActionChoice(type, parameters = emptyMap())
     fun navigation(id: Int, title: Int) = ActionChoice(GestureActionType.ACC_ACTION, title, mapOf("accAction" to id.toString()))
@@ -190,7 +188,6 @@ internal fun actionCategories(
         R.string.action_category_gestures to listOfNotNull(
             ActionChoice(GestureActionType.SHOW_ACTION_VIEW).takeIf { allowWheel },
             ActionChoice(GestureActionType.PAUSE_GESTURE),
-            simple(GestureActionType.CLICK_THROUGH).takeIf { allowClickThrough }
         ),
         R.string.action_select_category_other to listOfNotNull(
             ActionChoice(GestureActionType.OTHER_LINK), ActionChoice(GestureActionType.OPEN_SHELL),

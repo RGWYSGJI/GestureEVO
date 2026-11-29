@@ -1019,7 +1019,6 @@
     <string name="gesture_action_pointer">Pointer</string>
     <string name="gesture_action_touchpad">Touchpad</string>
     <string name="gesture_action_none">None</string>
-    <string name="gesture_action_click_through">Simulate tap at current position</string>
     <string name="gesture_action_acc_action">Accessibility actions (Back, Control Center, etc.)</string>
     <string name="gesture_action_clipboard_action">Clipboard actions (Pin, search, etc.)</string>
     <string name="gesture_action_search">Search</string>

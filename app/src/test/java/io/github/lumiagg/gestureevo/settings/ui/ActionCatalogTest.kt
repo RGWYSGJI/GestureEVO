@@ -20,9 +20,9 @@ class ActionCatalogTest {
     }
 
     @Test fun externalActionsExcludeUnsupportedChoicesBeforeSearching() {
-        val choices = actionCategories(36, allowWheel = false, allowNone = false, allowClickThrough = false)
+        val choices = actionCategories(36, allowWheel = false, allowNone = false)
             .flatMap { it.second }
-        val excluded = setOf(GestureActionType.SHOW_ACTION_VIEW, GestureActionType.NONE, GestureActionType.CLICK_THROUGH)
+        val excluded = setOf(GestureActionType.SHOW_ACTION_VIEW, GestureActionType.NONE)
         assertEquals(GestureActionType.entries.toSet() - excluded, choices.map { it.type }.toSet())
     }
 

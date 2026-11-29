@@ -342,8 +342,7 @@ class GestureAddActionActivity : AppCompatActivity() {
             activity = this,
             current = parseValidLink(configBinding.actionLink.text.toString()) ?: GestureActionLink(),
             allowWheel = !externalActionMode && intent.getBooleanExtra(EXTRA_ALLOW_WHEEL, true),
-            allowNone = !externalActionMode && intent.getBooleanExtra(EXTRA_ALLOW_NONE, true),
-            allowClickThrough = !externalActionMode
+            allowNone = !externalActionMode && intent.getBooleanExtra(EXTRA_ALLOW_NONE, true)
         ) { choice ->
             if (choice.parameters != null) {
                 val link = GestureActionLink().apply {
@@ -424,7 +423,7 @@ class GestureAddActionActivity : AppCompatActivity() {
         link: GestureActionLink?,
     ) {
         configBinding.actionDelay.isVisible = when (link?.actionType) {
-            null, GestureActionType.NONE, GestureActionType.CLICK_THROUGH -> false
+            null, GestureActionType.NONE -> false
             GestureActionType.SHOW_ACTION_VIEW -> !selectTriggerActionMode
             else -> true
         }

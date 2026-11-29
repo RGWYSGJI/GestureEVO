@@ -247,7 +247,6 @@ class ActionProxy(private val context: Context, linkString: String) {
             }
 
             GestureActionType.SHOW_ACTION_VIEW -> showActionView(sourceTriggerTag)
-            GestureActionType.CLICK_THROUGH -> {}
             GestureActionType.PAUSE_GESTURE -> pauseGesture(sourceTriggerTag)
             GestureActionType.NONE -> {}
         }

@@ -1116,7 +1116,6 @@
     <string name="gesture_action_pointer">指针</string>
     <string name="gesture_action_touchpad">触摸板</string>
     <string name="gesture_action_none">无</string>
-    <string name="gesture_action_click_through">模拟点击当前位置</string>
     <string name="gesture_action_acc_action">无障碍功能（返回，控制中心等）</string>
     <string name="gesture_action_clipboard_action">剪切板功能（Pin，搜索等）</string>
     <string name="gesture_action_search">搜索</string>
