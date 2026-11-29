@@ -82,6 +82,21 @@
           android:paddingTop="4dp"
           android:paddingBottom="12dp">
           <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/darkThemeDropdown"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="@string/appearance_settings_dark_theme">
+            <AutoCompleteTextView
+              android:id="@+id/darkThemeAutoComplete"
+              android:saveEnabled="false"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:inputType="none"
+              android:hint="@string/appearance_settings_dark_theme" />
+          </com.google.android.material.textfield.TextInputLayout>
+          <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/dynamicColorSchemeDropdown"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
             android:layout_width="match_parent"
@@ -94,6 +109,36 @@
               android:layout_height="wrap_content"
               android:inputType="none"
               android:hint="@string/appearance_settings_color_scheme_hint" />
+          </com.google.android.material.textfield.TextInputLayout>
+          <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/globalBackgroundBlurDropdown"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="@string/appearance_settings_global_background_blur">
+            <AutoCompleteTextView
+              android:id="@+id/globalBackgroundBlurAutoComplete"
+              android:saveEnabled="false"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:inputType="none"
+              android:hint="@string/appearance_settings_global_background_blur" />
+          </com.google.android.material.textfield.TextInputLayout>
+          <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/globalCardBackgroundBlurDropdown"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="@string/appearance_settings_global_card_background_blur">
+            <AutoCompleteTextView
+              android:id="@+id/globalCardBackgroundBlurAutoComplete"
+              android:saveEnabled="false"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:inputType="none"
+              android:hint="@string/appearance_settings_global_card_background_blur" />
           </com.google.android.material.textfield.TextInputLayout>
           <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/iconPackDropdown"
@@ -268,6 +313,7 @@
             app:settingsRowSummary="@string/appearance_settings_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/wheel_background_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
@@ -305,6 +351,7 @@
             app:settingsRowSummary="@string/appearance_settings_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/search_background_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
@@ -317,6 +364,7 @@
             app:settingsRowSummary="@string/appearance_settings_card_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/search_card_background_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
@@ -329,6 +377,49 @@
             app:settingsRowTitle="@string/appearance_settings_search_color"
             app:settingsRowSummary="@string/appearance_settings_search_color_summary"
             app:settingsRowSwatch="true" />
+        </LinearLayout>
+      </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
+      <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
+        android:id="@+id/keyboardAppearanceCard"
+        android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/settings_card_spacing"
+        app:settingsCardTitle="@string/appearance_settings_keyboard_title"
+        app:settingsCardSummary="@string/appearance_settings_keyboard_description"
+        app:settingsCardExpanded="false"
+        android:layout_height="wrap_content">
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="vertical"
+          android:paddingHorizontal="12dp"
+          android:paddingTop="4dp"
+          android:paddingBottom="12dp">
+          <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:settingsRowTitle="@string/appearance_settings_keyboard_background_blur"
+            app:settingsRowSummary="@string/appearance_settings_background_blur_summary">
+            <com.google.android.material.materialswitch.MaterialSwitch
+              android:id="@+id/keyboard_background_blur_switch"
+              android:saveEnabled="false"
+              android:checked="false"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content" />
+          </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
+          <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:settingsRowTitle="@string/appearance_settings_keyboard_card_background_blur"
+            app:settingsRowSummary="@string/appearance_settings_card_background_blur_summary">
+            <com.google.android.material.materialswitch.MaterialSwitch
+              android:id="@+id/keyboard_card_background_blur_switch"
+              android:saveEnabled="false"
+              android:checked="false"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content" />
+          </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
         </LinearLayout>
       </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
       <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
@@ -354,6 +445,7 @@
             app:settingsRowSummary="@string/appearance_settings_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/side_app_index_background_blur_switch"
+              android:saveEnabled="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
           </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
@@ -365,17 +457,10 @@
             app:settingsRowSummary="@string/appearance_settings_card_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/side_app_index_card_blur_switch"
+              android:saveEnabled="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
           </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
-          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
-            android:id="@+id/side_app_index_color_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:settingsRowTitle="@string/side_app_index_background_color"
-            app:settingsRowSummary="@string/side_app_index_background_color_summary"
-            app:settingsRowSwatch="true" />
         </LinearLayout>
       </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
       <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
@@ -401,6 +486,7 @@
             app:settingsRowSummary="@string/appearance_settings_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/pin_pool_background_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
@@ -413,6 +499,7 @@
             app:settingsRowSummary="@string/appearance_settings_card_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/pin_pool_card_background_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
@@ -442,6 +529,7 @@
             app:settingsRowSummary="@string/appearance_settings_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/screen_content_background_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
@@ -454,6 +542,7 @@
             app:settingsRowSummary="@string/appearance_settings_card_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/screen_content_card_background_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
@@ -483,6 +572,7 @@
             app:settingsRowSummary="@string/appearance_settings_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/external_drop_background_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
@@ -497,6 +587,7 @@
             app:settingsRowSummary="@string/appearance_settings_external_drop_system_drag_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/external_drop_system_drag_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
@@ -509,6 +600,7 @@
             app:settingsRowSummary="@string/appearance_settings_card_background_blur_summary">
             <com.google.android.material.materialswitch.MaterialSwitch
               android:id="@+id/external_drop_card_background_blur_switch"
+              android:saveEnabled="false"
               android:checked="false"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
