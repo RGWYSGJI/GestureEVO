@@ -41,6 +41,7 @@ import io.github.lumiagg.gestureevo.settings.ui.PointerTouchAreaOffsetBottomShee
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
 import io.github.lumiagg.gestureevo.sideappindex.KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE
+import io.github.lumiagg.gestureevo.sideappindex.KEY_SIDE_APP_INDEX_HAPTICS
 import io.github.lumiagg.gestureevo.sideappindex.KEY_SIDE_APP_INDEX_REVERSE_LETTERS
 import io.github.lumiagg.gestureevo.utils.ToastHelper
 import io.github.lumiagg.gestureevo.utils.app.appDisplayName
@@ -149,6 +150,8 @@ class InspireSettingsActivity : AppCompatActivity() {
             settingsStore.readKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, false)
         binding.sideAppIndexDismissOnReleaseSwitch.isChecked =
             settingsStore.readKey(KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE, false)
+        binding.sideAppIndexHapticsSwitch.isChecked =
+            settingsStore.readKey(KEY_SIDE_APP_INDEX_HAPTICS, true)
         io.github.lumiagg.gestureevo.drop.DropPreferences.ensureGlobalPressWhitelist(this)
         // Initialize OCR-priority switch state
         val ocrPriority = settingsStore.readKey(KEY_OCR_PRIORITY, true)
@@ -288,6 +291,9 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
         binding.sideAppIndexDismissOnReleaseSwitch.setOnCheckedChangeListener { _, enabled ->
             lifecycleScope.launch { settingsStore.saveKey(KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE, enabled) }
+        }
+        binding.sideAppIndexHapticsSwitch.setOnCheckedChangeListener { _, enabled ->
+            lifecycleScope.launch { settingsStore.saveKey(KEY_SIDE_APP_INDEX_HAPTICS, enabled) }
         }
         // OCR-priority switch listener
         binding.ocrPrioritySwitch.setOnCheckedChangeListener { _, isChecked ->

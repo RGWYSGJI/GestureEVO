@@ -599,6 +599,15 @@ object SettingsSearchRegistry {
             keywords = listOf("侧边应用索引", "松手关闭", "dismiss", "side app index")
         ),
         entry(
+            id = "side_app_index_haptics",
+            titleResId = R.string.side_app_index_haptics,
+            summaryResId = R.string.side_app_index_haptics_summary,
+            pageTitleResId = R.string.inspire_settings_title,
+            targetActivity = InspireSettingsActivity::class.java,
+            targetViewId = R.id.side_app_index_settings_card,
+            keywords = listOf("侧边应用索引", "振动", "触觉", "haptic", "side app index")
+        ),
+        entry(
             id = "inspire_ocr",
             titleResId = R.string.inspire_settings_ocr_priority,
             pageTitleResId = R.string.inspire_settings_title,

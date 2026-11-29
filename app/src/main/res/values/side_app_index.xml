@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="gesture_action_side_app_index">侧边应用索引</string>
-  <string name="side_app_index_settings_summary">调整侧边应用索引的字母顺序与松手关闭行为</string>
+  <string name="side_app_index_settings_summary">调整侧边应用索引的字母顺序、振动反馈与松手关闭行为</string>
   <string name="side_app_index_reverse_letters">逆序字母</string>
   <string name="side_app_index_reverse_letters_summary">将索引字母按 Z 到 A 排列，# 组移到末尾</string>
   <string name="side_app_index_dismiss_on_release">松手关闭</string>
   <string name="side_app_index_dismiss_on_release_summary">按住侧边栏打开后，未拖动就松手时自动关闭；关闭后与官方行为一致</string>
+  <string name="side_app_index_haptics">振动反馈</string>
+  <string name="side_app_index_haptics_summary">切换字母分组、高亮应用和长按确认时提供触觉反馈</string>
   <string name="side_app_index_appearance_description">调整背景颜色、背景模糊和卡片模糊</string>
   <string name="side_app_index_background_blur">侧边索引背景模糊</string>
   <string name="side_app_index_card_blur">侧边索引卡片模糊</string>

@@ -67,6 +67,7 @@ internal class SideAppIndexView(
     private val edgeOffset = (if (left) -14 else 14).dp2px
     private var safeInsets = Insets.NONE
     var dismissOnUntouchedRelease = false
+    var hapticsEnabled = true
     val backgroundBlurEnabled: Boolean get() = appearance.backgroundBlur
     private val cardLayout = LayoutParams(224.dp2px.toInt(), LayoutParams.MATCH_PARENT,
         (if (left) Gravity.LEFT else Gravity.RIGHT) or Gravity.TOP)
@@ -111,7 +112,7 @@ internal class SideAppIndexView(
     private val confirmHold = Runnable {
         val point = directAppDown ?: trackedAppPoint
         if (!closing && appHold.confirm(point?.let(::appAt))) {
-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            hapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
     }
     private var edgeScroll = 0
@@ -467,7 +468,7 @@ internal class SideAppIndexView(
         if (position == rows.highlighted) return
         rows.highlight(position)
         val app = rows.apps.getOrNull(position)
-        if (app != null) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (app != null) hapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         armHold(app)
     }
 
@@ -605,10 +606,14 @@ internal class SideAppIndexView(
         return x >= origin[0] && x < origin[0] + view.width && y >= origin[1] && y < origin[1] + view.height
     }
 
+    private fun hapticFeedback(constant: Int) {
+        if (hapticsEnabled) performHapticFeedback(constant)
+    }
+
     private fun selectSection(key: Char, fromEnd: Boolean = false) {
         val apps = groups[key] ?: return
         if (letter == key) return
-        if (tracking != null) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (tracking != null) hapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         indexLabels[letter]?.let { styleIndexLabel(it, false) }
         letter = key
         indexLabels[key]?.let { styleIndexLabel(it, true) }

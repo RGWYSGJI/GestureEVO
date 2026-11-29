@@ -5,6 +5,7 @@ import kotlin.math.abs
 internal const val APP_INDEX_LETTERS = "#ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 internal const val KEY_SIDE_APP_INDEX_REVERSE_LETTERS = "key_side_app_index_reverse_letters"
 internal const val KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE = "key_side_app_index_dismiss_on_release"
+internal const val KEY_SIDE_APP_INDEX_HAPTICS = "key_side_app_index_haptics"
 
 internal fun appIndexLetters(reverseLetters: Boolean): String =
     if (reverseLetters) APP_INDEX_LETTERS.reversed() else APP_INDEX_LETTERS
