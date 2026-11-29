@@ -38,7 +38,16 @@ jobs:
         run: sdkmanager "platforms;$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS" 'ndk;27.0.12077973' 'cmake;3.22.1'
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache 2>&1 | tee gradle-build.log
+
+      - name: Report Gradle errors
+        if: failure()
+        run: |
+          grep -E '^e: |What went wrong|Execution failed|Unresolved reference' gradle-build.log | head -30 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
