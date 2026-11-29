@@ -13,6 +13,8 @@ import io.github.lumiagg.gestureevo.gesture.TriggerSide
 import io.github.lumiagg.gestureevo.gesture.config.GestureActionType
 import io.github.lumiagg.gestureevo.utils.ActionProxy
 import io.github.lumiagg.gestureevo.utils.Rom
+import io.github.lumiagg.gestureevo.utils.app.AShell
+import io.github.lumiagg.gestureevo.utils.app.AShizuku
 import io.github.lumiagg.gestureevo.utils.ScreenTouch
 import io.github.lumiagg.gestureevo.utils.ioResult
 import io.github.lumiagg.gestureevo.utils.readKey
@@ -133,6 +135,8 @@ internal class SideAppIndexFloating(private val service: GestureService) :
     private fun openApp(app: APPModel, side: String, freeform: Boolean) {
         dismiss {
             service.launch {
+                if (launchWithShizuku(app, freeform)) return@launch
+
                 val link = uriBuilder(GestureActionType.OPEN_APP)
                     .appendQueryParameter("pkg", app.pkgName)
                     .appendQueryParameter("userId", app.userId.toString())
@@ -141,6 +145,26 @@ internal class SideAppIndexFloating(private val service: GestureService) :
                 ActionProxy(service, link.toString()).execute(side = side)
             }
         }
+    }
+
+    /**
+     * The side panel is an accessibility overlay, so the app has no visible activity and
+     * Android blocks its background activity launch. Launching through Shizuku (shell UID)
+     * bypasses that restriction; freeform mode is passed to the shell `am start` command.
+     */
+    private suspend fun launchWithShizuku(app: APPModel, freeform: Boolean): Boolean {
+        if (!AShizuku.checkPermission(service)) return false
+        if (!AShizuku.ensureAppEnabledIfFrozen(app.pkgName, service)) return false
+
+        val userArgument = if (app.userId > 0) " --user ${app.userId}" else ""
+        val windowingArgument = if (freeform) " --windowingMode 5" else ""
+        val command = "am start$userArgument$windowingArgument " +
+            "-W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p '${app.pkgName}'"
+        val (success, output) = AShell.doCmd(service, command)
+        return success &&
+            !output.contains("Error:") &&
+            !output.contains("Exception") &&
+            !output.contains("Permission Denial")
     }
 
     fun handleForwardedTouch(event: MotionEvent) {
