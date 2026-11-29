@@ -14,8 +14,10 @@ import io.github.lumiagg.gestureevo.gesture.EventBusManager.pinPoolEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.pointerEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.screenSearchEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.searchEventBus
+import io.github.lumiagg.gestureevo.gesture.EventBusManager.sideAppIndexEventBus
 import io.github.lumiagg.gestureevo.gesture.config.ActionConfig
 import io.github.lumiagg.gestureevo.gesture.config.FreeTriggerConfig
+import io.github.lumiagg.gestureevo.gesture.config.GestureActionItem
 import io.github.lumiagg.gestureevo.gesture.config.GestureActionType
 import io.github.lumiagg.gestureevo.gesture.ui.ActionView
 import io.github.lumiagg.gestureevo.gesture.ui.GestureFluidAppearance
@@ -35,7 +37,11 @@ import io.github.lumiagg.gestureevo.search.AutomatePerformer
 import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_DISABLE_ALL_WHEEL_VIBRATE
 import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_MAIN_SHOW_VIBRATE
 import io.github.lumiagg.gestureevo.pointer.radar.LinkRadarPreferences
+import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexFloating
+import io.github.lumiagg.gestureevo.sideappindex.sideAppIndexOpensImmediately
 import io.github.lumiagg.gestureevo.utils.ActionProxy
+import io.github.lumiagg.gestureevo.utils.ScreenTouch
+import io.github.lumiagg.gestureevo.utils.endsTouchStream
 import io.github.lumiagg.gestureevo.utils.CurrentPackageProvider
 import io.github.lumiagg.gestureevo.utils.RecentAppsRecorder
 import io.github.lumiagg.gestureevo.utils.VibratorUtils
@@ -56,7 +62,27 @@ class GestureManager(
     }
 
     private val context = gestureService.applicationContext
-    private val actionViewFloatingLazy = lazy { GestureMainFloating(gestureService) }
+    private val sideAppIndex = lazy { SideAppIndexFloating(gestureService) }
+    private data class TriggerTouch(
+        val view: TriggerView,
+        val downTime: Long,
+        val side: String,
+        val point: ScreenTouch,
+    ) {
+        fun matches(source: TriggerView, event: MotionEvent): Boolean =
+            view === source && downTime == event.downTime
+    }
+    private var triggerTouch: TriggerTouch? = null
+    private var sideIndexTouch: TriggerTouch? = null
+    private var wheelOpenedSideIndex = false
+    private val actionViewFloatingLazy = lazy {
+        GestureMainFloating(
+            gestureService,
+            GestureMainFloating.SideAppIndexHandoff(::openSideAppIndexFromWheel) {
+                sideAppIndex.value.handleForwardedTouch(it)
+            },
+        )
+    }
     private val actionViewFloating: GestureMainFloating
         get() = actionViewFloatingLazy.value
     private val freeTriggerFloating =
@@ -291,6 +317,12 @@ class GestureManager(
                 }
             }
         }
+        // Side app index
+        lifecycleScope.launch(Dispatchers.Main) {
+            sideAppIndexEventBus.collect { side ->
+                if (isTriggerActionAllowed()) openSideAppIndex(side, null)
+            }
+        }
         // Foreground app
         lifecycleScope.launch(Dispatchers.IO) {
             CurrentPackageProvider.currentPackageFlow.collect { foregroundPackage ->
@@ -334,14 +366,14 @@ class GestureManager(
             fun executeAction(
                 triggerView: TriggerView,
                 gestureType: GestureTypeEvent,
-                event: MotionEvent
+                event: MotionEvent,
+                action: GestureActionItem?,
             ) =
                 lifecycleScope.launch {
                     if (!isTriggerActionAllowed()) {
                         return@launch
                     }
                     val triggerConfig = triggerView.triggerConfig
-                    val action = triggerConfig.getGestureAction(gestureType.toActionKey())
                     val actionType = action?.firstStageAction ?: GestureActionType.SHOW_ACTION_VIEW
 
                     context.settingsStore.readKey(KEY_MAIN_SHOW_VIBRATE, true)
@@ -362,9 +394,7 @@ class GestureManager(
                     }
 
                     when (actionType) {
-                        GestureActionType.NONE -> {
-                            actionExecuted = false
-                        }
+                        GestureActionType.NONE -> Unit
 
                         GestureActionType.SHOW_ACTION_VIEW -> {
                             val tag = action?.firstStageUri?.getQueryParameter("actionItemsTag")
@@ -422,7 +452,12 @@ class GestureManager(
                 if (actionViewFloatingLazy.isInitialized() &&
                     actionViewFloating.actionView.workMode == ActionView.WorkMode.ACTIVE
                 ) {
-                    actionViewFloating.actionView.onTouchEvent(event)
+                    wheelOpenedSideIndex = false
+                    actionViewFloating.forwardTriggerTouch(event)
+                    if (wheelOpenedSideIndex) {
+                        actionExecuted = true
+                        return
+                    }
                 }
                 if (triggerView.triggerConfig.getState(FreeTriggerConfig.FLAG_FEEDBACK)) {
                     gestureFeedbackFloating.onTouchEvent(event, triggerView.triggerConfig)
@@ -448,8 +483,23 @@ class GestureManager(
                     )
                 }
                 if (!actionExecuted) {
-                    actionExecuted = true
-                    executeAction(triggerView, gestureTypeEvent, event)
+                    val action = triggerView.triggerConfig.getGestureAction(gestureTypeEvent.toActionKey())
+                    // A disabled press phase must leave a configured release phase eligible.
+                    actionExecuted = action?.firstStageAction != GestureActionType.NONE
+                    if (action?.firstStageAction == GestureActionType.SIDE_APP_INDEX) {
+                        val anchor = triggerView.screenAnchor()
+                        val link = action.firstStageLink ?: return
+                        if (sideAppIndexOpensImmediately(link)) {
+                            val touch = triggerTouch
+                                ?.takeIf { it.view === triggerView && event.actionMasked != MotionEvent.ACTION_UP }
+                            openSideAppIndex(anchor.side(), touch, anchorY = event.rawY)
+                            if (actionViewFloatingLazy.isInitialized()) actionViewFloating.hide()
+                        } else {
+                            lifecycleScope.launch { ActionProxy(context, link).execute(anchor) }
+                        }
+                        return
+                    }
+                    executeAction(triggerView, gestureTypeEvent, event, action)
                 }
             }
 
@@ -459,9 +509,18 @@ class GestureManager(
                 currentDirection: GestureType,
                 event: MotionEvent
             ) {
-                if (event.action == MotionEvent.ACTION_DOWN) {
+                val isRawTouch = gestureTypeEvent.type == GestureType.TOUCH
+                if (isRawTouch && event.actionMasked == MotionEvent.ACTION_DOWN) {
                     actionExecuted = false
+                    if (sideIndexTouch?.view === triggerView) sideIndexTouch = null
                 }
+                if (sideIndexTouch?.view?.isAttachedToWindow == false) sideIndexTouch = null
+                val owned = sideIndexTouch
+                if (owned != null) {
+                    if (isRawTouch) forwardSideIndexTouch(owned, triggerView, event)
+                    return
+                }
+                if (isRawTouch) updateTriggerTouch(triggerView, event)
                 if (!isTriggerActionAllowed()) {
                     forwardPointerTouchIfNeeded(gestureTypeEvent, event)
                     return
@@ -482,7 +541,52 @@ class GestureManager(
                     )
                 }
             }
+
+            private fun forwardSideIndexTouch(owned: TriggerTouch, view: TriggerView, event: MotionEvent) {
+                if (!owned.matches(view, event)) return
+                actionExecuted = true
+                sideAppIndex.value.handleForwardedTouch(event)
+                if (event.endsTouchStream) {
+                    sideIndexTouch = null
+                    triggerTouch = null
+                }
+            }
         }
+
+    private fun updateTriggerTouch(view: TriggerView, event: MotionEvent) {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            triggerTouch = TriggerTouch(
+                view, event.downTime, view.screenAnchor().side(),
+                ScreenTouch.from(event),
+            )
+            return
+        }
+        val touch = triggerTouch?.takeIf { it.matches(view, event) } ?: return
+        triggerTouch = touch.point.update(event)?.let { touch.copy(point = it) }
+    }
+
+    private fun openSideAppIndex(
+        side: String,
+        touch: TriggerTouch?,
+        nativeTouch: ScreenTouch? = null,
+        anchorY: Float? = null,
+    ) {
+        sideIndexTouch = touch
+        if (gestureFeedbackFloatingLazy.isInitialized()) gestureFeedbackFloating.forceHide()
+        sideAppIndex.value.show(touch?.side ?: side, touch?.point ?: nativeTouch, anchorY)
+    }
+
+    private fun openSideAppIndexFromWheel(anchor: TriggerSide.Point, isUp: Boolean, nativeTouch: ScreenTouch?) {
+        wheelOpenedSideIndex = true
+        val touch = triggerTouch.takeIf { !isUp && nativeTouch == null }
+        openSideAppIndex(anchor.side(), touch, nativeTouch, anchor.y)
+    }
+
+    private fun hideSideAppIndex() {
+        sideIndexTouch = null
+        if (sideAppIndex.isInitialized()) sideAppIndex.value.hide()
+        if (actionViewFloatingLazy.isInitialized()) actionViewFloating.actionView.cancelNativeTouchHandoff()
+    }
 
     private inline fun <T> Lazy<T>.ifInitialized(block: (T) -> Unit) {
         if (isInitialized()) block(value)
@@ -499,6 +603,7 @@ class GestureManager(
         lastConfig = Configuration(newConfig)
 
         if (orientationChanged) {
+            hideSideAppIndex()
             cancelPointerLinkInteraction()
             Log.d(TAG, "Screen orientation changed")
             PictureFloating.onOrientationChanged()
@@ -515,6 +620,7 @@ class GestureManager(
     }
 
     fun refreshOverlayThemes() {
+        if (sideAppIndex.isInitialized()) sideAppIndex.value.refreshTheme()
         actionViewFloatingLazy.ifInitialized { it.refreshTheme() }
         inspireFloatingLazy.ifInitialized { it.refreshTheme() }
         screenSearchFloatingLazy.ifInitialized { it.refreshTheme() }
@@ -547,6 +653,7 @@ class GestureManager(
     }
 
     fun onAccessibilityInterrupted() {
+        hideSideAppIndex()
         cancelPointerLinkInteraction()
         inspireFloatingLazy.ifInitialized { it.cancelLinkRadar() }
     }
@@ -559,6 +666,7 @@ class GestureManager(
     fun inactiveAllFloating() = lifecycleScope.launch(Dispatchers.Main) {
         Log.d(TAG, "inactiveAllFloating: ")
         freeTriggerFloating.disableAllTrigger()
+        hideSideAppIndex()
         actionViewFloatingLazy.ifInitialized { it.hide() }
         inspireFloatingLazy.ifInitialized { it.hide() }
         pointerFloatingLazy.ifInitialized { it.hide() }
@@ -591,6 +699,7 @@ class GestureManager(
     }
 
     fun destroy() {
+        hideSideAppIndex()
         pointerLinks.stop()
         interactionMode = InteractionMode.NORMAL
         freeTriggerFloating.destroy()
@@ -613,6 +722,9 @@ class GestureManager(
         const val MAX_PAUSE_GESTURE_SECONDS = 24 * 60 * 60
     }
 }
+
+private fun TriggerSide.Point.side(): String =
+    if (x < width / 2f) TriggerSide.LEFT else TriggerSide.RIGHT
 
 private fun TriggerView.screenAnchor(event: MotionEvent? = null): TriggerSide.Point {
     val displayMetrics = resources.displayMetrics

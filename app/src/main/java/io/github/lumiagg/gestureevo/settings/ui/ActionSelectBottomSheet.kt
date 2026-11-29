@@ -148,6 +148,7 @@ private fun ActionChoice.iconRes(): Int = when (type) {
     GestureActionType.SCREEN_CONTENT,
     GestureActionType.SCREEN_CONTENT_FULLSCREEN -> R.drawable.ic_screen_content_fullscreen_text_24
     GestureActionType.TOUCHPAD -> R.drawable.baseline_keyboard_24
+    GestureActionType.SIDE_APP_INDEX -> R.drawable.ic_side_app_index_24
     GestureActionType.PIN_POOL -> R.drawable.baseline_push_pin_24
     GestureActionType.OTHER_LINK -> R.drawable.ic_baseline_insert_link_24
     GestureActionType.CLIPBOARD_ACTION -> R.drawable.ic_baseline_content_copy_24
@@ -181,7 +182,7 @@ internal fun actionCategories(
             simple(GestureActionType.TOUCHPAD)
         ),
         R.string.action_select_category_apps to listOf(
-            ActionChoice(GestureActionType.OPEN_APP), ActionChoice(GestureActionType.OPEN_ACTIVITY),
+            simple(GestureActionType.SIDE_APP_INDEX), ActionChoice(GestureActionType.OPEN_APP), ActionChoice(GestureActionType.OPEN_ACTIVITY),
             ActionChoice(GestureActionType.OTHER_SHORTCUT), ActionChoice(GestureActionType.FREEZE_APP),
             simple(GestureActionType.FREEFORM_FOREGROUND)
         ),

@@ -40,6 +40,7 @@ import io.github.lumiagg.gestureevo.settings.ui.DurationSliderBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.PointerTouchAreaOffsetBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
+import io.github.lumiagg.gestureevo.sideappindex.KEY_SIDE_APP_INDEX_REVERSE_LETTERS
 import io.github.lumiagg.gestureevo.utils.ToastHelper
 import io.github.lumiagg.gestureevo.utils.app.appDisplayName
 import io.github.lumiagg.gestureevo.utils.readKey
@@ -143,6 +144,8 @@ class InspireSettingsActivity : AppCompatActivity() {
     }
 
     private suspend fun initializeViews() {
+        binding.sideAppIndexReverseLettersSwitch.isChecked =
+            settingsStore.readKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, false)
         io.github.lumiagg.gestureevo.drop.DropPreferences.ensureGlobalPressWhitelist(this)
         // Initialize OCR-priority switch state
         val ocrPriority = settingsStore.readKey(KEY_OCR_PRIORITY, true)
@@ -277,6 +280,9 @@ class InspireSettingsActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        binding.sideAppIndexReverseLettersSwitch.setOnCheckedChangeListener { _, enabled ->
+            lifecycleScope.launch { settingsStore.saveKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, enabled) }
+        }
         // OCR-priority switch listener
         binding.ocrPrioritySwitch.setOnCheckedChangeListener { _, isChecked ->
             lifecycleScope.launch {

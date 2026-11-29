@@ -217,6 +217,30 @@ object SettingsSearchRegistry {
             keywords = listOf("搜索卡片背景模糊", "搜索卡片模糊", "card blur")
         ),
         entry(
+            id = "appearance_side_app_index_blur",
+            titleResId = R.string.side_app_index_background_blur,
+            pageTitleResId = R.string.appearance_settings_title,
+            targetActivity = AppearanceSettingsActivity::class.java,
+            targetViewId = R.id.sideAppIndexAppearanceCard,
+            keywords = listOf("侧边应用索引", "side app index")
+        ),
+        entry(
+            id = "appearance_side_app_index_card_blur",
+            titleResId = R.string.side_app_index_card_blur,
+            pageTitleResId = R.string.appearance_settings_title,
+            targetActivity = AppearanceSettingsActivity::class.java,
+            targetViewId = R.id.sideAppIndexAppearanceCard,
+            keywords = listOf("侧边应用索引", "side app index")
+        ),
+        entry(
+            id = "appearance_side_app_index_color",
+            titleResId = R.string.side_app_index_background_color,
+            pageTitleResId = R.string.appearance_settings_title,
+            targetActivity = AppearanceSettingsActivity::class.java,
+            targetViewId = R.id.sideAppIndexAppearanceCard,
+            keywords = listOf("侧边应用索引", "side app index")
+        ),
+        entry(
             id = "appearance_pin_pool_blur",
             titleResId = R.string.appearance_settings_pin_pool_background_blur,
             pageTitleResId = R.string.appearance_settings_title,
@@ -556,6 +580,15 @@ object SettingsSearchRegistry {
             keywords = listOf("adb", "secure settings", "权限")
         ),
 
+        entry(
+            id = "side_app_index_reverse_letters",
+            titleResId = R.string.side_app_index_reverse_letters,
+            summaryResId = R.string.side_app_index_reverse_letters_summary,
+            pageTitleResId = R.string.inspire_settings_title,
+            targetActivity = InspireSettingsActivity::class.java,
+            targetViewId = R.id.side_app_index_settings_card,
+            keywords = listOf("侧边应用索引", "字母排序", "side app index")
+        ),
         entry(
             id = "inspire_ocr",
             titleResId = R.string.inspire_settings_ocr_priority,

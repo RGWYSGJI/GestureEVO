@@ -153,7 +153,7 @@ enum class GestureActionType {
     SHOW_ACTION_VIEW, SCREEN_CONTENT, SCREEN_CONTENT_FULLSCREEN, SCREEN_SEARCH, SEARCH, PIN_POOL, POINTER, TOUCHPAD, OPEN_APP, OTHER_SHORTCUT, OTHER_LINK, CLIPBOARD_ACTION, ACC_ACTION,
     RECENT_APP, OPEN_ACTIVITY, FREEZE_APP, FREEFORM_FOREGROUND, OPEN_SHELL, TEMP_DND,
     PAUSE_GESTURE,
-    NONE,
+    NONE, SIDE_APP_INDEX,
     ;
 
     fun showName(context: Context): String {
@@ -179,6 +179,7 @@ enum class GestureActionType {
             PIN_POOL -> context.getString(R.string.gesture_action_pin_pool)
             TEMP_DND -> context.getString(R.string.gesture_action_temp_dnd)
             PAUSE_GESTURE -> context.getString(R.string.gesture_action_pause_gesture)
+            SIDE_APP_INDEX -> context.getString(R.string.gesture_action_side_app_index)
         }
     }
 
