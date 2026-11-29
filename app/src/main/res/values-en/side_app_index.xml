@@ -5,11 +5,16 @@
   <string name="side_app_index_app_profile">%1$s (user %2$d)</string>
   <string name="side_app_index_reverse_letters">Reverse letter order</string>
   <string name="side_app_index_reverse_letters_summary">Show index letters from Z to A, with the # group last</string>
-  <string name="side_app_index_appearance_description">Adjust background and card blur</string>
+  <string name="side_app_index_appearance_description">Adjust background/card blur and index opacity</string>
   <string name="side_app_index_background_blur">@string/appearance_settings_global_background_blur</string>
   <string name="side_app_index_card_blur">@string/appearance_settings_global_card_background_blur</string>
   <string name="side_app_index_loading">Loading apps…</string>
   <string name="side_app_index_empty">No apps to show</string>
   <string name="side_app_index_load_failed">Couldn’t load apps</string>
   <string name="side_app_index_profile_app">%1$s (user %2$d)</string>
+  <string name="side_app_index_letter_alpha">Index letter background opacity</string>
+  <string name="side_app_index_letter_alpha_summary">Adjust the rounded background opacity for the selected and current letters</string>
+  <string name="side_app_index_rail_alpha">Index rail background opacity</string>
+  <string name="side_app_index_rail_alpha_summary">Adjust the opacity of the entire vertical index rail</string>
+  <string name="side_app_index_alpha_percent">%1$d%%</string>
 </resources>

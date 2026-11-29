@@ -361,6 +361,80 @@
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
           </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
+          <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+            <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:gravity="center_vertical"
+              android:orientation="horizontal">
+              <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/side_app_index_letter_alpha"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+              <TextView
+                android:id="@+id/sideAppIndexLetterAlphaValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="100%"
+                android:textAppearance="?attr/textAppearanceBodyMedium" />
+            </LinearLayout>
+            <SeekBar
+              android:id="@+id/sideAppIndexLetterAlphaSeek"
+              android:layout_width="match_parent"
+              android:layout_height="48dp"
+              android:max="100"
+              android:progress="100"
+              android:splitTrack="false" />
+            <TextView
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:text="@string/side_app_index_letter_alpha_summary"
+              android:textAppearance="?attr/textAppearanceBodySmall"
+              android:textColor="?attr/colorOnSurfaceVariant" />
+          </LinearLayout>
+          <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+            <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:gravity="center_vertical"
+              android:orientation="horizontal">
+              <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/side_app_index_rail_alpha"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+              <TextView
+                android:id="@+id/sideAppIndexRailAlphaValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="100%"
+                android:textAppearance="?attr/textAppearanceBodyMedium" />
+            </LinearLayout>
+            <SeekBar
+              android:id="@+id/sideAppIndexRailAlphaSeek"
+              android:layout_width="match_parent"
+              android:layout_height="48dp"
+              android:max="100"
+              android:progress="100"
+              android:splitTrack="false" />
+            <TextView
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:text="@string/side_app_index_rail_alpha_summary"
+              android:textAppearance="?attr/textAppearanceBodySmall"
+              android:textColor="?attr/colorOnSurfaceVariant" />
+          </LinearLayout>
         </LinearLayout>
       </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
       <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard

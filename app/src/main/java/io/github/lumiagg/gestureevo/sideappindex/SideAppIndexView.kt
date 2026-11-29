@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.animation.doOnEnd
 import androidx.core.animation.doOnCancel
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
 import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
@@ -245,7 +246,9 @@ internal class SideAppIndexView(
             overlayOnContent = true,
         )
         GlassEffectUtils.applyFixedGlassChrome(card)
-        railBackground.setColor(DynamicColorUtils.surfaceContainerHighestColor)
+        railBackground.setColor(
+            withAlpha(DynamicColorUtils.surfaceContainerHighestColor, appearance.railBackgroundAlpha)
+        )
         styleIndexLabel(section, true)
         status.setTextColor(DynamicColorUtils.onSurfaceVariantColor)
         indexLabels.forEach { (key, label) -> styleIndexLabel(label, key == letter) }
@@ -667,7 +670,12 @@ internal class SideAppIndexView(
     private fun paintRow(view: View, selected: Boolean) {
         view.background = if (selected) GradientDrawable().apply {
             cornerRadius = 12.dp2px
-            setColor(DynamicColorUtils.secondaryContainerColor)
+            setColor(
+                withAlpha(DynamicColorUtils.secondaryContainerColor, appearance.letterBackgroundAlpha)
+            )
         } else null
     }
+
+    private fun withAlpha(color: Int, alphaPercent: Int): Int =
+        ColorUtils.setAlphaComponent(color, alphaPercent.coerceIn(0, 100) * 255 / 100)
 }

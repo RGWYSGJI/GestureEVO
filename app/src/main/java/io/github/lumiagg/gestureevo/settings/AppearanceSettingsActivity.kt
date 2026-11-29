@@ -7,6 +7,7 @@ import io.github.lumiagg.gestureevo.databinding.BottomSheetAppIconOverrideBindin
 import android.os.Bundle
 import android.view.View
 import android.widget.CompoundButton
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -431,6 +432,58 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                 showBulkState(binding.globalBackgroundBlurChoice, backgroundSwitches.keys)
                 showBulkState(binding.globalCardBackgroundBlurChoice, cardSwitches.keys)
             }
+        }
+        setupSideAppIndexAlphaControls()
+    }
+
+    private fun setupSideAppIndexAlphaControls() {
+        bindSideAppIndexAlphaSlider(
+            binding.sideAppIndexLetterAlphaSeek,
+            binding.sideAppIndexLetterAlphaValue,
+            SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA,
+        )
+        bindSideAppIndexAlphaSlider(
+            binding.sideAppIndexRailAlphaSeek,
+            binding.sideAppIndexRailAlphaValue,
+            SideAppIndexAppearance.RAIL_BACKGROUND_ALPHA,
+        )
+        lifecycleScope.launch {
+            settingsStore.data.collect { preferences ->
+                updateSideAppIndexAlphaSlider(
+                    binding.sideAppIndexLetterAlphaSeek,
+                    binding.sideAppIndexLetterAlphaValue,
+                    preferences.readKey(SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA, 100),
+                )
+                updateSideAppIndexAlphaSlider(
+                    binding.sideAppIndexRailAlphaSeek,
+                    binding.sideAppIndexRailAlphaValue,
+                    preferences.readKey(SideAppIndexAppearance.RAIL_BACKGROUND_ALPHA, 100),
+                )
+            }
+        }
+    }
+
+    private fun bindSideAppIndexAlphaSlider(seekBar: SeekBar, valueView: TextView, key: String) {
+        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                valueView.text = getString(R.string.side_app_index_alpha_percent, progress)
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                val alpha = seekBar?.progress?.coerceIn(0, 100) ?: return
+                valueView.text = getString(R.string.side_app_index_alpha_percent, alpha)
+                lifecycleScope.launch { settingsStore.saveKey(key, alpha) }
+            }
+        })
+    }
+
+    private fun updateSideAppIndexAlphaSlider(seekBar: SeekBar, valueView: TextView, value: Int) {
+        val alpha = value.coerceIn(0, 100)
+        if (!seekBar.isPressed) {
+            seekBar.progress = alpha
+            valueView.text = getString(R.string.side_app_index_alpha_percent, alpha)
         }
     }
 
