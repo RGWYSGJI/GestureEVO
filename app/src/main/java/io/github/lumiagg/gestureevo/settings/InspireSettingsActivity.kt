@@ -20,7 +20,6 @@ import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_FILL_COLU
 import android.content.Intent
 import io.github.lumiagg.gestureevo.utils.app.AShizuku
 import android.os.Bundle
-import android.provider.Settings
 import android.view.View
 import android.widget.SeekBar
 import android.widget.CompoundButton
@@ -37,7 +36,7 @@ import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
 import io.github.lumiagg.gestureevo.settings.ui.BlackListSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
-import io.github.lumiagg.gestureevo.settings.ui.NotificationDisplayTimeBottomSheet
+import io.github.lumiagg.gestureevo.settings.ui.DurationSliderBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.PointerTouchAreaOffsetBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
@@ -81,9 +80,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         const val KEY_DEFAULT_SHARE_IMAGE_APP = "key_default_share_image_app"
         const val KEY_SEARCH_APP = "key_search_app"
         const val KEY_SEARCH_LINK = "key_search_link"
-        const val KEY_SHOW_NOTIFICATION_ICON = "key_show_notification_icon"
-        const val KEY_NOTIFICATION_IMAGE_DISPLAY_SECONDS =
-            "key_notification_image_display_seconds"
         const val KEY_SHOW_POINTER_TRAIL = "key_show_pointer_trail"
 
         const val KEY_POINTER_TOUCH_AREA_OFFSET_DP = "key_pointer_touch_area_offset_dp"
@@ -107,7 +103,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         const val PIN_POOL_DISPLAY_MODE_FOLLOW_TRIGGER = "follow_trigger"
         const val PIN_POOL_DISPLAY_MODE_LEGACY_SIDEBAR = "sidebar"
         const val KEY_DEFAULT_SHARE_BEHAVIOR = "key_default_share_behavior"
-        const val DEFAULT_NOTIFICATION_IMAGE_DISPLAY_SECONDS = 6
 //        const val KEY_POINTER_ICON_PATH = "key_pointer_icon_PATH"
     }
 
@@ -198,16 +193,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         )
         updateExternalDropSidebarFillPriorityText(
             settingsStore.readKey(KEY_EXTERNAL_DROP_SIDEBAR_FILL_PRIORITY, EXTERNAL_DROP_FILL_HEIGHT)
-        )
-
-        // Notification icon
-        binding.notificationIconSwitch.isChecked =
-            settingsStore.readKey(KEY_SHOW_NOTIFICATION_ICON, false)
-        updateNotificationDisplayTimeText(
-            settingsStore.readKey(
-                KEY_NOTIFICATION_IMAGE_DISPLAY_SECONDS,
-                DEFAULT_NOTIFICATION_IMAGE_DISPLAY_SECONDS
-            )
         )
 
         binding.screenContentLinkRadarSwitch.isChecked = settingsStore.readKey(KEY_SCREEN_CONTENT_LINK_RADAR, false)
@@ -401,18 +386,6 @@ class InspireSettingsActivity : AppCompatActivity() {
             showExternalDropSidebarFillPriorityDialog()
         }
 
-        // Notification app whitelist button click listener
-        binding.notificationListenerWhiteListButton.setOnClickListener {
-            BlackListSelectAPPBottomSheet(
-                this,
-                lifecycleScope,
-                object : SelectAPPCallBack {
-                    override fun selectCompleted(model: APPModel) {}
-                },
-                blackListFlag = APPModel.FLAG_NOTIFICATION_APPS_ENABLE
-            ).show()
-        }
-
         binding.accessibilityBlacklistRow.setOnClickListener {
             BlackListSelectAPPBottomSheet(
                 this,
@@ -421,30 +394,6 @@ class InspireSettingsActivity : AppCompatActivity() {
                 blackListFlag = APPModel.FLAG_ACCESSIBILITY_DISABLED,
             ).show()
         }
-
-        // Notification icon blacklist button click listener
-        binding.notificationIconBlackListButton.setOnClickListener {
-            BlackListSelectAPPBottomSheet(
-                this,
-                lifecycleScope,
-                object : SelectAPPCallBack {
-                    override fun selectCompleted(model: APPModel) {}
-                },
-                blackListFlag = APPModel.FLAG_NOTIFICATION_ICON_DISABLE,
-            ).show()
-        }
-
-        binding.notificationDisplayTimeRow.setOnClickListener {
-            showNotificationDisplayTimeBottomSheet()
-        }
-
-        // Notification permission check button
-        binding.notificationPermissionButton.setOnClickListener {
-            val intent: Intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-            startActivity(intent)
-        }
-
-        saveSwitchOnChange(binding.notificationIconSwitch, KEY_SHOW_NOTIFICATION_ICON)
 
         // Translation app selection
         binding.translationAppRow.setOnClickListener {
@@ -941,27 +890,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun showNotificationDisplayTimeBottomSheet() {
-        lifecycleScope.launch {
-            NotificationDisplayTimeBottomSheet(
-                activity = this@InspireSettingsActivity,
-                initialSeconds = settingsStore.readKey(
-                    KEY_NOTIFICATION_IMAGE_DISPLAY_SECONDS,
-                    DEFAULT_NOTIFICATION_IMAGE_DISPLAY_SECONDS
-                )
-            ) { selectedSeconds ->
-                lifecycleScope.launch {
-                    settingsStore.saveKey(KEY_NOTIFICATION_IMAGE_DISPLAY_SECONDS, selectedSeconds)
-                    updateNotificationDisplayTimeText(selectedSeconds)
-                }
-            }.show()
-        }
-    }
-
-    private fun updateNotificationDisplayTimeText(seconds: Int) {
-        binding.selectedNotificationDisplayTimeText.text = formatNotificationDisplayTime(seconds)
-    }
-
     private fun showPointerTouchAreaOffsetBottomSheet() {
         lifecycleScope.launch {
             PointerTouchAreaOffsetBottomSheet(
@@ -990,7 +918,7 @@ class InspireSettingsActivity : AppCompatActivity() {
 
     private fun showPinPoolAutoDeleteBottomSheet() {
         lifecycleScope.launch {
-            NotificationDisplayTimeBottomSheet(
+            DurationSliderBottomSheet(
                 activity = this@InspireSettingsActivity,
                 initialSeconds = settingsStore.readKey(KEY_PIN_POOL_AUTO_DELETE_DAYS, 0),
                 titleRes = R.string.inspire_settings_pin_pool_auto_delete_title,
@@ -1018,13 +946,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun formatNotificationDisplayTime(seconds: Int): String {
-        return if (seconds <= 0) {
-            getString(R.string.inspire_settings_notification_display_time_persist)
-        } else {
-            getString(R.string.inspire_settings_notification_display_time_seconds, seconds)
-        }
-    }
     private fun bindMouseSpeedSlider(
         seekBar: SeekBar,
         valueView: TextView,

@@ -50,7 +50,6 @@ data class AccessibilityActionEvent(
     val action: Int,
 )
 
-data class NotificationActionEvent(val isAdd: Boolean)
 
 data class SearchEvent(val task: InjectionTask)
 
@@ -64,7 +63,6 @@ object EventBusManager {
     val accessibilityActionEventBus = MutableSharedFlow<AccessibilityActionEvent>()
     val inspireEventBus = MutableSharedFlow<InspireEvent>()
     val pointerEventBus = MutableSharedFlow<PointerEvent>()
-    val notificationActionEventBus = MutableSharedFlow<NotificationActionEvent>()
     val searchEventBus = MutableSharedFlow<SearchEvent>()
     val pinPoolEventBus = MutableSharedFlow<PinPoolEvent>()
     val screenSearchEventBus = MutableSharedFlow<ScreenSearchEvent>()
@@ -89,8 +87,6 @@ object EventBusManager {
     suspend fun producePointerEvent(event: PointerEvent) =
         pointerEventBus.emitOnIo(event)
 
-    suspend fun produceNotificationActionEvent(event: NotificationActionEvent) =
-        notificationActionEventBus.emitOnIo(event)
 
     suspend fun produceFreeTriggerEvent(event: FreeTriggerEvent) =
         freeTriggerEventBus.emitOnIo(event)

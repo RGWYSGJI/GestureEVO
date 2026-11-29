@@ -9,20 +9,20 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.slider.LabelFormatter
 import com.google.android.material.slider.Slider
 import io.github.lumiagg.gestureevo.R
-import io.github.lumiagg.gestureevo.databinding.BottomSheetNotificationDisplayTimeBinding
+import io.github.lumiagg.gestureevo.databinding.BottomSheetDurationSliderBinding
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 
-class NotificationDisplayTimeBottomSheet(
+class DurationSliderBottomSheet(
     private val activity: Activity,
     private val initialSeconds: Int,
-    private val titleRes: Int = R.string.inspire_settings_notification_display_time,
+    private val titleRes: Int,
     private val maxValue: Int = 30,
-    private val persistLabelRes: Int = R.string.inspire_settings_notification_display_time_persist_short,
-    private val valueFormatRes: Int = R.string.inspire_settings_notification_display_time_seconds,
+    private val persistLabelRes: Int,
+    private val valueFormatRes: Int,
     private val onValueChanged: (Int) -> Unit,
 ) {
     private lateinit var bottomSheetDialog: BottomSheetDialog
-    private lateinit var binding: BottomSheetNotificationDisplayTimeBinding
+    private lateinit var binding: BottomSheetDurationSliderBinding
 
     fun show() {
         initBottomSheet()
@@ -34,7 +34,7 @@ class NotificationDisplayTimeBottomSheet(
     private fun initBottomSheet() {
         val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
         binding =
-            BottomSheetNotificationDisplayTimeBinding.inflate(LayoutInflater.from(themedContext))
+            BottomSheetDurationSliderBinding.inflate(LayoutInflater.from(themedContext))
         bottomSheetDialog =
             BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
         bottomSheetDialog.setContentView(binding.root)

@@ -6,8 +6,6 @@ import io.github.lumiagg.gestureevo.db.APPModel
 internal data class BackupAppStates(
     val gestureDisabled: Set<String>,
     val recentDisabled: Set<String>,
-    val notificationIconDisabled: Set<String>,
-    val notificationEnabled: Set<String>,
     val accessibilityDisabled: Set<String> = emptySet(),
 ) {
     companion object {
@@ -20,8 +18,6 @@ internal data class BackupAppStates(
             return BackupAppStates(
                 gestureDisabled = packagesWithFlag(APPModel.FLAG_GESTURE_DISABLE),
                 recentDisabled = packagesWithFlag(APPModel.FLAG_RECENT_APPS_DISABLE),
-                notificationIconDisabled = packagesWithFlag(APPModel.FLAG_NOTIFICATION_ICON_DISABLE),
-                notificationEnabled = packagesWithFlag(APPModel.FLAG_NOTIFICATION_APPS_ENABLE),
                 accessibilityDisabled = packagesWithFlag(APPModel.FLAG_ACCESSIBILITY_DISABLED),
             )
         }
@@ -30,8 +26,6 @@ internal data class BackupAppStates(
     fun applyTo(app: APPModel) {
         app.setState(APPModel.FLAG_GESTURE_DISABLE, app.pkgName in gestureDisabled)
         app.setState(APPModel.FLAG_RECENT_APPS_DISABLE, app.pkgName in recentDisabled)
-        app.setState(APPModel.FLAG_NOTIFICATION_ICON_DISABLE, app.pkgName in notificationIconDisabled)
-        app.setState(APPModel.FLAG_NOTIFICATION_APPS_ENABLE, app.pkgName in notificationEnabled)
         app.setState(APPModel.FLAG_ACCESSIBILITY_DISABLED, app.pkgName in accessibilityDisabled)
     }
 }

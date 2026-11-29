@@ -9,10 +9,9 @@ class BackupAppStatesTest {
     fun overlappingListsRestoreEveryFlag() {
         val app = APPModel().apply { pkgName = "mail" }
         val mail = setOf("mail")
-        BackupAppStates(mail, mail, mail, mail, mail).applyTo(app)
+        BackupAppStates(mail, mail, mail).applyTo(app)
         assertEquals(
             APPModel.FLAG_GESTURE_DISABLE or APPModel.FLAG_RECENT_APPS_DISABLE or
-                APPModel.FLAG_NOTIFICATION_ICON_DISABLE or APPModel.FLAG_NOTIFICATION_APPS_ENABLE or
                 APPModel.FLAG_ACCESSIBILITY_DISABLED,
             app.state,
         )
@@ -25,7 +24,7 @@ class BackupAppStatesTest {
             state = APPModel.FLAG_SYSTEM or APPModel.FLAG_LAUNCHER or
                 APPModel.FLAG_RECENT_APPS_DISABLE or APPModel.FLAG_ACCESSIBILITY_DISABLED
         }
-        BackupAppStates(setOf("mail"), emptySet(), emptySet(), emptySet()).applyTo(app)
+        BackupAppStates(setOf("mail"), emptySet(), emptySet()).applyTo(app)
         assertEquals(APPModel.FLAG_SYSTEM or APPModel.FLAG_LAUNCHER or APPModel.FLAG_GESTURE_DISABLE, app.state)
     }
 
@@ -36,7 +35,7 @@ class BackupAppStatesTest {
             state = APPModel.FLAG_USER
         }
         val mail = setOf("mail")
-        BackupAppStates(mail, mail, mail, mail, mail).applyTo(app)
+        BackupAppStates(mail, mail, mail).applyTo(app)
         assertEquals(APPModel.FLAG_USER, app.state)
     }
 
@@ -61,8 +60,6 @@ class BackupAppStatesTest {
             BackupAppStates(
                 gestureDisabled = setOf("mail"),
                 recentDisabled = setOf("browser"),
-                notificationIconDisabled = emptySet(),
-                notificationEnabled = emptySet(),
                 accessibilityDisabled = setOf("mail"),
             ),
             BackupAppStates.fromApps(apps),

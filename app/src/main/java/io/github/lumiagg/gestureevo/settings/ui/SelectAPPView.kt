@@ -131,7 +131,7 @@ class BlackListSelectAPPBottomSheet(
     activity,
     coroutineScope,
     selectAPPCallBack,
-    whitelist = blackListFlag == APPModel.FLAG_NOTIFICATION_APPS_ENABLE,
+    whitelist = false,
 ) {
     private val matchByPackage = blackListFlag == APPModel.FLAG_ACCESSIBILITY_DISABLED
 

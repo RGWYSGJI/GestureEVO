@@ -5,13 +5,11 @@ import android.content.res.Configuration
 import android.util.Log
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityEvent
-import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.accessibilityActionEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.actionViewEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.freeTriggerEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.inspireEventBus
-import io.github.lumiagg.gestureevo.gesture.EventBusManager.notificationActionEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.pinPoolEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.pointerEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.screenSearchEventBus
@@ -30,8 +28,6 @@ import io.github.lumiagg.gestureevo.inspire.InspireFloating
 import io.github.lumiagg.gestureevo.inspire.PictureFloating
 import io.github.lumiagg.gestureevo.pointer.radar.LinkRadarOverlay
 import io.github.lumiagg.gestureevo.pointer.radar.PointerLinkCapture
-import io.github.lumiagg.gestureevo.notification.NotificationFloating
-import io.github.lumiagg.gestureevo.notification.NotificationService
 import io.github.lumiagg.gestureevo.pin.PinPoolFloating
 import io.github.lumiagg.gestureevo.pointer.PointerFloating
 import io.github.lumiagg.gestureevo.screen_search.ScreenSearchFloating
@@ -75,9 +71,6 @@ class GestureManager(
     private val pointerFloating: PointerFloating
         get() = pointerFloatingLazy.value
     private val pointerLinks = PointerLinkCapture(gestureService, lifecycleScope)
-    private val notificationFloatingLazy = lazy { NotificationFloating(gestureService) }
-    private val notificationFloating: NotificationFloating
-        get() = notificationFloatingLazy.value
     private val screenSearchFloatingLazy = lazy { ScreenSearchFloating(gestureService) }
     private val screenSearchFloating: ScreenSearchFloating
         get() = screenSearchFloatingLazy.value
@@ -272,19 +265,6 @@ class GestureManager(
                 }
             }
         }
-        // Notification
-        lifecycleScope.launch(Dispatchers.Main) {
-            notificationActionEventBus.collect {
-                val notifications = NotificationService.getSortedNotifications()
-                if (it.isAdd) {
-                    if (notifications.isNotEmpty() || notificationFloatingLazy.isInitialized()) {
-                        notificationFloating.show(notifications)
-                    }
-                } else if (notificationFloatingLazy.isInitialized()) {
-                    notificationFloating.update(notifications)
-                }
-            }
-        }
         // Search
         lifecycleScope.launch(Dispatchers.Default) {
             searchEventBus.collect {
@@ -320,10 +300,6 @@ class GestureManager(
                 if (packageName == context.packageName) return@collect
                 val model = getAPPDao().findByPkg(pkg = packageName) ?: return@collect
                 RecentAppsRecorder.recordApp(context, model)
-                val notificationEnabled = !model.getState(APPModel.FLAG_NOTIFICATION_ICON_DISABLE)
-                if (notificationEnabled || notificationFloatingLazy.isInitialized()) {
-                    notificationFloating.enable = notificationEnabled
-                }
             }
         }
     }
@@ -526,9 +502,6 @@ class GestureManager(
             cancelPointerLinkInteraction()
             Log.d(TAG, "Screen orientation changed")
             PictureFloating.onOrientationChanged()
-            if (notificationFloatingLazy.isInitialized()) {
-                notificationFloating.onConfigurationChanged(newConfig)
-            }
             lifecycleScope.launch {
                 freeTriggerFloating.reloadTriggers()
                 delay(100)
@@ -543,7 +516,6 @@ class GestureManager(
 
     fun refreshOverlayThemes() {
         actionViewFloatingLazy.ifInitialized { it.refreshTheme() }
-        notificationFloatingLazy.ifInitialized { it.refreshTheme() }
         inspireFloatingLazy.ifInitialized { it.refreshTheme() }
         screenSearchFloatingLazy.ifInitialized { it.refreshTheme() }
         pointerFloatingLazy.ifInitialized { it.refreshTheme() }
@@ -591,13 +563,11 @@ class GestureManager(
         inspireFloatingLazy.ifInitialized { it.hide() }
         pointerFloatingLazy.ifInitialized { it.hide() }
         screenSearchFloatingLazy.ifInitialized { it.hide() }
-        notificationFloatingLazy.ifInitialized { it.enable = false }
         linkRadarFloatingLazy.ifInitialized { it.stopSession() }
     }
 
     fun activeSomeFloating() = lifecycleScope.launch(Dispatchers.Main) {
         Log.d(TAG, "activeSomeFloating: ")
-        notificationFloatingLazy.ifInitialized { it.enable = true }
         freeTriggerFloating.resetAllTriggerEnable()
     }
 
@@ -628,7 +598,6 @@ class GestureManager(
         gestureFeedbackFloatingLazy.ifInitialized { it.destroy() }
         inspireFloatingLazy.ifInitialized { it.destroy() }
         pointerFloatingLazy.ifInitialized { it.destroy() }
-        notificationFloatingLazy.ifInitialized { it.destroy() }
         screenSearchFloatingLazy.ifInitialized { it.destroy() }
         linkRadarFloatingLazy.ifInitialized { it.destroy() }
         PictureFloating.destroyAll()

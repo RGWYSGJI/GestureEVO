@@ -45,8 +45,6 @@ import io.github.lumiagg.gestureevo.gesture.config.FreeTriggerDataManager
 import io.github.lumiagg.gestureevo.gesture.config.FreeTriggerConfig
 import io.github.lumiagg.gestureevo.gesture.config.GestureActionType
 import io.github.lumiagg.gestureevo.gesture.ui.ActionView
-import io.github.lumiagg.gestureevo.notification.NotificationEvent
-import io.github.lumiagg.gestureevo.notification.NotificationService.Companion.produceNotificationEvent
 import io.github.lumiagg.gestureevo.search.QuickSearchActivity
 import io.github.lumiagg.gestureevo.utils.RecentAppsRecorder.isLauncherPackage
 import io.github.lumiagg.gestureevo.utils.Rom.RomFreeFormCode
@@ -79,7 +77,6 @@ class ActionProxy(private val context: Context, linkString: String) {
     val pkg: String? = link.getQueryParameter("pkg")
     val otherLink: String? = link.getQueryParameter("uri")
     val shell: String? = link.getQueryParameter("shell")
-    val isNotification: Boolean = link.getBooleanQueryParameter("notification", false)
     val timeout: Boolean = link.getBooleanQueryParameter("timeout", false)
     val useCustomTabs: Boolean = link.getBooleanQueryParameter("useCustomTabs", false)
     val triggerSideParam: String? = link.getQueryParameter("triggerSide")
@@ -151,11 +148,7 @@ class ActionProxy(private val context: Context, linkString: String) {
             }
 
             GestureActionType.RECENT_APP -> {
-                if (isNotification) {
-                    produceNotificationEvent(NotificationEvent(pkg ?: return, freeform))
-                } else {
-                    launcherAPP(pkg ?: return)
-                }
+                launcherAPP(pkg ?: return)
             }
 
             GestureActionType.SCREEN_CONTENT -> {

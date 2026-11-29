@@ -830,22 +830,6 @@ object SettingsSearchRegistry {
             keywords = listOf("定期删除", "自动删除", "过期", "auto delete", "pin pool")
         ),
         entry(
-            id = "inspire_notification_icon",
-            titleResId = R.string.inspire_settings_notification_icon,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.notificationCard,
-            keywords = listOf("通知图标", "notification icon")
-        ),
-        entry(
-            id = "inspire_notification_whitelist",
-            titleResId = R.string.inspire_settings_notification_whitelist,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.notificationCard,
-            keywords = listOf("通知白名单", "whitelist")
-        ),
-        entry(
             id = "accessibility_blacklist",
             titleResId = R.string.accessibility_blacklist_title,
             pageTitleResId = R.string.inspire_settings_title,
@@ -853,31 +837,6 @@ object SettingsSearchRegistry {
             targetViewId = R.id.accessibilitySettingsCard,
             summaryResId = R.string.accessibility_blacklist_summary,
             keywords = listOf("无障碍", "黑名单", "accessibility", "blacklist", "blocklist")
-        ),
-        entry(
-            id = "inspire_notification_blacklist",
-            titleResId = R.string.inspire_settings_notification_blacklist,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.notificationCard,
-            keywords = listOf("通知黑名单", "blacklist")
-        ),
-        entry(
-            id = "inspire_notification_display_time",
-            titleResId = R.string.inspire_settings_notification_display_time,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.notification_display_time_row,
-            summaryResId = R.string.inspire_settings_notification_display_time_summary,
-            keywords = listOf("图标显示时间", "通知显示时间", "自动消失", "常驻")
-        ),
-        entry(
-            id = "inspire_notification_permission",
-            titleResId = R.string.inspire_settings_notification_permission,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.notificationCard,
-            keywords = listOf("通知权限", "permission")
         ),
     )
 

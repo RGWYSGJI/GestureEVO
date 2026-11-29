@@ -30,7 +30,6 @@ import io.github.lumiagg.gestureevo.gesture.ui.ActionView
 import io.github.lumiagg.gestureevo.gesture.ui.ActionView.ModelItem
 import io.github.lumiagg.gestureevo.gesture.ui.GestureTypeEvent
 import io.github.lumiagg.gestureevo.gesture.ui.MainActionView
-import io.github.lumiagg.gestureevo.notification.NotificationService
 import io.github.lumiagg.gestureevo.search.QuickSearchActivity
 import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_MAIN_SHOW_ANIM
 import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_MAIN_SHOW_VIBRATE
@@ -516,46 +515,27 @@ class GestureMainFloating(private val context: GestureService) :
         }
         if (recentAppsItems.isEmpty()) return@withContext
 
-        val notificationApps = NotificationService.getSortedNotifications()
-        val notificationAppPackages = notificationApps.map { it.packageName }
         val excludeAppPackages = actionView.modelList
             .filter { it.model.firstStageAction == GestureActionType.OPEN_APP }
-            .map { it.model.firstStagePkg }.plus(notificationAppPackages)
-        val requiredAppCount =
-            recentAppsItems.size + excludeAppPackages.size + notificationApps.size + 1
+            .map { it.model.firstStagePkg }
+        val requiredAppCount = recentAppsItems.size + excludeAppPackages.size + 1
         val recentAppPackages = RecentAppsRecorder.getRecentApps(requiredAppCount)
             .filterNot { it.pkgName in excludeAppPackages }
             .map { it.pkgName }
 
-        val allApps = notificationAppPackages.plus(recentAppPackages)
         val changedIconItems = ArrayList<ModelItem>(recentAppsItems.size)
 
         recentAppsItems.forEachIndexed { index, item ->
-            val targetPkg = allApps.getOrNull(index) ?: return@forEachIndexed
-            val isNotificationItem = index < notificationApps.size
+            val targetPkg = recentAppPackages.getOrNull(index) ?: return@forEachIndexed
             val pkgChanged =
                 item.model.firstStagePkg != targetPkg || item.model.secondStagePkg != targetPkg
-            val notificationChanged =
-                item.model.getFirstStageParam("notification") != isNotificationItem ||
-                        item.model.getSecondStageParam("notification") != isNotificationItem
-
-            if (!pkgChanged && !notificationChanged) return@forEachIndexed
+            if (!pkgChanged) return@forEachIndexed
 
             with(item.model) {
-                if (pkgChanged) {
-                    addParam("pkg", targetPkg, true)
-                    addParam("pkg", targetPkg, false)
-                }
-                if (notificationChanged) {
-                    val notificationValue = isNotificationItem.toString()
-                    addParam("notification", notificationValue, true)
-                    addParam("notification", notificationValue, false)
-                }
+                addParam("pkg", targetPkg, true)
+                addParam("pkg", targetPkg, false)
             }
-
-            if (pkgChanged) {
-                changedIconItems.add(item)
-            }
+            changedIconItems.add(item)
         }
 
         if (changedIconItems.isEmpty()) return@withContext

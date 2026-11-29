@@ -32,12 +32,6 @@ class APPModel() : BaseModel() {
         // Recent apps blacklisted applications
         const val FLAG_RECENT_APPS_DISABLE: Int = 1.shl(6)
 
-        // Notification whitelisted applications
-        const val FLAG_NOTIFICATION_APPS_ENABLE: Int = 1.shl(7)
-
-        // Notification icon blacklisted applications
-        const val FLAG_NOTIFICATION_ICON_DISABLE: Int = 1.shl(8)
-
         const val FLAG_ACCESSIBILITY_DISABLED: Int = 1.shl(9)
     }
 
