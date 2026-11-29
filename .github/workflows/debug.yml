@@ -1,9 +1,6 @@
 name: Debug APK
 
 on:
-  push:
-    branches:
-      - 1119002-final
   workflow_dispatch:
 
 permissions:
