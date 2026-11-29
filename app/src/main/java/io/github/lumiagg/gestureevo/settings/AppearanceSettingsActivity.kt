@@ -51,8 +51,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         const val KEY_SEARCH_BACKGROUND_COLOR = "key_search_background_color"
         const val KEY_SEARCH_BACKGROUND_BLUR = "key_search_background_blur"
         const val KEY_SEARCH_CARD_BACKGROUND_BLUR = "key_search_card_background_blur"
-        const val KEY_KEYBOARD_BACKGROUND_BLUR = "key_keyboard_background_blur"
-        const val KEY_KEYBOARD_CARD_BACKGROUND_BLUR = "key_keyboard_card_background_blur"
         const val KEY_PIN_POOL_BACKGROUND_BLUR = "key_pin_pool_background_blur"
         const val KEY_PIN_POOL_CARD_BACKGROUND_BLUR = "key_pin_pool_card_background_blur"
         const val KEY_SCREEN_CONTENT_BACKGROUND_BLUR = "key_screen_content_background_blur"
@@ -381,7 +379,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         val backgroundSwitches = mapOf(
             KEY_WHEEL_BACKGROUND_BLUR to binding.wheelBackgroundBlurSwitch,
             KEY_SEARCH_BACKGROUND_BLUR to binding.searchBackgroundBlurSwitch,
-            KEY_KEYBOARD_BACKGROUND_BLUR to binding.keyboardBackgroundBlurSwitch,
             SideAppIndexAppearance.BACKGROUND_BLUR to binding.sideAppIndexBackgroundBlurSwitch,
             KEY_PIN_POOL_BACKGROUND_BLUR to binding.pinPoolBackgroundBlurSwitch,
             KEY_SCREEN_CONTENT_BACKGROUND_BLUR to binding.screenContentBackgroundBlurSwitch,
@@ -389,7 +386,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         )
         val cardSwitches = mapOf(
             KEY_SEARCH_CARD_BACKGROUND_BLUR to binding.searchCardBackgroundBlurSwitch,
-            KEY_KEYBOARD_CARD_BACKGROUND_BLUR to binding.keyboardCardBackgroundBlurSwitch,
             SideAppIndexAppearance.CARD_BLUR to binding.sideAppIndexCardBlurSwitch,
             KEY_PIN_POOL_CARD_BACKGROUND_BLUR to binding.pinPoolCardBackgroundBlurSwitch,
             KEY_SCREEN_CONTENT_CARD_BACKGROUND_BLUR to binding.screenContentCardBackgroundBlurSwitch,
