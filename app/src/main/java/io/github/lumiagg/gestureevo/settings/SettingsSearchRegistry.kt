@@ -590,6 +590,15 @@ object SettingsSearchRegistry {
             keywords = listOf("侧边应用索引", "字母排序", "side app index")
         ),
         entry(
+            id = "side_app_index_dismiss_on_release",
+            titleResId = R.string.side_app_index_dismiss_on_release,
+            summaryResId = R.string.side_app_index_dismiss_on_release_summary,
+            pageTitleResId = R.string.inspire_settings_title,
+            targetActivity = InspireSettingsActivity::class.java,
+            targetViewId = R.id.side_app_index_settings_card,
+            keywords = listOf("侧边应用索引", "松手关闭", "dismiss", "side app index")
+        ),
+        entry(
             id = "inspire_ocr",
             titleResId = R.string.inspire_settings_ocr_priority,
             pageTitleResId = R.string.inspire_settings_title,

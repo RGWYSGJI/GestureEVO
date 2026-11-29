@@ -66,6 +66,7 @@ internal class SideAppIndexView(
     private var closing = false
     private val edgeOffset = (if (left) -14 else 14).dp2px
     private var safeInsets = Insets.NONE
+    var dismissOnUntouchedRelease = false
     val backgroundBlurEnabled: Boolean get() = appearance.backgroundBlur
     private val cardLayout = LayoutParams(224.dp2px.toInt(), LayoutParams.MATCH_PARENT,
         (if (left) Gravity.LEFT else Gravity.RIGHT) or Gravity.TOP)
@@ -437,7 +438,7 @@ internal class SideAppIndexView(
             val untouched = !drag.hasDragged && !drag.selectingApps
             finishTracking()
             when {
-                dismiss || (untouched && selected == null) -> onDismiss()
+                dismiss || (dismissOnUntouchedRelease && untouched && selected == null) -> onDismiss()
                 selected != null -> onOpen(selected, freeform)
             }
             return true

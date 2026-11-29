@@ -44,7 +44,6 @@ internal class SideAppIndexFloating(private val service: GestureService) :
             onDismiss = { dismiss() },
         )
         panel = view
-        touch?.let(view::beginTracking)
         val params = WindowManager.LayoutParams().apply {
             configureAccessibilityOverlay(
                 flags = WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
@@ -65,8 +64,13 @@ internal class SideAppIndexFloating(private val service: GestureService) :
         observeAppearance(scope, view, params)
         scope.launch(Dispatchers.Main.immediate) {
             val reverseLetters = service.settingsStore.readKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, false)
+            val dismissOnRelease = service.settingsStore.readKey(KEY_SIDE_APP_INDEX_DISMISS_ON_RELEASE, false)
             val apps = ioResult { loadAppsBySection() }
-            if (panel === view) view.showApps(apps, reverseLetters)
+            if (panel === view) {
+                view.dismissOnUntouchedRelease = dismissOnRelease
+                touch?.let(view::beginTracking)
+                view.showApps(apps, reverseLetters)
+            }
         }
     }
 

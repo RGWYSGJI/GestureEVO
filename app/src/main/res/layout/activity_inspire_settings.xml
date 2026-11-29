@@ -544,6 +544,17 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
                 </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
+                <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="8dp"
+                  app:settingsRowSummary="@string/side_app_index_dismiss_on_release_summary"
+                  app:settingsRowTitle="@string/side_app_index_dismiss_on_release">
+                  <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/side_app_index_dismiss_on_release_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+                </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
               </LinearLayout>
             </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
             <!-- Fork-specific pointer and touchpad settings. -->
