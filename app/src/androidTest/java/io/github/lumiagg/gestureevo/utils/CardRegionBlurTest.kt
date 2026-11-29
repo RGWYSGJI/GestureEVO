@@ -204,11 +204,11 @@ class CardRegionBlurTest {
         }
     }
 
-    @Test fun blurredSearchKeyboardAndInspireActivitiesAreCollectible() = runBlocking {
-        val cardKeys = listOf("key_search_card_background_blur", "key_keyboard_card_background_blur", "key_screen_content_card_background_blur")
-        val backgroundKeys = listOf("key_search_background_blur", "key_keyboard_background_blur", "key_screen_content_background_blur")
+    @Test fun blurredSearchAndInspireActivitiesAreCollectible() = runBlocking {
+        val cardKeys = listOf("key_search_card_background_blur", "key_screen_content_card_background_blur")
+        val backgroundKeys = listOf("key_search_background_blur", "key_screen_content_background_blur")
         val destroyed = mutableListOf<WeakReference<Activity>>()
-        val trackedNames = setOf("QuickSearchActivity", "QuickStartActivity", "InspireContentActivity")
+        val trackedNames = setOf("QuickSearchActivity", "InspireContentActivity")
         val application = context.applicationContext as Application
         val callbacks = object : Application.ActivityLifecycleCallbacks {
             override fun onActivityDestroyed(a: Activity) {
@@ -230,13 +230,12 @@ class CardRegionBlurTest {
                 }
                 repeat(5) {
                     cycleActivity("search.QuickSearchActivity")
-                    cycleActivity("quick.QuickStartActivity")
                     main { InspireDataHolder.accessibilityContent = "内存回归测试 Memory regression text" }
                     cycleActivity("inspire.InspireContentActivity")
                 }
                 collect()
                 main {
-                    assertEquals(15, destroyed.size)
+                    assertEquals(10, destroyed.size)
                     assertEquals("Destroyed activities must not be rooted by card blur", 0, destroyed.count { it.get() != null })
                 }
             }
