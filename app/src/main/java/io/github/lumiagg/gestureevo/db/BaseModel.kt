@@ -1,9 +1,9 @@
 package io.github.lumiagg.gestureevo.db
 
 import androidx.room.PrimaryKey
-import io.github.lumiagg.gestureevo.quick.ui.fullKeyToDoubleKey
-import io.github.lumiagg.gestureevo.quick.ui.fullKeyToT9
 import io.github.lumiagg.gestureevo.utils.PinyinUtils
+import io.github.lumiagg.gestureevo.utils.fullKeyToDoubleKey
+import io.github.lumiagg.gestureevo.utils.fullKeyToT9
 
 open class BaseModel {
     @PrimaryKey(autoGenerate = true)
@@ -19,7 +19,6 @@ open class BaseModel {
 
             this.pinyinDK = fullKeyToDoubleKey(pinyinFK)
             this.initialsDK = fullKeyToDoubleKey(initialsFK)
-
             this.pinyinT9 = fullKeyToT9(pinyinFK)
             this.initialsT9 = fullKeyToT9(initialsFK)
 
