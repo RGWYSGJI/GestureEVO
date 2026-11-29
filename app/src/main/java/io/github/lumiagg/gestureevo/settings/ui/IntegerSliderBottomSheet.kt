@@ -54,7 +54,11 @@ class IntegerSliderBottomSheet(
     }
 
     private fun formatValue(value: Int): String =
-        if (value == 0) activity.getString(zeroLabelRes) else activity.getString(valueFormatRes, value)
+        if (value == 0) {
+            activity.getString(zeroLabelRes)
+        } else {
+            activity.getString(valueFormatRes, value)
+        }
 
     private fun sliderPosition(value: Int): Float =
         ((value.toFloat() / stepSize).roundToInt() * stepSize).toFloat()
@@ -114,8 +118,8 @@ class IntegerSliderBottomSheet(
             setSelectAllOnFocus(true)
         }
         val field = TextInputLayout(builder.context).apply {
-            val inset = (24 * resources.displayMetrics.density).toInt()
-            setPaddingRelative(inset, 0, inset, 0)
+            val horizontalInset = (24 * resources.displayMetrics.density).toInt()
+            setPaddingRelative(horizontalInset, 0, horizontalInset, 0)
             hint = activity.getString(config.hintRes)
             addView(input)
         }

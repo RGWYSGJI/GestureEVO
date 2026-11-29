@@ -42,15 +42,7 @@ class DurationSliderBottomSheet(
         binding.titleText.setText(titleRes)
         binding.displayTimeSlider.valueFrom = 0f
         binding.displayTimeSlider.valueTo = maxValue.toFloat()
-        binding.displayTimeSlider.setLabelFormatter(
-            LabelFormatter { value ->
-                if (value.toInt() == 0) {
-                    activity.getString(persistLabelRes)
-                } else {
-                    activity.getString(valueFormatRes, value.toInt())
-                }
-            }
-        )
+        binding.displayTimeSlider.setLabelFormatter(LabelFormatter(::formatValue))
         binding.displayTimeSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
             override fun onStartTrackingTouch(slider: Slider) = Unit
 
@@ -78,6 +70,13 @@ class DurationSliderBottomSheet(
             }
         }
     }
+
+    private fun formatValue(value: Float): String =
+        if (value.toInt() == 0) {
+            activity.getString(persistLabelRes)
+        } else {
+            activity.getString(valueFormatRes, value.toInt())
+        }
 
     private fun bindCurrentValue() {
         binding.displayTimeSlider.value = initialSeconds.coerceIn(0, maxValue).toFloat()
