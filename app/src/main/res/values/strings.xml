@@ -158,10 +158,6 @@
     <string name="appearance_settings_search_card_background_blur">卡片背景模糊</string>
     <string name="appearance_settings_search_color">搜索背景颜色</string>
     <string name="appearance_settings_search_color_summary">点击选择搜索背景色，长按恢复默认背景色</string>
-    <string name="appearance_settings_keyboard_title">键盘设置</string>
-    <string name="appearance_settings_keyboard_description">调整键盘界面的背景模糊和卡片外观</string>
-    <string name="appearance_settings_keyboard_background_blur">背景模糊(限制系统)</string>
-    <string name="appearance_settings_keyboard_card_background_blur">卡片背景模糊</string>
     <string name="appearance_settings_pin_pool_title">Pin 池设置</string>
     <string name="appearance_settings_pin_pool_description">调整 Pin 池界面的背景模糊和卡片外观</string>
     <string name="appearance_settings_pin_pool_background_blur">背景模糊(限制系统)</string>
@@ -618,12 +614,6 @@
     <string name="inspire_settings_notification_display_time_seconds">%1$d 秒</string>
     <string name="inspire_settings_notification_permission">检查权限</string>
     <string name="inspire_settings_notification_permission_summary">前往系统通知监听权限页面进行检查或授权</string>
-    <string name="inspire_settings_keyboard_settings_title">键盘设置</string>
-    <string name="inspire_settings_keyboard_settings_description">选择键盘布局并调整输入相关选项</string>
-    <string name="inspire_settings_keyboard_type_title">键盘类型</string>
-    <string name="inspire_settings_keyboard_type_desc">选择键盘布局</string>
-    <string name="inspire_settings_keyboard_type_double_key">双键</string>
-    <string name="inspire_settings_keyboard_type_t9">T9</string>
     <string name="inspire_settings_enter_link">请输入链接</string>
     <string name="screen_search_title">屏幕搜索</string>
     <string name="screen_search_hint">输入搜索关键词</string>
@@ -1111,8 +1101,6 @@
     <string name="inspire_edit_scope_selected">已选中文本</string>
     <string name="inspire_edit_scope_all">全部文本</string>
     <string name="inspire_edit_selected_text_contiguous_only">仅支持编辑连续选中的文本</string>
-    <string name="quick_start_resize_hint">拖动小白条调整大小</string>
-    <string name="quick_start_move_hint">拖动小白条调整位置</string>
     <string name="gesture_action_show_action_view">显示轮盘</string>
     <string name="gesture_action_open_app">打开应用</string>
     <string name="gesture_action_open_activity">打开活动</string>
@@ -1120,7 +1108,6 @@
     <string name="gesture_action_screen_content">屏幕内容</string>
     <string name="gesture_action_screen_content_fullscreen">屏幕内容（全屏图文）</string>
     <string name="gesture_action_screen_search">屏幕搜索</string>
-    <string name="gesture_action_keyboard">键盘</string>
     <string name="gesture_action_open_other_link">打开外部链接</string>
     <string name="gesture_action_recent_app">最近使用（通知）的应用</string>
     <string name="gesture_action_freeze_app">冻结应用</string>

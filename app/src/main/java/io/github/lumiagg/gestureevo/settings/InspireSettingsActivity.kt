@@ -35,9 +35,6 @@ import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.ActivityInspireSettingsBinding
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
-import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceKeyboardEvent
-import io.github.lumiagg.gestureevo.gesture.KeyboardEvent
-import io.github.lumiagg.gestureevo.quick.ui.KeyboardType
 import io.github.lumiagg.gestureevo.settings.ui.BlackListSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.NotificationDisplayTimeBottomSheet
@@ -78,7 +75,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         const val KEY_INSPIRE_SHOW_ENGINE = "key_inspire_show_engine"
         const val KEY_DEFAULT_IMAGE_TEXT_OVERLAY = "key_default_image_text_overlay"
         const val KEY_INSPIRE_STRONG_COPY = "key_inspire_strong_copy"
-        const val KEY_KEYBOARD_TYPE = "keyboard_type"
         const val KEY_TRANSLATION_APP = "key_translation_app"
 
         const val KEY_IMAGE_APP = "key_image_app"
@@ -256,10 +252,6 @@ class InspireSettingsActivity : AppCompatActivity() {
             settingsStore.readKey(KEY_PIN_POOL_AUTO_DELETE_DAYS, 0)
         )
 
-        // Initialize keyboard type selection state
-        val keyboardType = settingsStore.readKey(KEY_KEYBOARD_TYPE, KeyboardType.DOUBLE_KEY.name)
-        updateKeyboardTypeText(KeyboardType.valueOfSafe(keyboardType))
-
         // Translation app
         val translationApp = settingsStore.readKey(KEY_TRANSLATION_APP, "")
         updateSelectionRow(
@@ -407,10 +399,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
         binding.externalDropSidebarFillPriorityRow.setOnClickListener {
             showExternalDropSidebarFillPriorityDialog()
-        }
-
-        binding.keyboardTypeRow.setOnClickListener {
-            showKeyboardTypeDialog()
         }
 
         // Notification app whitelist button click listener
@@ -858,14 +846,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateKeyboardTypeText(type: KeyboardType) {
-        binding.selectedKeyboardTypeText.text = when (type) {
-            KeyboardType.T9 -> getString(R.string.inspire_settings_keyboard_type_t9)
-            KeyboardType.DOUBLE_KEY, KeyboardType.FULL_KEY ->
-                getString(R.string.inspire_settings_keyboard_type_double_key)
-        }
-    }
-
     private fun updatePinPoolModeText(value: String) {
         binding.selectedPinPoolModeText.text = when (value) {
             PIN_POOL_DISPLAY_MODE_FULLSCREEN -> getString(R.string.inspire_settings_pin_pool_mode_fullscreen)
@@ -927,31 +907,6 @@ class InspireSettingsActivity : AppCompatActivity() {
                     lifecycleScope.launch {
                         settingsStore.saveKey(KEY_DEFAULT_SHARE_BEHAVIOR, value)
                         updateDefaultShareBehaviorText(value)
-                    }
-                    dialog.dismiss()
-                }
-                .show()
-        }
-    }
-
-    private fun showKeyboardTypeDialog() {
-        val options = arrayOf(
-            getString(R.string.inspire_settings_keyboard_type_double_key),
-            getString(R.string.inspire_settings_keyboard_type_t9)
-        )
-        lifecycleScope.launch {
-            val current = KeyboardType.valueOfSafe(
-                settingsStore.readKey(KEY_KEYBOARD_TYPE, KeyboardType.DOUBLE_KEY.name)
-            )
-            val checkedItem = if (current == KeyboardType.T9) 1 else 0
-            MaterialAlertDialogBuilder(this@InspireSettingsActivity)
-                .setTitle(R.string.inspire_settings_keyboard_type_title)
-                .setSingleChoiceItems(options, checkedItem) { dialog, which ->
-                    val value = if (which == 1) KeyboardType.T9 else KeyboardType.DOUBLE_KEY
-                    lifecycleScope.launch {
-                        settingsStore.saveKey(KEY_KEYBOARD_TYPE, value.name)
-                        updateKeyboardTypeText(value)
-                        produceKeyboardEvent(KeyboardEvent(show = true, reloadKeyboard = true))
                     }
                     dialog.dismiss()
                 }

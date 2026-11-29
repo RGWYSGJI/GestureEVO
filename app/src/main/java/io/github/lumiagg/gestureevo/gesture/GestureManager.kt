@@ -12,7 +12,6 @@ import io.github.lumiagg.gestureevo.gesture.EventBusManager.accessibilityActionE
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.actionViewEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.freeTriggerEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.inspireEventBus
-import io.github.lumiagg.gestureevo.gesture.EventBusManager.keyboardEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.notificationActionEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.pinPoolEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.pointerEventBus
@@ -36,7 +35,6 @@ import io.github.lumiagg.gestureevo.notification.NotificationFloating
 import io.github.lumiagg.gestureevo.notification.NotificationService
 import io.github.lumiagg.gestureevo.pin.PinPoolFloating
 import io.github.lumiagg.gestureevo.pointer.PointerFloating
-import io.github.lumiagg.gestureevo.quick.QuickStartActivity
 import io.github.lumiagg.gestureevo.screen_search.ScreenSearchFloating
 import io.github.lumiagg.gestureevo.search.AutomatePerformer
 import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_DISABLE_ALL_WHEEL_VIBRATE
@@ -171,14 +169,6 @@ class GestureManager(
                     freeTriggerFloating.enterToConfigMode()
                 } else {
                     freeTriggerFloating.exitToConfigMode()
-                }
-            }
-        }
-        // Keyboard
-        lifecycleScope.launch(Dispatchers.Main) {
-            keyboardEventBus.collect {
-                if (it.show) {
-                    QuickStartActivity.start(context, side = it.side)
                 }
             }
         }

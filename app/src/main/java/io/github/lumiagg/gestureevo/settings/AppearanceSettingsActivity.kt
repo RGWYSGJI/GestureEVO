@@ -49,8 +49,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         const val KEY_SEARCH_BACKGROUND_COLOR = "key_search_background_color"
         const val KEY_SEARCH_BACKGROUND_BLUR = "key_search_background_blur"
         const val KEY_SEARCH_CARD_BACKGROUND_BLUR = "key_search_card_background_blur"
-        const val KEY_KEYBOARD_BACKGROUND_BLUR = "key_keyboard_background_blur"
-        const val KEY_KEYBOARD_CARD_BACKGROUND_BLUR = "key_keyboard_card_background_blur"
         const val KEY_PIN_POOL_BACKGROUND_BLUR = "key_pin_pool_background_blur"
         const val KEY_PIN_POOL_CARD_BACKGROUND_BLUR = "key_pin_pool_card_background_blur"
         const val KEY_SCREEN_CONTENT_BACKGROUND_BLUR = "key_screen_content_background_blur"
@@ -115,10 +113,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         binding.searchBackgroundBlurSwitch.isChecked = searchBackgroundBlurEnabled
         binding.searchCardBackgroundBlurSwitch.isChecked =
             settingsStore.readKey(KEY_SEARCH_CARD_BACKGROUND_BLUR, false)
-        val keyboardBackgroundBlurEnabled = settingsStore.readKey(KEY_KEYBOARD_BACKGROUND_BLUR, false)
-        binding.keyboardBackgroundBlurSwitch.isChecked = keyboardBackgroundBlurEnabled
-        binding.keyboardCardBackgroundBlurSwitch.isChecked =
-            settingsStore.readKey(KEY_KEYBOARD_CARD_BACKGROUND_BLUR, false)
         val pinPoolBackgroundBlurEnabled = settingsStore.readKey(KEY_PIN_POOL_BACKGROUND_BLUR, false)
         binding.pinPoolBackgroundBlurSwitch.isChecked = pinPoolBackgroundBlurEnabled
         binding.pinPoolCardBackgroundBlurSwitch.isChecked =
@@ -294,18 +288,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         binding.searchCardBackgroundBlurSwitch.setOnCheckedChangeListener { _, isCheck ->
             lifecycleScope.launch {
                 settingsStore.saveKey(KEY_SEARCH_CARD_BACKGROUND_BLUR, isCheck)
-            }
-        }
-
-        binding.keyboardBackgroundBlurSwitch.setOnCheckedChangeListener { _, isCheck ->
-            lifecycleScope.launch {
-                settingsStore.saveKey(KEY_KEYBOARD_BACKGROUND_BLUR, isCheck)
-            }
-        }
-
-        binding.keyboardCardBackgroundBlurSwitch.setOnCheckedChangeListener { _, isCheck ->
-            lifecycleScope.launch {
-                settingsStore.saveKey(KEY_KEYBOARD_CARD_BACKGROUND_BLUR, isCheck)
             }
         }
 

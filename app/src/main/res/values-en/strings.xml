@@ -556,11 +556,6 @@
     <string name="inspire_settings_notification_display_time_seconds">%1$d s</string>
     <string name="inspire_settings_notification_permission">Check Permissions</string>
     <string name="inspire_settings_notification_permission_summary">Open the system notification listener settings to check or grant access</string>
-    <string name="inspire_settings_keyboard_settings_title">Keyboard Settings</string>
-    <string name="inspire_settings_keyboard_type_title">Keyboard Type</string>
-    <string name="inspire_settings_keyboard_type_desc">Select keyboard layout</string>
-    <string name="inspire_settings_keyboard_type_double_key">Double Key</string>
-    <string name="inspire_settings_keyboard_type_t9">T9</string>
     <string name="inspire_settings_enter_link">Please enter link</string>
     <string name="screen_search_title">Screen Search</string>
     <string name="screen_search_hint">Enter keyword</string>
@@ -1009,8 +1004,6 @@
     <string name="inspire_edit_scope_selected">Selected text</string>
     <string name="inspire_edit_scope_all">All text</string>
     <string name="inspire_edit_selected_text_contiguous_only">Only continuous selected text can be edited</string>
-    <string name="quick_start_resize_hint">Drag the bar to resize</string>
-    <string name="quick_start_move_hint">Drag the bar to move</string>
     <string name="gesture_action_show_action_view">Show wheel</string>
     <string name="gesture_action_open_app">Open app</string>
     <string name="gesture_action_open_activity">Open activity</string>
@@ -1018,7 +1011,6 @@
     <string name="gesture_action_screen_content">Screen content</string>
     <string name="gesture_action_screen_content_fullscreen">Screen content (fullscreen image text)</string>
     <string name="gesture_action_screen_search">Screen search</string>
-    <string name="gesture_action_keyboard">Keyboard</string>
     <string name="gesture_action_open_other_link">Open external link</string>
     <string name="gesture_action_recent_app">Recent app (notification)</string>
     <string name="gesture_action_freeze_app">Freeze app</string>
@@ -1164,10 +1156,6 @@
     <string name="appearance_settings_pointer_description">Adjust pointer colors and appearance</string>
     <string name="appearance_settings_search_description">Adjust the search background blur and colors</string>
     <string name="appearance_settings_search_card_background_blur">Card background blur</string>
-    <string name="appearance_settings_keyboard_title">Keyboard settings</string>
-    <string name="appearance_settings_keyboard_description">Adjust keyboard background blur and card appearance</string>
-    <string name="appearance_settings_keyboard_background_blur">Background blur (system dependent)</string>
-    <string name="appearance_settings_keyboard_card_background_blur">Card background blur</string>
     <string name="appearance_settings_pin_pool_title">Pin pool settings</string>
     <string name="appearance_settings_pin_pool_description">Adjust pin pool background blur and card appearance</string>
     <string name="appearance_settings_pin_pool_background_blur">Background blur (system dependent)</string>
@@ -1220,7 +1208,6 @@
     <string name="inspire_settings_pointer_touch_area_offset_dp">%1$d dp</string>
     <string name="inspire_settings_pin_pool_settings_description">Configure pin pool display and local rule extraction</string>
     <string name="inspire_settings_notification_settings_description">Manage notification icons, allowed apps and display duration</string>
-    <string name="inspire_settings_keyboard_settings_description">Choose a keyboard layout and adjust input options</string>
     <string name="screen_search_accessibility_mode">Use accessibility to read text instead of OCR</string>
     <string name="quick_search_history_cleared">History cleared</string>
     <string name="free_trigger_name_description">Give this trigger a recognizable name</string>

@@ -28,12 +28,6 @@ data class ActionViewEvent(
     val isMirror: Boolean = false,
 )
 
-data class KeyboardEvent(
-    val show: Boolean,
-    val reloadKeyboard: Boolean? = null,
-    val side: String? = null,
-)
-
 data class InspireEvent(
     val rect: Rect? = null,
     val reSelect: Boolean? = null,
@@ -67,7 +61,6 @@ data class ScreenSearchEvent(val show: Boolean = true, val side: String? = null)
 object EventBusManager {
     val actionViewEventBus = MutableSharedFlow<ActionViewEvent>()
     val freeTriggerEventBus = MutableSharedFlow<FreeTriggerEvent>()
-    val keyboardEventBus = MutableSharedFlow<KeyboardEvent>()
     val accessibilityActionEventBus = MutableSharedFlow<AccessibilityActionEvent>()
     val inspireEventBus = MutableSharedFlow<InspireEvent>()
     val pointerEventBus = MutableSharedFlow<PointerEvent>()
@@ -83,9 +76,6 @@ object EventBusManager {
 
     suspend fun produceActionViewEvent(event: ActionViewEvent) =
         actionViewEventBus.emitOnIo(event)
-
-    suspend fun produceKeyboardEvent(event: KeyboardEvent) =
-        keyboardEventBus.emitOnIo(event)
 
     suspend fun produceAccessibilityActionEvent(
         action: AccessibilityActionEvent,

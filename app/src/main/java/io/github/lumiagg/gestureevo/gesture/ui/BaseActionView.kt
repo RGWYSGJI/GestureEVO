@@ -467,7 +467,6 @@ fun gestureActionIcon(context: Context, view: RoundImageTextView, item: GestureA
                 GestureActionType.SCREEN_CONTENT_FULLSCREEN -> view.setImageWithBackplate(R.drawable.ic_screen_content_fullscreen_text_24)
                 GestureActionType.SCREEN_SEARCH -> view.setImageWithBackplate(R.drawable.search_24px)
                 GestureActionType.FREEFORM_FOREGROUND -> view.setImageWithBackplate(R.drawable.ic_little_window)
-                GestureActionType.KEYBOARD -> view.setImageWithBackplate(R.drawable.baseline_keyboard_24)
                 GestureActionType.SEARCH -> view.setImageWithBackplate(R.drawable.search_24px)
                 GestureActionType.POINTER -> view.setImageWithBackplate(R.drawable.baseline_control_point_24)
                 GestureActionType.TOUCHPAD -> view.setImageWithBackplate(R.drawable.baseline_keyboard_24)

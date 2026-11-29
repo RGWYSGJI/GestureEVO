@@ -149,7 +149,7 @@ class GestureActionItem {
 
 
 enum class GestureActionType {
-    SHOW_ACTION_VIEW, CLICK_THROUGH, SCREEN_CONTENT, SCREEN_CONTENT_FULLSCREEN, SCREEN_SEARCH, SEARCH, PIN_POOL, POINTER, TOUCHPAD, KEYBOARD, OPEN_APP, OTHER_SHORTCUT, OTHER_LINK, CLIPBOARD_ACTION, ACC_ACTION,
+    SHOW_ACTION_VIEW, CLICK_THROUGH, SCREEN_CONTENT, SCREEN_CONTENT_FULLSCREEN, SCREEN_SEARCH, SEARCH, PIN_POOL, POINTER, TOUCHPAD, OPEN_APP, OTHER_SHORTCUT, OTHER_LINK, CLIPBOARD_ACTION, ACC_ACTION,
     RECENT_APP, OPEN_ACTIVITY, FREEZE_APP, FREEFORM_FOREGROUND, OPEN_SHELL, TEMP_DND,
     PAUSE_GESTURE,
     NONE,
@@ -164,7 +164,6 @@ enum class GestureActionType {
             SCREEN_CONTENT -> context.getString(R.string.gesture_action_screen_content)
             SCREEN_CONTENT_FULLSCREEN -> context.getString(R.string.gesture_action_screen_content_fullscreen)
             SCREEN_SEARCH -> context.getString(R.string.gesture_action_screen_search)
-            KEYBOARD -> context.getString(R.string.gesture_action_keyboard)
             OTHER_LINK -> context.getString(R.string.gesture_action_open_other_link)
             RECENT_APP -> context.getString(R.string.gesture_action_recent_app)
             FREEZE_APP -> context.getString(R.string.gesture_action_freeze_app)
@@ -202,7 +201,6 @@ enum class GestureActionType {
             PIN_POOL,
             POINTER,
             TOUCHPAD,
-            KEYBOARD,
             TEMP_DND
         )
 

@@ -30,12 +30,10 @@ import io.github.lumiagg.gestureevo.gesture.AccessibilityActionEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceAccessibilityActionEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceActionViewEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceInspireEvent
-import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceKeyboardEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.producePinPoolEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.producePointerEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceScreenSearchEvent
 import io.github.lumiagg.gestureevo.gesture.InspireEvent
-import io.github.lumiagg.gestureevo.gesture.KeyboardEvent
 import io.github.lumiagg.gestureevo.gesture.PinPoolEvent
 import io.github.lumiagg.gestureevo.gesture.PointerEvent
 import io.github.lumiagg.gestureevo.gesture.TriggerSide
@@ -186,10 +184,6 @@ class ActionProxy(private val context: Context, linkString: String) {
 
             GestureActionType.OPEN_SHELL -> {
                 launchShell(shell ?: return)
-            }
-
-            GestureActionType.KEYBOARD -> {
-                produceKeyboardEvent(event = KeyboardEvent(show = true, side = TriggerSide.peek()))
             }
 
             GestureActionType.SEARCH -> {

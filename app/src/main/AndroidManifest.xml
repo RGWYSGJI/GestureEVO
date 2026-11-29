@@ -95,13 +95,6 @@
         <activity
             android:name=".settings.BackgroundStabilityActivity"
             android:exported="false" />
-        <activity
-            android:name=".quick.QuickStartActivity"
-            android:clearTaskOnLaunch="true"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleInstance"
-            android:theme="@style/Theme.GestureEVO.transparent" />
         <!-- Published shortcut entry for the screen-content recognition action. -->
         <activity
             android:name=".inspire.ScreenContentShortcutActivity"

@@ -608,10 +608,6 @@ class GestureMainFloating(private val context: GestureService) :
                 actionType = GestureActionType.PIN_POOL
             ),
             buildBuiltInActionItem(
-                name = context.getString(R.string.gesture_action_keyboard),
-                actionType = GestureActionType.KEYBOARD
-            ),
-            buildBuiltInActionItem(
                 name = context.getString(R.string.acc_action_select_back),
                 actionType = GestureActionType.ACC_ACTION,
                 queryParams = listOf(

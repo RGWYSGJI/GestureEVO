@@ -217,22 +217,6 @@ object SettingsSearchRegistry {
             keywords = listOf("搜索卡片背景模糊", "搜索卡片模糊", "card blur")
         ),
         entry(
-            id = "appearance_keyboard_blur",
-            titleResId = R.string.appearance_settings_keyboard_background_blur,
-            pageTitleResId = R.string.appearance_settings_title,
-            targetActivity = AppearanceSettingsActivity::class.java,
-            targetViewId = R.id.keyboardAppearanceCard,
-            keywords = listOf("键盘背景模糊", "键盘模糊", "keyboard blur")
-        ),
-        entry(
-            id = "appearance_keyboard_card_blur",
-            titleResId = R.string.appearance_settings_keyboard_card_background_blur,
-            pageTitleResId = R.string.appearance_settings_title,
-            targetActivity = AppearanceSettingsActivity::class.java,
-            targetViewId = R.id.keyboardAppearanceCard,
-            keywords = listOf("键盘卡片背景模糊", "键盘卡片模糊", "keyboard card blur")
-        ),
-        entry(
             id = "appearance_pin_pool_blur",
             titleResId = R.string.appearance_settings_pin_pool_background_blur,
             pageTitleResId = R.string.appearance_settings_title,
@@ -895,14 +879,6 @@ object SettingsSearchRegistry {
             targetViewId = R.id.notificationCard,
             keywords = listOf("通知权限", "permission")
         ),
-        entry(
-            id = "inspire_keyboard",
-            titleResId = R.string.inspire_settings_keyboard_type_title,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.keyboardTypeCard,
-            keywords = listOf("键盘", "keyboard")
-        )
     )
 
     fun search(context: Context, query: String): List<SettingsSearchEntry> {
