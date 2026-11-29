@@ -240,6 +240,10 @@ class GestureAddActionActivity : AppCompatActivity() {
 
     private fun editActionDelay(configBinding: ActivityGestureAddActionConfigBinding) {
         val link = parseValidLink(configBinding.actionLink.text.toString()) ?: return
+        val exactInput = IntegerSliderBottomSheet.ExactInput(
+            hintRes = R.string.action_delay_input,
+            rangeErrorRes = R.string.action_delay_range,
+        )
         IntegerSliderBottomSheet(
             activity = this,
             initialValue = link.delayMs.toInt(),
@@ -248,10 +252,7 @@ class GestureAddActionActivity : AppCompatActivity() {
             stepSize = 10,
             zeroLabelRes = R.string.action_delay_immediate,
             valueFormatRes = R.string.action_delay_milliseconds,
-            exactInput = IntegerSliderBottomSheet.ExactInput(
-                hintRes = R.string.action_delay_input,
-                rangeErrorRes = R.string.action_delay_range,
-            ),
+            exactInput = exactInput,
         ) { value ->
             link.delayMs = value.toLong()
             fillActionConfig(configBinding, link.buildLink())

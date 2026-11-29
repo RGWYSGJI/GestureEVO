@@ -6,27 +6,31 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ActionCatalogTest {
-    @Test fun featuredCategoriesComeBeforeSystemNavigation() {
+    @Test
+    fun featuredCategoriesComeBeforeSystemNavigation() {
         val categories = actionCategories(36).map { it.first }
         assertEquals(R.string.action_select_category_tools, categories[0])
         assertEquals(R.string.action_select_category_apps, categories[1])
         assertEquals(R.string.action_select_category_system, categories.last())
     }
 
-    @Test fun unifiedCatalogIncludesEveryExistingActionType() {
+    @Test
+    fun unifiedCatalogIncludesEveryExistingActionType() {
         val choices = actionCategories(36).flatMap { it.second }
         assertEquals(GestureActionType.entries.toSet(), choices.map { it.type }.toSet())
         assertEquals(choices.size, choices.distinctBy { it.type to it.parameters }.size)
     }
 
-    @Test fun externalActionsExcludeUnsupportedChoicesBeforeSearching() {
+    @Test
+    fun externalActionsExcludeUnsupportedChoicesBeforeSearching() {
         val choices = actionCategories(36, allowWheel = false, allowNone = false)
             .flatMap { it.second }
         val excluded = setOf(GestureActionType.SHOW_ACTION_VIEW, GestureActionType.NONE)
         assertEquals(GestureActionType.entries.toSet() - excluded, choices.map { it.type }.toSet())
     }
 
-    @Test fun navigationPreservesAndroidActionIdsAndVersionRequirements() {
+    @Test
+    fun navigationPreservesAndroidActionIdsAndVersionRequirements() {
         val modern = actionCategories(36).flatMap { it.second }.filter { it.type == GestureActionType.ACC_ACTION }
         assertEquals("8", modern.single { it.title == R.string.acc_action_select_lock_screen }.parameters?.get("accAction"))
         assertEquals("6", modern.single { it.title == R.string.acc_action_select_power_dialog }.parameters?.get("accAction"))
