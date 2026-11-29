@@ -16,7 +16,7 @@ class DurationSliderBottomSheet(
     private val activity: Activity,
     private val initialSeconds: Int,
     private val titleRes: Int,
-    private val maxValue: Int = 30,
+    private val maxValue: Int,
     private val persistLabelRes: Int,
     private val valueFormatRes: Int,
     private val onValueChanged: (Int) -> Unit,
