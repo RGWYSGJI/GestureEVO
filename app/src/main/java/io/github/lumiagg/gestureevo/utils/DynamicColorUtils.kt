@@ -22,6 +22,7 @@ import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import io.github.lumiagg.gestureevo.R
+import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_DYNAMIC_COLOR_CUSTOM_SCHEMES
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_DYNAMIC_COLOR_CUSTOM_SEED
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_DYNAMIC_COLOR_SCHEME
 import kotlinx.coroutines.CoroutineScope
@@ -29,12 +30,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.UUID
 import java.util.WeakHashMap
 import com.google.android.material.R as MaterialR
 
 object DynamicColorUtils {
     private const val TAG = "DynamicColorUtils"
     private const val OPAQUE_MASK = -0x1000000
+    private const val CUSTOM_SCHEME_PREFIX = "custom:"
     private val DEFAULT_CUSTOM_SEED = 0xFF1D6EA8.toInt()
 
     private data class Palette(
@@ -101,7 +104,26 @@ object DynamicColorUtils {
     @Volatile
     private var customSeedColor: Int = DEFAULT_CUSTOM_SEED
 
+    /** Last seed edited in the unsaved "Custom" entry. */
+    @Volatile
+    private var plainCustomSeedColor: Int = DEFAULT_CUSTOM_SEED
+
+    @Volatile
+    private var savedCustomSchemes: List<SavedCustomColorScheme> = emptyList()
+
+    @Volatile
+    private var activeCustomSchemeId: String? = null
+
     val defaultCustomSeed: Int get() = DEFAULT_CUSTOM_SEED
+
+    val customSchemes: List<SavedCustomColorScheme> get() = savedCustomSchemes
+
+    val activeCustomScheme: String? get() = activeCustomSchemeId
+
+    fun customSchemeKey(id: String): String = "$CUSTOM_SCHEME_PREFIX$id"
+
+    fun isCustomSchemeKey(key: String): Boolean =
+        key == Scheme.CUSTOM.key || key.startsWith(CUSTOM_SCHEME_PREFIX)
 
     /** Keeps a user-selected seed opaque before it is persisted or used as a dynamic color source. */
     fun normalizeCustomSeed(color: Int): Int = color or OPAQUE_MASK
@@ -134,18 +156,79 @@ object DynamicColorUtils {
     suspend fun loadSavedScheme(context: Context, preferences: androidx.datastore.preferences.core.Preferences? = null) {
         val key = preferences?.readKey(KEY_DYNAMIC_COLOR_SCHEME, Scheme.SYSTEM.key)
             ?: context.settingsStore.readKey(KEY_DYNAMIC_COLOR_SCHEME, Scheme.SYSTEM.key)
-        customSeedColor = (
+        plainCustomSeedColor = (
             preferences?.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, DEFAULT_CUSTOM_SEED)
                 ?: context.settingsStore.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, DEFAULT_CUSTOM_SEED)
             ).let(::normalizeCustomSeed)
-        selectedScheme = Scheme.fromKey(key)
+        customSeedColor = plainCustomSeedColor
+        loadSavedCustomSchemes(context, preferences)
+        val saved = savedSchemeForKey(key)
+        activeCustomSchemeId = saved?.id
+        if (saved != null) {
+            customSeedColor = normalizeCustomSeed(saved.seedColor)
+        }
+        selectedScheme = schemeForKey(key)
+    }
+
+    suspend fun loadSavedCustomSchemes(
+        context: Context,
+        preferences: androidx.datastore.preferences.core.Preferences? = null,
+    ) {
+        val json = preferences?.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SCHEMES, "")
+            ?: context.settingsStore.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SCHEMES, "")
+        savedCustomSchemes = if (json.isBlank()) {
+            emptyList()
+        } else {
+            runCatching {
+                MoshiUtils.toModel<List<SavedCustomColorScheme>>(json, format = true)
+            }.getOrNull().orEmpty()
+        }
+    }
+
+    suspend fun saveCustomColorScheme(
+        context: Context,
+        name: String,
+        seedColor: Int,
+    ): SavedCustomColorScheme {
+        val scheme = SavedCustomColorScheme(
+            id = UUID.randomUUID().toString(),
+            name = name.trim(),
+            seedColor = normalizeCustomSeed(seedColor),
+        )
+        savedCustomSchemes = savedCustomSchemes + scheme
+        context.settingsStore.saveKey(
+            KEY_DYNAMIC_COLOR_CUSTOM_SCHEMES,
+            MoshiUtils.toJson(savedCustomSchemes, format = true),
+        )
+        return scheme
+    }
+
+    private fun schemeForKey(key: String): Scheme =
+        if (key.startsWith(CUSTOM_SCHEME_PREFIX)) Scheme.CUSTOM else Scheme.fromKey(key)
+
+    private fun savedSchemeForKey(key: String): SavedCustomColorScheme? {
+        if (!key.startsWith(CUSTOM_SCHEME_PREFIX)) return null
+        val id = key.removePrefix(CUSTOM_SCHEME_PREFIX)
+        return savedCustomSchemes.firstOrNull { it.id == id }
     }
 
     fun updateDynamicColorScheme(context: Context, key: String) {
         check(Looper.myLooper() == Looper.getMainLooper())
-        val scheme = Scheme.fromKey(key)
-        if (selectedScheme == scheme) return
+        val scheme = schemeForKey(key)
+        val saved = savedSchemeForKey(key)
+        val targetSeed = when {
+            saved != null -> normalizeCustomSeed(saved.seedColor)
+            scheme == Scheme.CUSTOM -> plainCustomSeedColor
+            else -> customSeedColor
+        }
+        activeCustomSchemeId = saved?.id
+        if (selectedScheme == scheme &&
+            (scheme != Scheme.CUSTOM || customSeedColor == targetSeed)
+        ) return
         selectedScheme = scheme
+        if (scheme == Scheme.CUSTOM) {
+            customSeedColor = targetSeed
+        }
         // Publish the palette before notifying any views or services.
         publishThemeChange(context)
     }
@@ -153,9 +236,10 @@ object DynamicColorUtils {
     fun updateCustomColorSeed(context: Context, color: Int) {
         check(Looper.myLooper() == Looper.getMainLooper())
         val opaque = normalizeCustomSeed(color)
-        if (customSeedColor == opaque) return
-        customSeedColor = opaque
-        if (selectedScheme == Scheme.CUSTOM) {
+        plainCustomSeedColor = opaque
+        if (selectedScheme == Scheme.CUSTOM && activeCustomSchemeId == null) {
+            if (customSeedColor == opaque) return
+            customSeedColor = opaque
             publishThemeChange(context)
         }
     }

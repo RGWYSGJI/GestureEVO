@@ -133,6 +133,11 @@
     <string name="appearance_settings_color_scheme_custom">Custom</string>
     <string name="appearance_settings_custom_color_title">Custom primary color</string>
     <string name="appearance_settings_custom_color_summary">Pick a seed color to generate the palette</string>
+    <string name="appearance_settings_save_custom_color_title">Save current colors</string>
+    <string name="appearance_settings_save_custom_color_summary">Save to the color scheme list</string>
+    <string name="appearance_settings_save_custom_color_hint">Enter a scheme name</string>
+    <string name="appearance_settings_save_custom_color_empty">Scheme name cannot be empty</string>
+    <string name="appearance_settings_save_custom_color_saved">Saved color scheme: %1$s</string>
     <string name="appearance_settings_color_scheme_forest">Fresh Forest</string>
     <string name="appearance_settings_color_scheme_coral">Warm Sunset</string>
     <string name="appearance_settings_color_scheme_ocean">Ocean Breeze</string>

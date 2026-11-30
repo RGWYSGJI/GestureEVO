@@ -134,6 +134,11 @@
     <string name="appearance_settings_color_scheme_custom">自定义</string>
     <string name="appearance_settings_custom_color_title">自定义主色</string>
     <string name="appearance_settings_custom_color_summary">选择一个种子色，自动生成整套配色</string>
+    <string name="appearance_settings_save_custom_color_title">保存当前配色</string>
+    <string name="appearance_settings_save_custom_color_summary">保存到色彩方案列表</string>
+    <string name="appearance_settings_save_custom_color_hint">输入方案名称</string>
+    <string name="appearance_settings_save_custom_color_empty">方案名称不能为空</string>
+    <string name="appearance_settings_save_custom_color_saved">已保存色彩方案：%1$s</string>
     <string name="appearance_settings_color_scheme_forest">清新森林</string>
     <string name="appearance_settings_color_scheme_coral">暖色日落</string>
     <string name="appearance_settings_color_scheme_ocean">深海蓝调</string>

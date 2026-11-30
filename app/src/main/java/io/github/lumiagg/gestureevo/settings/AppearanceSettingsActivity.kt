@@ -24,6 +24,7 @@ import io.github.lumiagg.gestureevo.gesture.ui.GestureFluidAppearance
 import io.github.lumiagg.gestureevo.gesture.ui.GestureFluidConfig
 import io.github.lumiagg.gestureevo.settings.ui.SettingsChoiceRow
 import io.github.lumiagg.gestureevo.settings.ui.showColorPickerDialog
+import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexAppearance
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.ToastHelper
@@ -46,10 +47,11 @@ class AppearanceSettingsActivity : AppCompatActivity() {
 
     private data class ColorSchemeOption(
         val key: String,
-        @StringRes val labelRes: Int,
+        @StringRes val labelRes: Int = 0,
+        val label: String? = null,
     )
 
-    private val colorSchemeOptions = listOf(
+    private val fixedColorSchemeOptions = listOf(
         ColorSchemeOption("system", R.string.appearance_settings_color_scheme_system),
         ColorSchemeOption("system_accent", R.string.appearance_settings_color_scheme_system_accent),
         ColorSchemeOption("system_default", R.string.appearance_settings_color_scheme_system_default),
@@ -72,6 +74,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         const val KEY_ICON_IMAGE_ROUND_PERCENT = "key_global_icon_image_round_percent"
         const val KEY_APP_ICON_OVERRIDES = "key_app_icon_overrides"
         const val KEY_DYNAMIC_COLOR_CUSTOM_SEED = "key_dynamic_color_custom_seed"
+        const val KEY_DYNAMIC_COLOR_CUSTOM_SCHEMES = "key_dynamic_color_custom_schemes"
         private const val CUSTOM_SCHEME_KEY = "custom"
         const val KEY_WHEEL_BACKGROUND_COLOR = "key_wheel_background_color"
         const val KEY_WHEEL_BACKGROUND_BLUR = "key_wheel_background_blur"
@@ -656,30 +659,58 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     }
 
     private suspend fun setupDynamicColorSchemeDropdown() {
-        val options = colorSchemeOptions
+        DynamicColorUtils.loadSavedCustomSchemes(applicationContext)
+        val options = buildColorSchemeOptions()
         binding.dynamicColorSchemeChoice.apply {
-            setOptions(options.map { getString(it.labelRes) })
+            setOptions(options.map(::colorSchemeOptionLabel))
             val savedKey = settingsStore.readKey(
                 KEY_DYNAMIC_COLOR_SCHEME,
                 options.first().key,
             )
-            val index = options.indexOfFirst { it.key == savedKey }.takeIf { it >= 0 } ?: 0
+            val initialKey = if (options.any { it.key == savedKey }) {
+                savedKey
+            } else {
+                CUSTOM_SCHEME_KEY
+            }
+            val index = options.indexOfFirst { it.key == initialKey }.takeIf { it >= 0 } ?: 0
             setSelection(index)
-            updateCustomColorRowVisibility(savedKey)
+            updateCustomColorRowVisibility(initialKey)
             setOnChoiceListener { position ->
                 lifecycleScope.launch {
                     val key = options.getOrNull(position)?.key ?: options.first().key
                     settingsStore.saveKey(KEY_DYNAMIC_COLOR_SCHEME, key)
                     DynamicColorUtils.updateDynamicColorScheme(applicationContext, key)
                     updateCustomColorRowVisibility(key)
+                    if (key == CUSTOM_SCHEME_KEY) refreshCustomColorSwatch()
                 }
             }
         }
     }
 
+    private fun buildColorSchemeOptions(): List<ColorSchemeOption> {
+        val saved = DynamicColorUtils.customSchemes
+        if (saved.isEmpty()) return fixedColorSchemeOptions
+        val customIndex = fixedColorSchemeOptions.indexOfFirst { it.key == CUSTOM_SCHEME_KEY }
+        if (customIndex < 0) return fixedColorSchemeOptions
+        return buildList {
+            addAll(fixedColorSchemeOptions.take(customIndex + 1))
+            saved.forEach {
+                add(ColorSchemeOption(
+                    key = DynamicColorUtils.customSchemeKey(it.id),
+                    label = it.name,
+                ))
+            }
+            addAll(fixedColorSchemeOptions.drop(customIndex + 1))
+        }
+    }
+
+    private fun colorSchemeOptionLabel(option: ColorSchemeOption): String =
+        option.label ?: getString(option.labelRes)
+
     private fun updateCustomColorRowVisibility(schemeKey: String) {
-        binding.customColorRow.visibility =
-            if (schemeKey == CUSTOM_SCHEME_KEY) View.VISIBLE else View.GONE
+        val isNewCustom = schemeKey == CUSTOM_SCHEME_KEY
+        binding.customColorRow.visibility = if (isNewCustom) View.VISIBLE else View.GONE
+        binding.saveCustomColorRow.visibility = if (isNewCustom) View.VISIBLE else View.GONE
     }
 
     private suspend fun refreshCustomColorSwatch() {
@@ -702,6 +733,48 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                         }
                     },
                     onColorPreview = { }
+                )
+            }
+        }
+    }
+
+    private fun setupSaveCustomColorRow() {
+        binding.saveCustomColorRow.setOnClickListener {
+            lifecycleScope.launch {
+                val seed = resolveCustomSeed()
+                showEditTextBottomSheet(
+                    activity = this@AppearanceSettingsActivity,
+                    coroutineScope = lifecycleScope,
+                    title = getString(R.string.appearance_settings_save_custom_color_title),
+                    hint = getString(R.string.appearance_settings_save_custom_color_hint),
+                    onConfirm = { input ->
+                        val name = input.trim()
+                        if (name.isEmpty()) {
+                            ToastHelper.showInUIThread(
+                                this@AppearanceSettingsActivity,
+                                getString(R.string.appearance_settings_save_custom_color_empty),
+                            )
+                            return@showEditTextBottomSheet
+                        }
+                        lifecycleScope.launch {
+                            val saved = DynamicColorUtils.saveCustomColorScheme(
+                                applicationContext,
+                                name,
+                                seed,
+                            )
+                            val key = DynamicColorUtils.customSchemeKey(saved.id)
+                            settingsStore.saveKey(KEY_DYNAMIC_COLOR_SCHEME, key)
+                            DynamicColorUtils.updateDynamicColorScheme(applicationContext, key)
+                            setupDynamicColorSchemeDropdown()
+                            ToastHelper.showInUIThread(
+                                this@AppearanceSettingsActivity,
+                                getString(
+                                    R.string.appearance_settings_save_custom_color_saved,
+                                    saved.name,
+                                ),
+                            )
+                        }
+                    },
                 )
             }
         }
