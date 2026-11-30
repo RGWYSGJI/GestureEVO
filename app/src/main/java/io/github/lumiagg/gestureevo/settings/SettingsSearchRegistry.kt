@@ -247,7 +247,7 @@ object SettingsSearchRegistry {
             pageTitleResId = R.string.appearance_settings_title,
             targetActivity = AppearanceSettingsActivity::class.java,
             targetViewId = R.id.sideAppIndexAppearanceCard,
-            keywords = listOf("侧边应用索引", "side app index")
+            keywords = listOf("侧滑设置", "侧边应用索引", "edge swipe", "side app index")
         ),
         entry(
             id = "appearance_side_app_index_card_blur",
@@ -255,7 +255,7 @@ object SettingsSearchRegistry {
             pageTitleResId = R.string.appearance_settings_title,
             targetActivity = AppearanceSettingsActivity::class.java,
             targetViewId = R.id.sideAppIndexAppearanceCard,
-            keywords = listOf("侧边应用索引", "side app index")
+            keywords = listOf("侧滑设置", "侧边应用索引", "edge swipe", "side app index")
         ),
         entry(
             id = "appearance_pin_pool_blur",
@@ -571,7 +571,7 @@ object SettingsSearchRegistry {
             pageTitleResId = R.string.inspire_settings_title,
             targetActivity = InspireSettingsActivity::class.java,
             targetViewId = R.id.side_app_index_settings_card,
-            keywords = listOf("侧边应用索引", "字母排序", "side app index")
+            keywords = listOf("侧滑设置", "侧边应用索引", "字母排序", "edge swipe", "side app index")
         ),
         entry(
             id = "inspire_ocr",
