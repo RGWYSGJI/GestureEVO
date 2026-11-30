@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.ActivityAppearanceSettingsBinding
@@ -49,6 +50,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         val key: String,
         @StringRes val labelRes: Int = 0,
         val label: String? = null,
+        val savedId: String? = null,
     )
 
     private val fixedColorSchemeOptions = listOf(
@@ -684,6 +686,11 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                     if (key == CUSTOM_SCHEME_KEY) refreshCustomColorSwatch()
                 }
             }
+            setOnChoiceLongClickListener { position ->
+                options.getOrNull(position)?.savedId?.let { id ->
+                    showSavedColorSchemeActions(id)
+                }
+            }
         }
     }
 
@@ -698,6 +705,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                 add(ColorSchemeOption(
                     key = DynamicColorUtils.customSchemeKey(it.id),
                     label = it.name,
+                    savedId = it.id,
                 ))
             }
             addAll(fixedColorSchemeOptions.drop(customIndex + 1))
@@ -738,6 +746,104 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         }
     }
 
+    private fun showSavedColorSchemeActions(id: String) {
+        val scheme = DynamicColorUtils.customSchemes.firstOrNull { it.id == id } ?: return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(scheme.name)
+            .setItems(
+                arrayOf<CharSequence>(
+                    getString(R.string.appearance_settings_saved_color_rename),
+                    getString(R.string.appearance_settings_saved_color_delete),
+                ),
+            ) { _, which ->
+                when (which) {
+                    0 -> showRenameSavedColorScheme(id)
+                    1 -> confirmDeleteSavedColorScheme(id)
+                }
+            }
+            .setNegativeButton(R.string.edit_bottomsheet_cancel, null)
+            .show()
+    }
+
+    private fun showRenameSavedColorScheme(id: String) {
+        val scheme = DynamicColorUtils.customSchemes.firstOrNull { it.id == id } ?: return
+        showEditTextBottomSheet(
+            activity = this,
+            coroutineScope = lifecycleScope,
+            title = getString(R.string.appearance_settings_saved_color_rename),
+            hint = getString(R.string.appearance_settings_save_custom_color_hint),
+            defaultText = scheme.name,
+            onConfirm = { input ->
+                val name = input.trim()
+                if (name.isEmpty()) {
+                    ToastHelper.showInUIThread(
+                        this,
+                        getString(R.string.appearance_settings_save_custom_color_empty),
+                    )
+                    return@showEditTextBottomSheet
+                }
+                val duplicate = DynamicColorUtils.findCustomSchemeByName(name)
+                if (duplicate != null && duplicate.id != id) {
+                    ToastHelper.showInUIThread(
+                        this,
+                        getString(R.string.appearance_settings_saved_color_name_exists),
+                    )
+                    return@showEditTextBottomSheet
+                }
+                lifecycleScope.launch {
+                    if (DynamicColorUtils.renameCustomColorScheme(applicationContext, id, name)) {
+                        setupDynamicColorSchemeDropdown()
+                        ToastHelper.showInUIThread(
+                            this@AppearanceSettingsActivity,
+                            getString(
+                                R.string.appearance_settings_saved_color_renamed,
+                                name,
+                            ),
+                        )
+                    }
+                }
+            },
+        )
+    }
+
+    private fun confirmDeleteSavedColorScheme(id: String) {
+        val scheme = DynamicColorUtils.customSchemes.firstOrNull { it.id == id } ?: return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.appearance_settings_saved_color_delete_title)
+            .setMessage(
+                getString(
+                    R.string.appearance_settings_saved_color_delete_message,
+                    scheme.name,
+                ),
+            )
+            .setNegativeButton(R.string.edit_bottomsheet_cancel, null)
+            .setPositiveButton(R.string.edit_bottomsheet_delete) { _, _ ->
+                lifecycleScope.launch {
+                    val removed = DynamicColorUtils.deleteCustomColorScheme(applicationContext, id)
+                    if (removed != null) {
+                        val key = DynamicColorUtils.customSchemeKey(removed.id)
+                        if (settingsStore.readKey(KEY_DYNAMIC_COLOR_SCHEME, "") == key) {
+                            settingsStore.saveKey(KEY_DYNAMIC_COLOR_SCHEME, CUSTOM_SCHEME_KEY)
+                            DynamicColorUtils.updateDynamicColorScheme(
+                                applicationContext,
+                                CUSTOM_SCHEME_KEY,
+                            )
+                            refreshCustomColorSwatch()
+                        }
+                        setupDynamicColorSchemeDropdown()
+                        ToastHelper.showInUIThread(
+                            this@AppearanceSettingsActivity,
+                            getString(
+                                R.string.appearance_settings_saved_color_deleted,
+                                removed.name,
+                            ),
+                        )
+                    }
+                }
+            }
+            .show()
+    }
+
     private fun setupSaveCustomColorRow() {
         binding.saveCustomColorRow.setOnClickListener {
             lifecycleScope.launch {
@@ -757,11 +863,12 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                             return@showEditTextBottomSheet
                         }
                         lifecycleScope.launch {
-                            val saved = DynamicColorUtils.saveCustomColorScheme(
+                            val result = DynamicColorUtils.saveCustomColorScheme(
                                 applicationContext,
                                 name,
                                 seed,
                             )
+                            val saved = result.scheme
                             val key = DynamicColorUtils.customSchemeKey(saved.id)
                             settingsStore.saveKey(KEY_DYNAMIC_COLOR_SCHEME, key)
                             DynamicColorUtils.updateDynamicColorScheme(applicationContext, key)
@@ -769,7 +876,11 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                             ToastHelper.showInUIThread(
                                 this@AppearanceSettingsActivity,
                                 getString(
-                                    R.string.appearance_settings_save_custom_color_saved,
+                                    if (result.overwritten) {
+                                        R.string.appearance_settings_save_custom_color_overwritten
+                                    } else {
+                                        R.string.appearance_settings_save_custom_color_saved
+                                    },
                                     saved.name,
                                 ),
                             )

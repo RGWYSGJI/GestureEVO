@@ -21,6 +21,7 @@ class SettingsChoiceRow @JvmOverloads constructor(
     private val valueView = TextView(context)
     private var options = emptyList<String>()
     private var onChoice: ((Int) -> Unit)? = null
+    private var onChoiceLongClick: ((Int) -> Unit)? = null
     private var selectedIndex = -1
     private var popup: ListPopupWindow? = null
 
@@ -47,6 +48,10 @@ class SettingsChoiceRow @JvmOverloads constructor(
 
     fun setOnChoiceListener(listener: (Int) -> Unit) {
         onChoice = listener
+    }
+
+    fun setOnChoiceLongClickListener(listener: (Int) -> Unit) {
+        onChoiceLongClick = listener
     }
 
     fun setSelection(index: Int) {
@@ -87,6 +92,11 @@ class SettingsChoiceRow @JvmOverloads constructor(
         menu.listView?.apply {
             choiceMode = ListView.CHOICE_MODE_SINGLE
             divider = null
+            setOnItemLongClickListener { _, _, position, _ ->
+                onChoiceLongClick?.invoke(position)
+                menu.dismiss()
+                true
+            }
         }
         if (selectedIndex >= 0) menu.setSelection(selectedIndex)
     }

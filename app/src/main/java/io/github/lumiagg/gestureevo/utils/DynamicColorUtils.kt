@@ -185,22 +185,73 @@ object DynamicColorUtils {
         }
     }
 
+    fun findCustomSchemeByName(name: String): SavedCustomColorScheme? =
+        savedCustomSchemes.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
+
     suspend fun saveCustomColorScheme(
         context: Context,
         name: String,
         seedColor: Int,
-    ): SavedCustomColorScheme {
-        val scheme = SavedCustomColorScheme(
-            id = UUID.randomUUID().toString(),
-            name = name.trim(),
-            seedColor = normalizeCustomSeed(seedColor),
-        )
-        savedCustomSchemes = savedCustomSchemes + scheme
+    ): SaveCustomColorSchemeResult {
+        val trimmedName = name.trim()
+        val existing = findCustomSchemeByName(trimmedName)
+        val scheme = if (existing != null) {
+            existing.copy(
+                name = trimmedName,
+                seedColor = normalizeCustomSeed(seedColor),
+            )
+        } else {
+            SavedCustomColorScheme(
+                id = UUID.randomUUID().toString(),
+                name = trimmedName,
+                seedColor = normalizeCustomSeed(seedColor),
+            )
+        }
+        savedCustomSchemes = if (existing != null) {
+            savedCustomSchemes.map { if (it.id == existing.id) scheme else it }
+        } else {
+            savedCustomSchemes + scheme
+        }
+        persistCustomSchemes(context)
+        return SaveCustomColorSchemeResult(scheme, existing != null)
+    }
+
+    suspend fun renameCustomColorScheme(
+        context: Context,
+        id: String,
+        name: String,
+    ): Boolean {
+        val trimmedName = name.trim()
+        if (trimmedName.isEmpty()) return false
+        if (savedCustomSchemes.any { it.id != id && it.name.equals(trimmedName, ignoreCase = true) }) {
+            return false
+        }
+        val existing = savedCustomSchemes.firstOrNull { it.id == id } ?: return false
+        savedCustomSchemes = savedCustomSchemes.map {
+            if (it.id == id) existing.copy(name = trimmedName) else it
+        }
+        persistCustomSchemes(context)
+        return true
+    }
+
+    suspend fun deleteCustomColorScheme(
+        context: Context,
+        id: String,
+    ): SavedCustomColorScheme? {
+        val existing = savedCustomSchemes.firstOrNull { it.id == id } ?: return null
+        savedCustomSchemes = savedCustomSchemes.filterNot { it.id == id }
+        if (activeCustomSchemeId == id) {
+            activeCustomSchemeId = null
+        }
+        persistCustomSchemes(context)
+        return existing
+    }
+
+    private suspend fun persistCustomSchemes(context: Context) {
         context.settingsStore.saveKey(
             KEY_DYNAMIC_COLOR_CUSTOM_SCHEMES,
             MoshiUtils.toJson(savedCustomSchemes, format = true),
         )
-        return scheme
     }
 
     private fun schemeForKey(key: String): Scheme =

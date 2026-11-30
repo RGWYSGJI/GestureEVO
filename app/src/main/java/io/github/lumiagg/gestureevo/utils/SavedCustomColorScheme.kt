@@ -10,3 +10,8 @@ data class SavedCustomColorScheme(
     val name: String,
     val seedColor: Int,
 )
+
+data class SaveCustomColorSchemeResult(
+    val scheme: SavedCustomColorScheme,
+    val overwritten: Boolean,
+)
