@@ -94,6 +94,13 @@
                         android:layout_marginTop="8dp"
                         app:settingsRowSummary="@string/inspire_settings_link_distribution_summary"
                         app:settingsRowTitle="@string/inspire_settings_link_distribution_title" />
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/externalActionEntry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/settings_external_summary"
+                        app:settingsRowTitle="@string/external_action_settings_title" />
                 </LinearLayout>
             </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
             <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard

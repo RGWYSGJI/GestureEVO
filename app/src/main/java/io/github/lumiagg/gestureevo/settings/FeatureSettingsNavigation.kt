@@ -47,6 +47,9 @@ internal class FeatureSettingsNavigation(
         binding.linkDistributionEntry.setOnClickListener {
             activity.startActivity(Intent(activity, LinkRuleSettingsActivity::class.java))
         }
+        binding.externalActionEntry.setOnClickListener {
+            activity.startActivity(Intent(activity, ExternalActionSettingsActivity::class.java))
+        }
         activity.onBackPressedDispatcher.addCallback(activity, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (currentPage != null) {

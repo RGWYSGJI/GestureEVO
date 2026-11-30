@@ -53,7 +53,8 @@ object SettingsSearchRegistry {
         entry(
             id = "root_external_action",
             titleResId = R.string.external_action_settings_title,
-            targetActivity = ExternalActionSettingsActivity::class.java,
+            targetActivity = InspireSettingsActivity::class.java,
+            targetViewId = R.id.externalActionEntry,
             keywords = listOf("外部", "link", "调用", "external")
         ),
         entry(
