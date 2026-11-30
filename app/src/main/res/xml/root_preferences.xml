@@ -19,11 +19,11 @@
             app:title="@string/action_view_settings_title" />
 
         <Preference
-            android:icon="@drawable/baseline_auto_awesome_24"
-            android:key="preferenceAppearance"
+            android:icon="@drawable/search_24px"
+            android:key="preferenceSearch"
             android:layout="@layout/custom_preference_widget_layout"
-            app:summary="@string/settings_appearance_summary"
-            app:title="@string/appearance_settings_title" />
+            app:summary="@string/settings_search_summary"
+            app:title="@string/search_engine_settings_title" />
 
         <Preference
             android:icon="@drawable/outline_center_focus_weak_24"
@@ -33,11 +33,11 @@
             app:title="@string/settings_features_title" />
 
         <Preference
-            android:icon="@drawable/search_24px"
-            android:key="preferenceSearch"
+            android:icon="@drawable/baseline_auto_awesome_24"
+            android:key="preferenceAppearance"
             android:layout="@layout/custom_preference_widget_layout"
-            app:summary="@string/settings_search_summary"
-            app:title="@string/search_engine_settings_title" />
+            app:summary="@string/settings_appearance_summary"
+            app:title="@string/appearance_settings_title" />
     </PreferenceCategory>
 
     <PreferenceCategory
