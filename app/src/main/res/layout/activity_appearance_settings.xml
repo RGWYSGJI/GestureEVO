@@ -90,6 +90,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:visibility="gone"
             app:settingsRowTitle="@string/appearance_settings_custom_color_title"
             app:settingsRowSummary="@string/appearance_settings_custom_color_summary"
             app:settingsRowSwatch="true" />
