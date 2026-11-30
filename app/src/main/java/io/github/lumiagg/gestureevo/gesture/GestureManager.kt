@@ -20,7 +20,6 @@ import io.github.lumiagg.gestureevo.gesture.config.FreeTriggerConfig
 import io.github.lumiagg.gestureevo.gesture.config.GestureActionItem
 import io.github.lumiagg.gestureevo.gesture.config.GestureActionType
 import io.github.lumiagg.gestureevo.gesture.ui.ActionView
-import io.github.lumiagg.gestureevo.gesture.ui.GestureFluidAppearance
 import io.github.lumiagg.gestureevo.gesture.ui.GesturePhase
 import io.github.lumiagg.gestureevo.gesture.ui.GestureType
 import io.github.lumiagg.gestureevo.gesture.ui.GestureTypeEvent
@@ -87,9 +86,6 @@ class GestureManager(
         get() = actionViewFloatingLazy.value
     private val freeTriggerFloating =
         FreeTriggerFloating(gestureService, initTriggerTouchProxyCallBack())
-    private val gestureFeedbackFloatingLazy = lazy { GestureFeedbackFloating(gestureService) }
-    private val gestureFeedbackFloating: GestureFeedbackFloating
-        get() = gestureFeedbackFloatingLazy.value
     private val inspireFloatingLazy = lazy { InspireFloating(gestureService) }
     private val inspireFloating: InspireFloating
         get() = inspireFloatingLazy.value
@@ -126,9 +122,6 @@ class GestureManager(
     init {
         actionViewFloating.preload()
         initSharedFlow()
-        lifecycleScope.launch {
-            GestureFluidAppearance.refresh(context)
-        }
     }
 
     private fun initSharedFlow() {
@@ -439,7 +432,6 @@ class GestureManager(
             private fun handleTouchGesture(
                 triggerView: TriggerView,
                 gestureTypeEvent: GestureTypeEvent,
-                currentDirection: GestureType,
                 event: MotionEvent
             ) {
                 if (pointerFloatingLazy.isInitialized() && pointerFloating.enable) {
@@ -459,29 +451,13 @@ class GestureManager(
                         return
                     }
                 }
-                if (triggerView.triggerConfig.getState(FreeTriggerConfig.FLAG_FEEDBACK)) {
-                    gestureFeedbackFloating.onTouchEvent(event, triggerView.triggerConfig)
-                    gestureFeedbackFloating.updatePredictedActions(
-                        triggerView.triggerConfig,
-                        gestureTypeEvent,
-                        currentDirection
-                    )
-                }
             }
 
             private fun handleActionGesture(
                 triggerView: TriggerView,
                 gestureTypeEvent: GestureTypeEvent,
-                currentDirection: GestureType,
                 event: MotionEvent
             ) {
-                if (triggerView.triggerConfig.getState(FreeTriggerConfig.FLAG_FEEDBACK)) {
-                    gestureFeedbackFloating.updatePredictedActions(
-                        triggerView.triggerConfig,
-                        gestureTypeEvent,
-                        currentDirection
-                    )
-                }
                 if (!actionExecuted) {
                     val action = triggerView.triggerConfig.getGestureAction(gestureTypeEvent.toActionKey())
                     // A disabled press phase must leave a configured release phase eligible.
@@ -529,14 +505,12 @@ class GestureManager(
                     GestureType.TOUCH -> handleTouchGesture(
                         triggerView,
                         gestureTypeEvent,
-                        currentDirection,
                         event
                     )
 
                     else -> handleActionGesture(
                         triggerView,
                         gestureTypeEvent,
-                        currentDirection,
                         event
                     )
                 }
@@ -572,7 +546,6 @@ class GestureManager(
         anchorY: Float? = null,
     ) {
         sideIndexTouch = touch
-        if (gestureFeedbackFloatingLazy.isInitialized()) gestureFeedbackFloating.forceHide()
         sideAppIndex.value.show(touch?.side ?: side, touch?.point ?: nativeTouch, anchorY)
     }
 
@@ -625,7 +598,6 @@ class GestureManager(
         inspireFloatingLazy.ifInitialized { it.refreshTheme() }
         screenSearchFloatingLazy.ifInitialized { it.refreshTheme() }
         pointerFloatingLazy.ifInitialized { it.refreshTheme() }
-        gestureFeedbackFloatingLazy.ifInitialized { it.refreshTheme() }
         linkRadarFloatingLazy.ifInitialized { it.refreshTheme() }
         PictureFloating.refreshAllThemes()
     }
@@ -693,9 +665,6 @@ class GestureManager(
 
     fun setInteractionMode(mode: InteractionMode) {
         interactionMode = mode
-        if (mode != InteractionMode.NORMAL && gestureFeedbackFloatingLazy.isInitialized()) {
-            gestureFeedbackFloating.forceHide()
-        }
     }
 
     fun destroy() {
@@ -704,7 +673,6 @@ class GestureManager(
         interactionMode = InteractionMode.NORMAL
         freeTriggerFloating.destroy()
         actionViewFloatingLazy.ifInitialized { it.destroy() }
-        gestureFeedbackFloatingLazy.ifInitialized { it.destroy() }
         inspireFloatingLazy.ifInitialized { it.destroy() }
         pointerFloatingLazy.ifInitialized { it.destroy() }
         screenSearchFloatingLazy.ifInitialized { it.destroy() }

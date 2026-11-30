@@ -151,18 +151,6 @@
                         android:layout_height="wrap_content" />
                 </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
 
-                <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:settingsRowSummary="@string/free_trigger_feedback_desc"
-                    app:settingsRowTitle="@string/free_trigger_feedback_title">
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/feedbackSwitch"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-                </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
             </LinearLayout>
         </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
 

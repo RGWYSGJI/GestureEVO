@@ -25,7 +25,6 @@ import com.google.android.material.progressindicator.CircularProgressIndicator
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.InspireFunctionItemBinding
 import io.github.lumiagg.gestureevo.gesture.ui.EdgeSide
-import io.github.lumiagg.gestureevo.gesture.ui.FluidRippleView
 import io.github.lumiagg.gestureevo.inspire.ScreenContentLinkTouch
 import io.github.lumiagg.gestureevo.pointer.radar.LinkRadarView
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_INSPIRE_DOUBLE_CHECK
@@ -60,7 +59,6 @@ class InspireView : ConstraintLayout {
     private lateinit var screenshotFab: FloatingActionButton
     private lateinit var loadingOverlay: View
     private lateinit var loadingIndicator: CircularProgressIndicator
-    private lateinit var fluidRippleView: FluidRippleView
     private var functionItemBinding: InspireFunctionItemBinding? = null
     private var overlayToast: InspireOverlayToast? = null
     private var isDraggingFabTouchArea = false
@@ -162,20 +160,6 @@ class InspireView : ConstraintLayout {
         addView(screenshotFab)
         setupFabTouchListener()
 
-        fluidRippleView = FluidRippleView(context).apply {
-            id = generateViewId()
-            elevation = 24f.dp2px
-        }
-        addView(
-            fluidRippleView,
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
-                startToStart = LayoutParams.PARENT_ID
-                endToEnd = LayoutParams.PARENT_ID
-                topToTop = LayoutParams.PARENT_ID
-                bottomToBottom = LayoutParams.PARENT_ID
-            }
-        )
-
         // Dashed selection rectangle paint
         dragSelectPaint.apply {
             style = Paint.Style.STROKE
@@ -220,9 +204,6 @@ class InspireView : ConstraintLayout {
             functionItemBinding?.let { applyFunctionItemTheme(it) }
             overlayToast?.refreshTheme()
             if (linkRadarViewLazy.isInitialized()) linkRadarView.refreshTheme()
-            if (::fluidRippleView.isInitialized) {
-                fluidRippleView.applyAppearance()
-            }
             invalidate()
         }
         if (Looper.myLooper() == Looper.getMainLooper()) {
@@ -260,7 +241,6 @@ class InspireView : ConstraintLayout {
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         overlayToast?.hide(immediate = true)
-        if (::fluidRippleView.isInitialized) fluidRippleView.stopImmediate()
         stopTransitionAnimation()
     }
 
@@ -617,7 +597,6 @@ class InspireView : ConstraintLayout {
         dragSelectRect.setEmpty()
         detectedTextBoxes = emptyList()
         overlayToast?.hide(immediate = true)
-        if (::fluidRippleView.isInitialized) fluidRippleView.stopImmediate()
         removeFunctionItem()
         invalidate()
     }
@@ -711,7 +690,7 @@ class InspireView : ConstraintLayout {
             isAdjustingEdge = false
             selectedEdge = Edge.NONE
             touchCancel = true
-            stopEdgeBack(immediate = true)
+            stopEdgeBack()
         }
 
         private fun isInsideRect(x: Float, y: Float): Boolean {
@@ -783,7 +762,7 @@ class InspireView : ConstraintLayout {
                     inspireViewCallBack.onLinkTouchCancel()
                     // Detect multi-touch
                     if (event.pointerCount >= 2) {
-                        if (isEdgeBacking) stopEdgeBack(immediate = true)
+                        if (isEdgeBacking) stopEdgeBack()
                         touchCancel = true
                         pendingTextBox = null
                         inspireViewCallBack.onDragCancel()
@@ -791,10 +770,7 @@ class InspireView : ConstraintLayout {
                 }
 
                 MotionEvent.ACTION_MOVE -> {
-                    if (isEdgeBacking) {
-                        fluidRippleView.updatePosition(event.rawX, event.rawY)
-                        return true
-                    }
+                    if (isEdgeBacking) return true
                     if (!touchCancel) {
                         if (linkTouch.pending) {
                             if (linkTouch.move(event.rawX, event.rawY)) return true
@@ -848,7 +824,7 @@ class InspireView : ConstraintLayout {
                     linkTouch.cancel()
                     inspireViewCallBack.onLinkTouchCancel()
                     if (isEdgeBacking) {
-                        stopEdgeBack(immediate = false)
+                        stopEdgeBack()
                         return true
                     }
                     pendingTextBox = null
@@ -880,8 +856,6 @@ class InspireView : ConstraintLayout {
             isEdgeBacking = true
             edgeBackSide = side
             edgeBackDownX = event.rawX
-            fluidRippleView.applyAppearance()
-            fluidRippleView.startFluidRipple(side, event.rawX, event.rawY)
             return true
         }
 
@@ -891,24 +865,16 @@ class InspireView : ConstraintLayout {
                 EdgeSide.RIGHT -> edgeBackDownX - event.rawX
                 else -> 0f
             }
-            val committed = inward >= fluidRippleView.commitDistancePx
-            stopEdgeBack(immediate = false)
+            val committed = inward >= EDGE_BACK_COMMIT_DISTANCE_DP.dp2px
+            stopEdgeBack()
             if (committed) {
                 VibratorUtils.vibrator(context, true)
                 inspireViewCallBack.onDragCancel()
             }
         }
 
-        private fun stopEdgeBack(immediate: Boolean) {
-            if (!isEdgeBacking) {
-                if (immediate) fluidRippleView.stopImmediate()
-                return
-            }
-            if (immediate) {
-                fluidRippleView.stopImmediate()
-            } else {
-                fluidRippleView.stopFluidRipple()
-            }
+        private fun stopEdgeBack() {
+            if (!isEdgeBacking) return
             isEdgeBacking = false
             edgeBackSide = null
         }
@@ -1034,6 +1000,7 @@ class InspireView : ConstraintLayout {
     companion object {
         private const val FALLBACK_PANEL_CENTER_Y_RATIO = 0.65f
         private const val EDGE_BACK_ZONE_DP = 24f
+        private const val EDGE_BACK_COMMIT_DISTANCE_DP = 60f
         val DRAG_SELECT_PAINT_WIDTH_HALF: Float = 3f.dp2px / 2
         val DRAG_SELECT_CLICK_THRESHOLD: Float get() = io.github.lumiagg.gestureevo.inspire.screenContentClickThreshold
     }

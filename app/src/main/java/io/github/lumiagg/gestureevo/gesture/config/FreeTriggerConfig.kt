@@ -105,13 +105,8 @@ class FreeTriggerConfig {
         const val FLAG_BLACKLIST: Int = 1.shl(6)
 
         const val FLAG_MIRROR: Int = 1.shl(7)
-
-        const val FLAG_FEEDBACK: Int = 1.shl(8)
-
         const val FLAG_WHEEL_FOLLOW_TRIGGER_POINT: Int = 1.shl(9)
-
         const val FLAG_BELOW_KEYBOARD: Int = 1.shl(10)
-
 
         fun toModel(json: String): FreeTriggerConfig? {
             return MoshiUtils.toModel<FreeTriggerConfig>(json)

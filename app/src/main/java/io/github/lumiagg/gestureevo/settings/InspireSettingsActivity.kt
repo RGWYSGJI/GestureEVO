@@ -82,7 +82,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         const val KEY_DEFAULT_SHARE_IMAGE_APP = "key_default_share_image_app"
         const val KEY_SEARCH_APP = "key_search_app"
         const val KEY_SEARCH_LINK = "key_search_link"
-        const val KEY_SHOW_POINTER_TRAIL = "key_show_pointer_trail"
 
         const val KEY_POINTER_TOUCH_AREA_OFFSET_DP = "key_pointer_touch_area_offset_dp"
         const val KEY_ENABLE_POINTER_DRAG_MODE = "key_enable_pointer_drag_mode"
@@ -188,10 +187,6 @@ class InspireSettingsActivity : AppCompatActivity() {
 
         binding.pointerTopEdgePanelsSwitch.isChecked =
             settingsStore.readKey(KEY_POINTER_TOP_EDGE_PANELS, false)
-
-        // Pointer trail
-        binding.pointerTrailSwitch.isChecked =
-            settingsStore.readKey(KEY_SHOW_POINTER_TRAIL, false)
 
         updatePointerTouchAreaOffsetText(settingsStore.readKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, 0))
 
@@ -394,8 +389,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
 
         // Pointer
-        saveSwitchOnChange(binding.pointerTrailSwitch, KEY_SHOW_POINTER_TRAIL)
-
         binding.pointerTouchAreaOffsetRow.setOnClickListener {
             showPointerTouchAreaOffsetBottomSheet()
         }

@@ -139,8 +139,6 @@ class FreeTriggerConfigActivity : AppCompatActivity() {
             followTriggerPointSwitch.isChecked =
                 trigger.getState(FreeTriggerConfig.FLAG_WHEEL_FOLLOW_TRIGGER_POINT)
             followTriggerPointSwitch.isEnabled = true
-            feedbackSwitch.isChecked = trigger.getState(FreeTriggerConfig.FLAG_FEEDBACK)
-            feedbackSwitch.isEnabled = true
 
             xPositionSlider.value = trigger.xRelativeValue
             xPositionSlider.addOnSliderTouchListener(createSliderTouchListener())
@@ -251,7 +249,6 @@ class FreeTriggerConfigActivity : AppCompatActivity() {
             mirrorSwitch.setOnCheckedChangeListener { _, _ -> triggerImmediateSave() }
             belowKeyboardSwitch.setOnCheckedChangeListener { _, _ -> triggerImmediateSave() }
             followTriggerPointSwitch.setOnCheckedChangeListener { _, _ -> triggerImmediateSave() }
-            feedbackSwitch.setOnCheckedChangeListener { _, _ -> triggerImmediateSave() }
 
             xPositionSlider.addOnChangeListener { _, _, fromUser ->
                 if (fromUser) triggerImmediateSave()
@@ -437,7 +434,6 @@ class FreeTriggerConfigActivity : AppCompatActivity() {
                 FreeTriggerConfig.FLAG_WHEEL_FOLLOW_TRIGGER_POINT,
                 followTriggerPointSwitch.isChecked
             )
-            trigger.setState(FreeTriggerConfig.FLAG_FEEDBACK, feedbackSwitch.isChecked)
             trigger.setQuadrant(pieConfigQuadrant.getQuadrantClickedList())
         }
 

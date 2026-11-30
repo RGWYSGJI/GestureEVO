@@ -18,7 +18,6 @@ import android.widget.Toast
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.gesture.GestureManager.InteractionMode
 import io.github.lumiagg.gestureevo.gesture.GestureService
-import io.github.lumiagg.gestureevo.gesture.ui.GestureFluidAppearance
 import io.github.lumiagg.gestureevo.inspire.imageeditor.InspireImageEditorActivity
 import io.github.lumiagg.gestureevo.inspire.ui.InspireView
 import io.github.lumiagg.gestureevo.inspire.ui.InspireViewCallBack
@@ -714,7 +713,6 @@ class InspireFloating(private val context: GestureService) :
         context.gestureManager?.setInteractionMode(InteractionMode.INSPIRE_SELECT)
         if (ScreenOcr.isSupported && ocrSession == null) ocrSession = ScreenOcr.openSession()
         ensureAttached()
-        GestureFluidAppearance.refresh(context)
         inspireView.refreshDynamicColors()
         inspireView.visibility = View.VISIBLE
         inspireView.stopTransitionAnimation()

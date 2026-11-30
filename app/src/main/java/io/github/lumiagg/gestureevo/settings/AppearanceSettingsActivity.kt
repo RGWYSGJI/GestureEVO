@@ -21,8 +21,6 @@ import io.github.lumiagg.gestureevo.databinding.ActivityAppearanceSettingsBindin
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
-import io.github.lumiagg.gestureevo.gesture.ui.GestureFluidAppearance
-import io.github.lumiagg.gestureevo.gesture.ui.GestureFluidConfig
 import io.github.lumiagg.gestureevo.settings.ui.SettingsChoiceRow
 import io.github.lumiagg.gestureevo.settings.ui.showColorPickerDialog
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
@@ -107,11 +105,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         const val POINTER_SIZE_DEFAULT = 30
         const val POINTER_SIZE_MIN = 16
         const val POINTER_SIZE_MAX = 48
-        const val KEY_GESTURE_FLUID_COLOR = "key_gesture_fluid_color"
-        const val KEY_GESTURE_FLUID_STYLE = "key_gesture_fluid_style"
-        const val KEY_GESTURE_FLUID_SIZE = "key_gesture_fluid_size"
-        const val KEY_GESTURE_FLUID_STROKE = "key_gesture_fluid_stroke"
-        const val KEY_GESTURE_FLUID_STROKE_COLOR = "key_gesture_fluid_stroke_color"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -148,7 +141,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         binding.iconImageRoundPercentValue.text = getString(R.string.display_percent, (savedPercent * 100).toInt())
         setupIconPackDropdown()
         setupLanguageDropdown()
-        setupFluidFeedbackViews()
         setupPointerAppearanceViews()
         refreshColorSwatches()
     }
@@ -205,18 +197,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         val pointer = settingsStore.readKey(KEY_POINTER_COLOR, 0)
         binding.pointerColorBtn.setSwatchColor(
             if (pointer == 0) DynamicColorUtils.primaryColor else pointer
-        )
-        val fluid = settingsStore.readKey(KEY_GESTURE_FLUID_COLOR, 0)
-        binding.fluidColorBtn.setSwatchColor(
-            if (fluid == 0) DynamicColorUtils.secondaryContainerColor else fluid
-        )
-        val stroke = settingsStore.readKey(KEY_GESTURE_FLUID_STROKE_COLOR, 0)
-        binding.fluidStrokeColorBtn.setSwatchColor(
-            when {
-                stroke != 0 -> stroke
-                fluid != 0 -> fluid
-                else -> DynamicColorUtils.secondaryContainerColor
-            }
         )
     }
 
@@ -314,96 +294,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         binding.pointerColorBtn.setOnLongClickListener {
             lifecycleScope.launch {
                 settingsStore.saveKey(KEY_POINTER_COLOR, 0)
-                refreshColorSwatches()
-            }
-            true
-        }
-
-        binding.fluidColorBtn.setOnClickListener {
-            lifecycleScope.launch {
-                val savedColor = settingsStore.readKey(KEY_GESTURE_FLUID_COLOR, 0)
-                val initialColor =
-                    if (savedColor == 0) DynamicColorUtils.secondaryContainerColor else savedColor
-                showColorPickerDialog(
-                    activity = this@AppearanceSettingsActivity,
-                    initialColor = initialColor,
-                    enableAlpha = true,
-                    onColorSelected = { color ->
-                        lifecycleScope.launch {
-                            settingsStore.saveKey(KEY_GESTURE_FLUID_COLOR, color)
-                            GestureFluidAppearance.refresh(applicationContext)
-                            refreshColorSwatches()
-                        }
-                    },
-                    onColorPreview = { }
-                )
-            }
-        }
-        binding.fluidColorBtn.setOnLongClickListener {
-            lifecycleScope.launch {
-                settingsStore.saveKey(KEY_GESTURE_FLUID_COLOR, 0)
-                GestureFluidAppearance.refresh(applicationContext)
-                refreshColorSwatches()
-            }
-            true
-        }
-
-        binding.fluidSizeSlider.addOnChangeListener { _, value, _ ->
-            binding.fluidSizeValue.text = getString(R.string.display_percent, (value * 100).toInt())
-        }
-        binding.fluidSizeSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {}
-
-            override fun onStopTrackingTouch(slider: Slider) {
-                lifecycleScope.launch {
-                    settingsStore.saveKey(KEY_GESTURE_FLUID_SIZE, slider.value)
-                    GestureFluidAppearance.refresh(applicationContext)
-                }
-            }
-        })
-
-        binding.fluidStrokeSlider.addOnChangeListener { _, value, _ ->
-            binding.fluidStrokeValue.text = formatFluidStroke(value)
-        }
-        binding.fluidStrokeSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {}
-
-            override fun onStopTrackingTouch(slider: Slider) {
-                lifecycleScope.launch {
-                    settingsStore.saveKey(KEY_GESTURE_FLUID_STROKE, slider.value)
-                    GestureFluidAppearance.refresh(applicationContext)
-                }
-            }
-        })
-
-        binding.fluidStrokeColorBtn.setOnClickListener {
-            lifecycleScope.launch {
-                val savedColor = settingsStore.readKey(KEY_GESTURE_FLUID_STROKE_COLOR, 0)
-                val fluidColor = settingsStore.readKey(KEY_GESTURE_FLUID_COLOR, 0)
-                val initialColor = when {
-                    savedColor != 0 -> savedColor
-                    fluidColor != 0 -> fluidColor
-                    else -> DynamicColorUtils.secondaryContainerColor
-                }
-                showColorPickerDialog(
-                    activity = this@AppearanceSettingsActivity,
-                    initialColor = initialColor,
-                    enableAlpha = true,
-                    onColorSelected = { color ->
-                        lifecycleScope.launch {
-                            settingsStore.saveKey(KEY_GESTURE_FLUID_STROKE_COLOR, color)
-                            GestureFluidAppearance.refresh(applicationContext)
-                            refreshColorSwatches()
-                        }
-                    },
-                    onColorPreview = { }
-                )
-            }
-        }
-        binding.fluidStrokeColorBtn.setOnLongClickListener {
-            lifecycleScope.launch {
-                settingsStore.saveKey(KEY_GESTURE_FLUID_STROKE_COLOR, 0)
-                GestureFluidAppearance.refresh(applicationContext)
                 refreshColorSwatches()
             }
             true
@@ -564,55 +454,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                     IconHelper.initIconConfig(applicationContext, itemsPkg[position])
                 }
             }
-        }
-    }
-
-    private suspend fun setupFluidFeedbackViews() {
-        val size = settingsStore.readKey(KEY_GESTURE_FLUID_SIZE, 1f)
-            .coerceIn(GestureFluidAppearance.SIZE_MIN, GestureFluidAppearance.SIZE_MAX)
-        binding.fluidSizeSlider.value = size
-        binding.fluidSizeValue.text = getString(R.string.display_percent, (size * 100).toInt())
-
-        val stroke = settingsStore.readKey(KEY_GESTURE_FLUID_STROKE, 0f)
-            .coerceIn(GestureFluidAppearance.STROKE_MIN, GestureFluidAppearance.STROKE_MAX)
-        binding.fluidStrokeSlider.value = stroke
-        binding.fluidStrokeValue.text = formatFluidStroke(stroke)
-
-        val labels = listOf(
-            getString(R.string.appearance_settings_fluid_style_soft),
-            getString(R.string.appearance_settings_fluid_style_sharp),
-            getString(R.string.appearance_settings_fluid_style_wide),
-        )
-        val keys = listOf(
-            GestureFluidConfig.Style.CLASSIC.key,
-            GestureFluidConfig.Style.CAPSULE.key,
-            GestureFluidConfig.Style.ARC.key,
-        )
-        binding.fluidStyleChoice.apply {
-            setOptions(labels)
-            val savedKey = GestureFluidConfig.Style.fromKey(
-                settingsStore.readKey(
-                    KEY_GESTURE_FLUID_STYLE,
-                    GestureFluidConfig.Style.CLASSIC.key
-                )
-            ).key
-            val index = keys.indexOf(savedKey).takeIf { it >= 0 } ?: 0
-            setSelection(index)
-            setOnChoiceListener { position ->
-                lifecycleScope.launch {
-                    settingsStore.saveKey(KEY_GESTURE_FLUID_STYLE, keys[position])
-                    GestureFluidAppearance.refresh(applicationContext)
-                }
-            }
-        }
-        GestureFluidAppearance.refresh(applicationContext)
-    }
-
-    private fun formatFluidStroke(value: Float): String {
-        return if (value <= 0f) {
-            getString(R.string.appearance_settings_fluid_stroke_off)
-        } else {
-            getString(R.string.appearance_settings_fluid_stroke_value, value)
         }
     }
 

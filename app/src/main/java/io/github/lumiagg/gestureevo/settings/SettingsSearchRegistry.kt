@@ -313,39 +313,6 @@ object SettingsSearchRegistry {
             keywords = listOf("拖放卡片背景模糊", "拖放卡片模糊", "drag card blur")
         ),
         entry(
-            id = "appearance_fluid_feedback",
-            titleResId = R.string.appearance_settings_fluid_title,
-            pageTitleResId = R.string.appearance_settings_title,
-            targetActivity = AppearanceSettingsActivity::class.java,
-            targetViewId = R.id.fluidFeedbackAppearanceCard,
-            keywords = listOf("手势反馈", "流体", "描边", "fluid", "gesture feedback")
-        ),
-        entry(
-            id = "appearance_fluid_color",
-            titleResId = R.string.appearance_settings_fluid_color,
-            pageTitleResId = R.string.appearance_settings_title,
-            targetActivity = AppearanceSettingsActivity::class.java,
-            targetViewId = R.id.fluidFeedbackAppearanceCard,
-            keywords = listOf("流体颜色", "手势颜色", "fluid color")
-        ),
-        entry(
-            id = "appearance_fluid_style",
-            titleResId = R.string.appearance_settings_fluid_style,
-            pageTitleResId = R.string.appearance_settings_title,
-            targetActivity = AppearanceSettingsActivity::class.java,
-            targetViewId = R.id.fluidFeedbackAppearanceCard,
-            keywords = listOf("流体样式", "经典", "胶囊", "弧光", "fluid style", "capsule", "arc")
-        ),
-        entry(
-            id = "appearance_fluid_stroke_color",
-            titleResId = R.string.appearance_settings_fluid_stroke_color,
-            pageTitleResId = R.string.appearance_settings_title,
-            targetActivity = AppearanceSettingsActivity::class.java,
-            targetViewId = R.id.fluidFeedbackAppearanceCard,
-            keywords = listOf("描边颜色", "流体描边", "stroke color")
-        ),
-
-        entry(
             id = "search_row_count",
             titleResId = R.string.search_engine_settings_row_count_title,
             pageTitleResId = R.string.search_engine_settings_title,
@@ -780,14 +747,6 @@ object SettingsSearchRegistry {
             targetActivity = InspireSettingsActivity::class.java,
             targetViewId = R.id.appSelectionCard,
             keywords = listOf("默认链接打开", "link open", "浏览器")
-        ),
-        entry(
-            id = "inspire_pointer_trail",
-            titleResId = R.string.inspire_settings_show_pointer_trail,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.pointerFeatureCard,
-            keywords = listOf("指针轨迹", "pointer trail")
         ),
         entry(
             id = "inspire_pointer_touch_area_offset",

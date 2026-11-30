@@ -4,10 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
@@ -19,7 +16,6 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.utils.widget.ImageFilterView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
@@ -57,7 +53,6 @@ import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.K
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_WHEEL_SPEED
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_POINTER_TOP_EDGE_PANELS
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_POINTER_TOUCH_AREA_OFFSET_DP
-import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_SHOW_POINTER_TRAIL
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.Point
 import io.github.lumiagg.gestureevo.utils.ScreenUtil
@@ -117,7 +112,6 @@ class PointerFloating(
     private val touchLayoutParams = WindowManager.LayoutParams()
     private var touchViewScale = 0.35f
     var screenStatusHeight = ScreenUtil.getStatusBarHeight(context)
-    private val trailView = TrailView(context)
     private val highlightRectView = HighlightRectView(context)
     val pointerManger = PointerManger()
     var needShowTouchView = false
@@ -182,7 +176,6 @@ class PointerFloating(
         initView()
         initFloatingWindow()
         initTouchView()
-        addTrailView()
         addHighlightRectView()
     }
 
@@ -192,18 +185,9 @@ class PointerFloating(
         )
         pointerFloatingView.addView(
             highlightRectView,
-            1, // Add above trail view but below pointer
+            1, // Add above the pointer artwork
             layoutParams
         )
-    }
-
-    private fun addTrailView() {
-        val layoutParams = LayoutParams(
-            LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT
-        )
-        pointerFloatingView.addView(
-            trailView, 0, layoutParams
-        ) // Add at index 0 to be behind pointer
     }
 
     private fun initView() {
@@ -213,9 +197,6 @@ class PointerFloating(
     fun refreshTheme() {
         highlightRectView.setStrokeColor(pointerManger.getPointerColor())
         pointerManger.refreshTheme()
-        // The trail stamps a copy of the pointer artwork, so it has to be rebuilt after the
-        // pointer itself picks up the new shape and colour.
-        trailView.refreshTheme()
     }
 
     private fun initFloatingWindow() {
@@ -364,10 +345,6 @@ class PointerFloating(
          */
         const val POINTER_DOT_INSET_RATIO = 0.245f
 
-        /** Trail stencil size range: the newest copy is largest, the oldest smallest. */
-        const val TRAIL_STENCIL_MIN_DP = 4f
-        const val TRAIL_STENCIL_GROWTH_DP = 10f
-
         /** Height of the top-edge band that opens system panels. */
         const val TOP_EDGE_PANEL_HEIGHT_DP = 24f
 
@@ -416,13 +393,9 @@ class PointerFloating(
         highlightRectView.setStrokeColor(pointerManger.getPointerColor())
         pointerFloatingView.visibility = View.VISIBLE
         updateTouchView()
-        // Apply shape and size first: the trail setting below only refreshes trail points and
-        // the theme, but it must see the current shape so it does not tint a cut-out shape's
-        // background.
         pointerManger.applyPointerAppearance()
         pointerManger.showPointer()
         pointerManger.viewPositionMonitor.start()
-        trailView.updateTrailConfig()
         if (enterMouseAfterShow) {
             mouseArrowSpeed = context.settingsStore.readKey(KEY_MOUSE_ARROW_SPEED, 1.0f)
                 .coerceIn(0.1f, 2.0f)
@@ -452,13 +425,11 @@ class PointerFloating(
         if (!pointerFloatingView.isAttachedToWindow && !touchView.isAttachedToWindow) {
             needShowTouchView = false
             pointerManger.initPosition()
-            trailView.clearTrail()
             return@postOnMain
         }
         touchView.animate().cancel()
         touchView.visibility = View.GONE
         needShowTouchView = false
-        trailView.clearTrail()
         pointerManger.hidePointer {
             if (!pointerVisibleRequested) {
                 pointerFloatingView.visibility = View.GONE
@@ -512,7 +483,6 @@ class PointerFloating(
         touchView.visibility = View.GONE
         needShowTouchView = false
         pointerManger.initPosition()
-        trailView.clearTrail()
         detachViewsIfNeeded()
     }
 
@@ -921,85 +891,6 @@ class PointerFloating(
         }
     }
 
-    // Trail View class to draw the pointer's trail
-    inner class TrailView(context: Context) : View(context) {
-        var enable = false
-        private val MAX_TRAIL_POINTS = 10
-        private val trailPoints = LinkedList<Pair<Float, Float>>()
-        private val trailPaint = Paint().apply {
-            isAntiAlias = true
-            style = Paint.Style.FILL
-            color = DynamicColorUtils.primaryFixedColor
-        }
-
-        // Trail copies of the pointer artwork, so the trail keeps the configured shape.
-        private var shapeDrawable: Drawable? = null
-        private var shapeBounds = Rect()
-
-        fun addPoint(x: Float, y: Float) {
-            if (enable) {
-                trailPoints.add(Pair(x, y))
-                if (trailPoints.size > MAX_TRAIL_POINTS) {
-                    trailPoints.removeFirst()
-                }
-                invalidate()
-            }
-        }
-
-        suspend fun updateTrailConfig() {
-            // The trail setting only decides whether trailing copies are drawn. It must not
-            // touch the pointer icon: doing so used to clear the dot whenever the trail was on,
-            // which silently disabled every shape and size setting in that mode.
-            enable = context.settingsStore.readKey(KEY_SHOW_POINTER_TRAIL, false)
-            if (!enable) clearTrail()
-            withContext(Dispatchers.Main) {
-                refreshTheme()
-            }
-        }
-
-        fun refreshTheme() {
-            trailPaint.color = pointerManger.getPointerColor()
-            // Re-create the stamp so it matches the shape and colour currently in use.
-            shapeDrawable = pointerManger.createTrailStencil()
-            invalidate()
-        }
-
-        fun clearTrail() {
-            trailPoints.clear()
-            invalidate()
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-
-            if (trailPoints.size < 2) return
-
-            val stencil = shapeDrawable
-            trailPoints.forEachIndexed { index, point ->
-                val ratio = index.toFloat() / trailPoints.size
-                val alpha = (255 * ratio).toInt().coerceIn(0, 255)
-                // The trailing copies shrink along the tail and fade towards the oldest point.
-                val size = (TRAIL_STENCIL_MIN_DP + TRAIL_STENCIL_GROWTH_DP * ratio).dp2px
-                val half = size / 2f
-
-                if (stencil != null) {
-                    shapeBounds.set(
-                        (point.first - half).toInt(),
-                        (point.second - half).toInt(),
-                        (point.first + half).toInt(),
-                        (point.second + half).toInt()
-                    )
-                    stencil.alpha = alpha
-                    stencil.bounds = shapeBounds
-                    stencil.draw(canvas)
-                } else {
-                    trailPaint.alpha = alpha
-                    canvas.drawCircle(point.first, point.second, half, trailPaint)
-                }
-            }
-        }
-    }
-
     inner class PointerManger() {
         private val view = GestureActionPointerViewBinding.inflate(LayoutInflater.from(context)).root
         private val pointerIcon: ImageFilterView = view.findViewById(R.id.pointer)
@@ -1087,7 +978,6 @@ class PointerFloating(
             pointerIcon.scaleX = 1f
             pointerIcon.scaleY = 1f
             tapExitPending = false
-            trailView.clearTrail()
         }
 
         fun showPointer() {
@@ -1460,20 +1350,6 @@ class PointerFloating(
             }
         }
 
-        /**
-         * A standalone copy of the current pointer artwork, tinted with the pointer colour.
-         * The trail draws this at each trailing point so it follows the configured shape
-         * instead of always being a plain circle.
-         */
-        fun createTrailStencil(): Drawable? {
-            val drawable = runCatching {
-                AppCompatResources.getDrawable(context, pointerShapeRes())?.mutate()
-            }.getOrNull() ?: return null
-            val color = getPointerColor()
-            drawable.setTint(color)
-            return drawable
-        }
-
         fun enterDragMode(
             startPoint: Point = moveTouchHandler.computePosition(),
             endPoint: Point = startPoint,
@@ -1484,8 +1360,6 @@ class PointerFloating(
             context.gestureManager?.setInteractionMode(InteractionMode.POINTER_DRAG_SELECT)
             SmartSegmenter.prewarm(context.applicationContext)
             VibratorUtils.vibrator(context, true)
-            trailView.enable = false
-            trailView.clearTrail()
             highlightRectView.hidePotentialRect()
             highlightRectView.showRect(startPoint, endPoint)
             placePointer(endPoint)
@@ -1525,7 +1399,6 @@ class PointerFloating(
                 // applyPointerAppearance restores the backplate, tint and size for the
                 // configured shape, so the intermediate theme call is not needed here.
                 applyPointerAppearance()
-                trailView.updateTrailConfig()
                 highlightRectView.hideRect()
                 highlightRectView.hidePotentialRect()
             }
@@ -1664,9 +1537,7 @@ class PointerFloating(
 
                 if (isDragMode) updateDragSelection(targetPoint)
 
-                // Add a point to the trail at the center of the pointer
-                trailView.addPoint(targetPoint.x, targetPoint.y)
-            }
+                    }
 
             fun handleActionUp(event: MotionEvent) {
                 if (event.actionMasked == MotionEvent.ACTION_CANCEL) {
@@ -1691,7 +1562,6 @@ class PointerFloating(
                 if (!isPointerDragSelecting && onPointerTapInterceptor?.invoke() == true) {
                     resetHoverLongPressHint()
                     if (isDragMode) exitDragMode()
-                    trailView.clearTrail()
                     return
                 }
                 if (isDragMode) {
@@ -1742,10 +1612,8 @@ class PointerFloating(
                             hoverLongPressJob = null
                         }
                     }
-                    trailView.clearTrail()
                 } else {
                     val targetPoint = computePosition()
-                    trailView.clearTrail()
                     if (!isLongPressRunning && consumeTopEdgePanel(targetPoint)) {
                         return
                     }

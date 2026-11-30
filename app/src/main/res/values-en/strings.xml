@@ -179,22 +179,6 @@
     <string name="appearance_settings_pointer_click_feedback_summary">Scale the pointer briefly on tap</string>
     <string name="appearance_settings_background_blur_summary">Enable background blur when supported by the system</string>
     <string name="appearance_settings_card_background_blur_summary">Enable separate blur for card areas</string>
-    <string name="appearance_settings_fluid_title">Gesture fluid feedback</string>
-    <string name="appearance_settings_fluid_description">Adjust the color, shape, size, and stroke of the edge fluid hint</string>
-    <string name="appearance_settings_fluid_color">Fluid color</string>
-    <string name="appearance_settings_fluid_color_summary">Tap to choose a color, long press to follow the theme color</string>
-    <string name="appearance_settings_fluid_style">Fluid style</string>
-    <string name="appearance_settings_fluid_style_soft">Classic</string>
-    <string name="appearance_settings_fluid_style_sharp">Capsule</string>
-    <string name="appearance_settings_fluid_style_wide">Arc</string>
-    <string name="appearance_settings_fluid_size">Size</string>
-    <string name="appearance_settings_fluid_size_summary">Scale the overall fluid bulge</string>
-    <string name="appearance_settings_fluid_stroke">Stroke</string>
-    <string name="appearance_settings_fluid_stroke_summary">Add an outline around the fluid. 0 turns it off</string>
-    <string name="appearance_settings_fluid_stroke_color">Stroke color</string>
-    <string name="appearance_settings_fluid_stroke_color_summary">Tap to choose the stroke color and opacity. Long press to follow the fluid color</string>
-    <string name="appearance_settings_fluid_stroke_off">Off</string>
-    <string name="appearance_settings_fluid_stroke_value">%1$.1f dp</string>
     <string name="appearance_settings_search_title">Search Settings</string>
     <string name="appearance_settings_search_background_blur">Search background blur (limited system support)</string>
     <string name="appearance_settings_search_color">Search background color</string>
@@ -548,8 +532,6 @@
     <string name="link_radar_selection_open"> to open</string>
     <string name="link_radar_selection_target_icon">Target app icon</string>
     <string name="inspire_settings_pointer_settings_title">Pointer Settings</string>
-    <string name="inspire_settings_show_pointer_trail">Show Pointer Trail</string>
-    <string name="inspire_settings_show_pointer_trail_desc">Show the pointer movement path for easier hover and drag tracking</string>
     <string name="inspire_settings_pointer_drag_mode">Enter frame selection mode after hovering pointer</string>
     <string name="inspire_settings_pointer_drag_mode_desc">After entering frame selection mode, directly releasing can select current interface elements\nDragging can capture screen</string>
     <!-- Touchpad scroll sensitivity. -->
@@ -688,8 +670,6 @@
     <string name="free_trigger_keyboard_layer_desc">Off shows the trigger above the keyboard; on places it below the IME when the keyboard is open; some systems may not apply this</string>
     <string name="free_trigger_follow_touch_title">Wheel trigger point</string>
     <string name="free_trigger_follow_touch_desc">When enabled, wheels triggered by this trigger start from the real touch point instead of the trigger center</string>
-    <string name="free_trigger_feedback_title">Gesture hint</string>
-    <string name="free_trigger_feedback_desc">Shows gesture hint animations and action icons. Color and style are in Appearance</string>
     <string name="free_trigger_set_time">Threshold settings</string>
     <string name="gesture_timing_config_title">Gesture threshold settings</string>
     <string name="gesture_timing_config_reset">Reset</string>
@@ -1227,7 +1207,7 @@
     <string name="inspire_settings_external_drop_engines_desc">Show configured search engines matching the content type in the external drop overlay</string>
     <string name="inspire_settings_app_selection_description">Choose default apps for translation, search and opening images</string>
     <string name="inspire_settings_default_share_image_app_title">Default image sharing app</string>
-    <string name="inspire_settings_pointer_settings_description">Adjust pointer trails, touch areas and dragging</string>
+    <string name="inspire_settings_pointer_settings_description">Adjust pointer appearance, touch areas and dragging</string>
     <string name="inspire_settings_pointer_touch_area_offset">Vertical touch area offset</string>
     <string name="inspire_settings_pointer_touch_area_offset_desc">Move the touch area up with a negative value or down with a positive value</string>
     <string name="inspire_settings_pointer_touch_area_offset_dp">%1$d dp</string>
