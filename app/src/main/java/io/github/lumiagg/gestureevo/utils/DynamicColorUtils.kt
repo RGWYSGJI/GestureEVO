@@ -153,7 +153,10 @@ object DynamicColorUtils {
             DynamicColors.applyToActivityIfAvailable(
                 activity, DynamicColorsOptions.Builder().setThemeOverlay(scheme.overlay).build()
             )
-        } else if (scheme == Scheme.SYSTEM_ACCENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        } else if (scheme == Scheme.SYSTEM_ACCENT &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            DynamicColors.isDynamicColorAvailable()
+        ) {
             DynamicColors.applyToActivityIfAvailable(
                 activity,
                 DynamicColorsOptions.Builder()
@@ -236,7 +239,10 @@ object DynamicColorUtils {
                     MaterialR.style.ThemeOverlay_Material3_DynamicColors_Light
             themed.theme.applyStyle(overlay, true)
         }
-        if (scheme == Scheme.SYSTEM_ACCENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (scheme == Scheme.SYSTEM_ACCENT &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            DynamicColors.isDynamicColorAvailable()
+        ) {
             return DynamicColors.wrapContextIfAvailable(
                 themed,
                 DynamicColorsOptions.Builder()
@@ -596,10 +602,12 @@ object DynamicColorUtils {
     fun isWallpaperScheme(): Boolean =
         selectedScheme == Scheme.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    fun refreshSurfaceColors(context: Context) {
-        if (selectedScheme == Scheme.SYSTEM ||
+    private fun usesSystemGeneratedColors(): Boolean =
+        selectedScheme == Scheme.SYSTEM ||
             (selectedScheme == Scheme.SYSTEM_ACCENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-        ) {
+
+    fun refreshSurfaceColors(context: Context) {
+        if (usesSystemGeneratedColors()) {
             captureSystemColorsWithThemedContext(context)
         } else {
             useCustomColor(context)

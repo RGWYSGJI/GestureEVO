@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.CompoundButton
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -42,6 +43,24 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAppearanceSettingsBinding
     private var pendingOverridePackage: APPModel? = null
     private var isTrackingSideIndexAlpha = false
+
+    private data class ColorSchemeOption(
+        val key: String,
+        @StringRes val labelRes: Int,
+    )
+
+    private val colorSchemeOptions = listOf(
+        ColorSchemeOption("system", R.string.appearance_settings_color_scheme_system),
+        ColorSchemeOption("system_accent", R.string.appearance_settings_color_scheme_system_accent),
+        ColorSchemeOption("system_default", R.string.appearance_settings_color_scheme_system_default),
+        ColorSchemeOption("forest", R.string.appearance_settings_color_scheme_forest),
+        ColorSchemeOption("coral", R.string.appearance_settings_color_scheme_coral),
+        ColorSchemeOption("ocean", R.string.appearance_settings_color_scheme_ocean),
+        ColorSchemeOption("sunset", R.string.appearance_settings_color_scheme_sunset),
+        ColorSchemeOption("midnight", R.string.appearance_settings_color_scheme_midnight),
+        ColorSchemeOption("pink", R.string.appearance_settings_color_scheme_pink),
+        ColorSchemeOption("magicos_11", R.string.appearance_settings_color_scheme_magicos_11),
+    )
 
     companion object {
         const val KEY_APP_LANGUAGE = "key_app_language"
@@ -629,27 +648,18 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     }
 
     private suspend fun setupDynamicColorSchemeDropdown() {
-        val labels = mutableListOf(
-            getString(R.string.appearance_settings_color_scheme_system),
-            getString(R.string.appearance_settings_color_scheme_system_accent),
-            getString(R.string.appearance_settings_color_scheme_system_default),
-            getString(R.string.appearance_settings_color_scheme_forest),
-            getString(R.string.appearance_settings_color_scheme_coral),
-            getString(R.string.appearance_settings_color_scheme_ocean),
-            getString(R.string.appearance_settings_color_scheme_sunset),
-            getString(R.string.appearance_settings_color_scheme_midnight),
-            getString(R.string.appearance_settings_color_scheme_pink),
-            getString(R.string.appearance_settings_color_scheme_magicos_11)
-        )
-        val keys = mutableListOf("system", "system_accent", "system_default", "forest", "coral", "ocean", "sunset", "midnight", "pink", "magicos_11")
+        val options = colorSchemeOptions
         binding.dynamicColorSchemeChoice.apply {
-            setOptions(labels)
-            val savedKey = settingsStore.readKey(KEY_DYNAMIC_COLOR_SCHEME, keys.first())
-            val index = keys.indexOf(savedKey).takeIf { it >= 0 } ?: 0
+            setOptions(options.map { getString(it.labelRes) })
+            val savedKey = settingsStore.readKey(
+                KEY_DYNAMIC_COLOR_SCHEME,
+                options.first().key,
+            )
+            val index = options.indexOfFirst { it.key == savedKey }.takeIf { it >= 0 } ?: 0
             setSelection(index)
             setOnChoiceListener { position ->
                 lifecycleScope.launch {
-                    val key = keys.getOrElse(position) { keys.first() }
+                    val key = options.getOrNull(position)?.key ?: options.first().key
                     settingsStore.saveKey(KEY_DYNAMIC_COLOR_SCHEME, key)
                     DynamicColorUtils.updateDynamicColorScheme(applicationContext, key)
                 }
