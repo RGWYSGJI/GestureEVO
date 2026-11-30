@@ -53,7 +53,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         ColorSchemeOption("system", R.string.appearance_settings_color_scheme_system),
         ColorSchemeOption("system_accent", R.string.appearance_settings_color_scheme_system_accent),
         ColorSchemeOption("system_default", R.string.appearance_settings_color_scheme_system_default),
-        ColorSchemeOption("custom", R.string.appearance_settings_color_scheme_custom),
+        ColorSchemeOption(CUSTOM_SCHEME_KEY, R.string.appearance_settings_color_scheme_custom),
         ColorSchemeOption("forest", R.string.appearance_settings_color_scheme_forest),
         ColorSchemeOption("coral", R.string.appearance_settings_color_scheme_coral),
         ColorSchemeOption("ocean", R.string.appearance_settings_color_scheme_ocean),
@@ -72,6 +72,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         const val KEY_ICON_IMAGE_ROUND_PERCENT = "key_global_icon_image_round_percent"
         const val KEY_APP_ICON_OVERRIDES = "key_app_icon_overrides"
         const val KEY_DYNAMIC_COLOR_CUSTOM_SEED = "key_dynamic_color_custom_seed"
+        private const val CUSTOM_SCHEME_KEY = "custom"
         const val KEY_WHEEL_BACKGROUND_COLOR = "key_wheel_background_color"
         const val KEY_WHEEL_BACKGROUND_BLUR = "key_wheel_background_blur"
         const val KEY_SEARCH_BACKGROUND_COLOR = "key_search_background_color"
@@ -135,6 +136,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     private suspend fun initializeViews() {
         setupDarkThemeDropdown()
         setupDynamicColorSchemeDropdown()
+        refreshCustomColorSwatch()
         setupCustomColorRow()
         val savedPercent = settingsStore.readKey(KEY_ICON_IMAGE_ROUND_PERCENT, 0f)
         binding.iconImageRoundPercentSlider.value = savedPercent
@@ -676,12 +678,15 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     }
 
     private fun updateCustomColorRowVisibility(schemeKey: String) {
-        binding.customColorRow.visibility = if (schemeKey == "custom") View.VISIBLE else View.GONE
+        binding.customColorRow.visibility =
+            if (schemeKey == CUSTOM_SCHEME_KEY) View.VISIBLE else View.GONE
     }
 
-    private suspend fun setupCustomColorRow() {
-        val seed = resolveCustomSeed()
-        binding.customColorRow.setSwatchColor(seed)
+    private suspend fun refreshCustomColorSwatch() {
+        binding.customColorRow.setSwatchColor(resolveCustomSeed())
+    }
+
+    private fun setupCustomColorRow() {
         binding.customColorRow.setOnClickListener {
             lifecycleScope.launch {
                 showColorPickerDialog(
@@ -690,7 +695,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                     enableAlpha = false,
                     onColorSelected = { color ->
                         lifecycleScope.launch {
-                            val opaque = color or 0xFF000000.toInt()
+                            val opaque = DynamicColorUtils.normalizeCustomSeed(color)
                             settingsStore.saveKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, opaque)
                             DynamicColorUtils.updateCustomColorSeed(applicationContext, opaque)
                             binding.customColorRow.setSwatchColor(opaque)
@@ -703,8 +708,12 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     }
 
     private suspend fun resolveCustomSeed(): Int =
-        settingsStore.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, DynamicColorUtils.defaultCustomSeed) or
-            0xFF000000.toInt()
+        DynamicColorUtils.normalizeCustomSeed(
+            settingsStore.readKey(
+                KEY_DYNAMIC_COLOR_CUSTOM_SEED,
+                DynamicColorUtils.defaultCustomSeed,
+            )
+        )
 
     private fun showAppIconOverrideFlow() {
         DefaultSelectAPPBottomSheet(this, lifecycleScope, object : SelectAPPCallBack {

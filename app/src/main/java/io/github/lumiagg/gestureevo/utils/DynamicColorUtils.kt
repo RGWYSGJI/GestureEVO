@@ -34,6 +34,7 @@ import com.google.android.material.R as MaterialR
 
 object DynamicColorUtils {
     private const val TAG = "DynamicColorUtils"
+    private const val OPAQUE_MASK = -0x1000000
     private val DEFAULT_CUSTOM_SEED = 0xFF1D6EA8.toInt()
 
     private data class Palette(
@@ -101,6 +102,10 @@ object DynamicColorUtils {
     private var customSeedColor: Int = DEFAULT_CUSTOM_SEED
 
     val defaultCustomSeed: Int get() = DEFAULT_CUSTOM_SEED
+
+    /** Keeps a user-selected seed opaque before it is persisted or used as a dynamic color source. */
+    fun normalizeCustomSeed(color: Int): Int = color or OPAQUE_MASK
+
     private var overlayInstalled = false
     private val revision = MutableStateFlow(0L)
     val themeRevision = revision.asStateFlow()
@@ -132,7 +137,7 @@ object DynamicColorUtils {
         customSeedColor = (
             preferences?.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, DEFAULT_CUSTOM_SEED)
                 ?: context.settingsStore.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, DEFAULT_CUSTOM_SEED)
-            ) or 0xFF000000.toInt()
+            ).let(::normalizeCustomSeed)
         selectedScheme = Scheme.fromKey(key)
     }
 
@@ -142,22 +147,29 @@ object DynamicColorUtils {
         if (selectedScheme == scheme) return
         selectedScheme = scheme
         // Publish the palette before notifying any views or services.
+        publishThemeChange(context)
+    }
+
+    fun updateCustomColorSeed(context: Context, color: Int) {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        val opaque = normalizeCustomSeed(color)
+        if (customSeedColor == opaque) return
+        customSeedColor = opaque
+        if (selectedScheme == Scheme.CUSTOM) {
+            publishThemeChange(context)
+        }
+    }
+
+    private fun publishThemeChange(context: Context) {
         refreshSurfaceColors(context.applicationContext)
         revision.value += 1
         resumedActivities.keys.toList().forEach(::recreateIfThemeChanged)
     }
 
-    fun updateCustomColorSeed(context: Context, color: Int) {
-        check(Looper.myLooper() == Looper.getMainLooper())
-        val opaque = color or 0xFF000000.toInt()
-        if (customSeedColor == opaque) return
-        customSeedColor = opaque
-        if (selectedScheme == Scheme.CUSTOM) {
-            refreshSurfaceColors(context.applicationContext)
-            revision.value += 1
-            resumedActivities.keys.toList().forEach(::recreateIfThemeChanged)
-        }
-    }
+    private fun contentBasedOptions(source: Int): DynamicColorsOptions =
+        DynamicColorsOptions.Builder()
+            .setContentBasedSource(source)
+            .build()
 
     private fun recreateIfThemeChanged(activity: Activity) {
         if (activityRevisions[activity] == revision.value ||
@@ -179,10 +191,7 @@ object DynamicColorUtils {
         // Every new Activity starts with a fresh theme; only its color overlay changes.
         if (scheme == Scheme.CUSTOM && canUseCustomDynamicColors()) {
             DynamicColors.applyToActivityIfAvailable(
-                activity,
-                DynamicColorsOptions.Builder()
-                    .setContentBasedSource(customSeedColor)
-                    .build()
+                activity, contentBasedOptions(customSeedColor)
             )
         } else if (scheme == Scheme.SYSTEM) {
             DynamicColors.applyToActivityIfAvailable(
@@ -193,10 +202,7 @@ object DynamicColorUtils {
             DynamicColors.isDynamicColorAvailable()
         ) {
             DynamicColors.applyToActivityIfAvailable(
-                activity,
-                DynamicColorsOptions.Builder()
-                    .setContentBasedSource(resolveSystemAccent(activity))
-                    .build()
+                activity, contentBasedOptions(resolveSystemAccent(activity))
             )
         } else {
             activity.theme.applyStyle(scheme.overlay, true)
@@ -276,10 +282,7 @@ object DynamicColorUtils {
         }
         if (scheme == Scheme.CUSTOM && canUseCustomDynamicColors()) {
             return DynamicColors.wrapContextIfAvailable(
-                themed,
-                DynamicColorsOptions.Builder()
-                    .setContentBasedSource(customSeedColor)
-                    .build()
+                themed, contentBasedOptions(customSeedColor)
             )
         }
         if (scheme == Scheme.SYSTEM_ACCENT &&
@@ -287,10 +290,7 @@ object DynamicColorUtils {
             DynamicColors.isDynamicColorAvailable()
         ) {
             return DynamicColors.wrapContextIfAvailable(
-                themed,
-                DynamicColorsOptions.Builder()
-                    .setContentBasedSource(resolveSystemAccent(base))
-                    .build()
+                themed, contentBasedOptions(resolveSystemAccent(base))
             )
         }
         themed.theme.applyStyle(scheme.overlay, true)
