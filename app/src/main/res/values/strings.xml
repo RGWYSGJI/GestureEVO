@@ -129,6 +129,7 @@
     <string name="appearance_settings_partially_on">部分开启</string>
     <string name="appearance_settings_color_scheme_hint">选择色彩方案</string>
     <string name="appearance_settings_color_scheme_system">跟随系统壁纸</string>
+    <string name="appearance_settings_color_scheme_system_accent">系统强调色</string>
     <string name="appearance_settings_color_scheme_system_default">系统默认</string>
     <string name="appearance_settings_color_scheme_forest">清新森林</string>
     <string name="appearance_settings_color_scheme_coral">暖色日落</string>

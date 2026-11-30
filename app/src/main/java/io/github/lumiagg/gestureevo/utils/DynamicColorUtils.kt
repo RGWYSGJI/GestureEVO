@@ -56,6 +56,7 @@ object DynamicColorUtils {
 
     private enum class Scheme(val key: String, @StyleRes val overlay: Int) {
         SYSTEM("system", R.style.ThemeOverlay_GestureEVO_Dynamic_System),
+        SYSTEM_ACCENT("system_accent", R.style.ThemeOverlay_GestureEVO_System_Default),
         SYSTEM_DEFAULT("system_default", R.style.ThemeOverlay_GestureEVO_System_Default),
         FOREST("forest", R.style.ThemeOverlay_GestureEVO_Dynamic_Forest),
         CORAL("coral", R.style.ThemeOverlay_GestureEVO_Dynamic_Coral),
@@ -151,6 +152,13 @@ object DynamicColorUtils {
             DynamicColors.applyToActivityIfAvailable(
                 activity, DynamicColorsOptions.Builder().setThemeOverlay(scheme.overlay).build()
             )
+        } else if (scheme == Scheme.SYSTEM_ACCENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            DynamicColors.applyToActivityIfAvailable(
+                activity,
+                DynamicColorsOptions.Builder()
+                    .setContentBasedSource(resolveSystemAccent(activity))
+                    .build()
+            )
         } else {
             activity.theme.applyStyle(scheme.overlay, true)
         }
@@ -194,6 +202,24 @@ object DynamicColorUtils {
         }
     }
 
+    /** Best-effort OEM accent: resolve the platform DeviceDefault theme, which OEMs overlay. */
+    private fun resolveSystemAccent(context: Context): Int {
+        val fallback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getColor(android.R.color.system_accent1_500)
+        } else {
+            0xFF00B1FF.toInt()
+        }
+        val themeRes = if (context.isNightMode()) {
+            android.R.style.Theme_DeviceDefault
+        } else {
+            android.R.style.Theme_DeviceDefault_Light
+        }
+        val themed = ContextThemeWrapper(context, themeRes)
+        val accent = MaterialColors.getColor(themed, android.R.attr.colorAccent, fallback)
+        val primary = MaterialColors.getColor(themed, android.R.attr.colorPrimary, accent)
+        return if (android.graphics.Color.alpha(accent) != 0) accent else primary
+    }
+
     fun dynamicThemedContext(base: Context): Context {
         val themed = ContextThemeWrapper(base, R.style.Theme_GestureEVO)
         val nightMode = if (base.isNightMode()) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
@@ -208,6 +234,14 @@ object DynamicColorUtils {
                 else
                     MaterialR.style.ThemeOverlay_Material3_DynamicColors_Light
             themed.theme.applyStyle(overlay, true)
+        }
+        if (scheme == Scheme.SYSTEM_ACCENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return DynamicColors.wrapContextIfAvailable(
+                themed,
+                DynamicColorsOptions.Builder()
+                    .setContentBasedSource(resolveSystemAccent(base))
+                    .build()
+            )
         }
         themed.theme.applyStyle(scheme.overlay, true)
         return themed
@@ -328,6 +362,7 @@ object DynamicColorUtils {
             Scheme.MIDNIGHT -> loadPalette(context, "midnight", isDark)
             Scheme.PINK -> loadPalette(context, "pink", isDark)
             Scheme.SYSTEM_DEFAULT -> loadPalette(context, "system_default", isDark)
+            Scheme.SYSTEM_ACCENT -> loadPalette(context, "system_default", isDark) // pre-S fallback
             Scheme.SYSTEM -> loadPalette(context, "forest", isDark) // fallback for pre-S
         }
     }
@@ -541,7 +576,9 @@ object DynamicColorUtils {
         selectedScheme == Scheme.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     fun refreshSurfaceColors(context: Context) {
-        if (isWallpaperScheme()) {
+        if (selectedScheme == Scheme.SYSTEM ||
+            (selectedScheme == Scheme.SYSTEM_ACCENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        ) {
             captureSystemColorsWithThemedContext(context)
         } else {
             useCustomColor(context)
