@@ -136,6 +136,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         setupDynamicColorSchemeDropdown()
         refreshCustomColorSwatch()
         setupCustomColorRow()
+        setupSaveCustomColorRow()
         val savedPercent = settingsStore.readKey(KEY_ICON_IMAGE_ROUND_PERCENT, 0f)
         binding.iconImageRoundPercentSlider.value = savedPercent
         binding.iconImageRoundPercentValue.text = getString(R.string.display_percent, (savedPercent * 100).toInt())
