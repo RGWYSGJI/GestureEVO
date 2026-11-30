@@ -144,31 +144,47 @@ inline fun <reified T : Any> getPreferencesKey(key: String): Preferences.Key<T> 
 }
 
 // Exports preferences data to a JSON file using Moshi.
-suspend fun DataStore<Preferences>.exportToFile(file: File, format: Boolean = false) {
+suspend fun DataStore<Preferences>.exportToFile(
+    file: File,
+    format: Boolean = false,
+    excludedKeys: Set<String> = emptySet(),
+) {
     val preferences = data.first()
-    val entries = preferences.asMap().map { (key, value) ->
-        PreferenceEntry(
-            key = key.name,
-            type = value::class.java.simpleName,
-            value = value.toString()
-        )
-    }
+    val entries = preferences.asMap()
+        .filterKeys { it.name !in excludedKeys }
+        .map { (key, value) ->
+            PreferenceEntry(
+                key = key.name,
+                type = value::class.java.simpleName,
+                value = value.toString()
+            )
+        }
     val backup = PreferencesBackup(entries)
     val json = MoshiUtils.toJson(backup, format)
     file.writeText(json)
 }
 
 // Restores preferences data from a JSON file using Moshi.
-suspend fun DataStore<Preferences>.restoreFromFile(file: File, transformString: (String) -> String = { it }) {
+suspend fun DataStore<Preferences>.restoreFromFile(
+    file: File,
+    transformString: (String) -> String = { it },
+    excludedKeys: Set<String> = emptySet(),
+) {
     if (!file.exists()) return
 
     val json = file.readText()
     val backup = MoshiUtils.toModel<PreferencesBackup>(json) ?: return
 
     edit { preferences ->
+        // Keep the current value of excluded keys; they are not owned by the backup.
+        val preserved = preferences.asMap().filterKeys { it.name in excludedKeys }
         preferences.clear()
+        @Suppress("UNCHECKED_CAST")
+        preserved.forEach { (key, value) ->
+            preferences[key as Preferences.Key<Any>] = value
+        }
 
-        backup.entries.forEach { entry ->
+        backup.entries.filterNot { it.key in excludedKeys }.forEach { entry ->
             when (entry.type) {
                 "Boolean" -> preferences[booleanPreferencesKey(entry.key)] = entry.value.toBoolean()
                 "Integer" -> preferences[intPreferencesKey(entry.key)] = entry.value.toInt()
@@ -182,18 +198,25 @@ suspend fun DataStore<Preferences>.restoreFromFile(file: File, transformString: 
 }
 
 // Exports all application DataStore instances to the specified backup directory.
-suspend fun Context.exportAllDataStores(backupDir: File, format: Boolean = false) {
+suspend fun Context.exportAllDataStores(
+    backupDir: File,
+    format: Boolean = false,
+    settingsExcludedKeys: Set<String> = emptySet(),
+) {
     backupDir.mkdirs()
-    settingsStore.exportToFile(File(backupDir, "settings.json"), format)
+    settingsStore.exportToFile(File(backupDir, "settings.json"), format, settingsExcludedKeys)
     actionStore.exportToFile(File(backupDir, "action.json"), format)
     gestureStore.exportToFile(File(backupDir, "gesture.json"), format)
     searchStore.exportToFile(File(backupDir, "search.json"), format)
 }
 
 // Restores all application DataStore instances from the specified backup directory.
-suspend fun Context.restoreAllDataStores(backupDir: File) {
+suspend fun Context.restoreAllDataStores(
+    backupDir: File,
+    settingsExcludedKeys: Set<String> = emptySet(),
+) {
     val rebase: (String) -> String = { rebaseBackupFilePaths(it, filesDir.absolutePath) }
-    settingsStore.restoreFromFile(File(backupDir, "settings.json"), rebase)
+    settingsStore.restoreFromFile(File(backupDir, "settings.json"), rebase, settingsExcludedKeys)
     actionStore.restoreFromFile(File(backupDir, "action.json"), rebase)
     gestureStore.restoreFromFile(File(backupDir, "gesture.json"), rebase)
     searchStore.restoreFromFile(File(backupDir, "search.json"), rebase)
@@ -202,10 +225,11 @@ suspend fun Context.restoreAllDataStores(backupDir: File) {
 // Safely exports all DataStore instances with exception handling.
 suspend fun Context.exportAllDataStoresSafely(
     backupDir: File,
-    format: Boolean = false
+    format: Boolean = false,
+    settingsExcludedKeys: Set<String> = emptySet(),
 ): Result<Unit> {
     return try {
-        exportAllDataStores(backupDir, format)
+        exportAllDataStores(backupDir, format, settingsExcludedKeys)
         Result.success(Unit)
     } catch (e: Exception) {
         Result.failure(e)
@@ -213,9 +237,12 @@ suspend fun Context.exportAllDataStoresSafely(
 }
 
 // Safely restores all DataStore instances with exception handling.
-suspend fun Context.restoreAllDataStoresSafely(backupDir: File): Result<Unit> {
+suspend fun Context.restoreAllDataStoresSafely(
+    backupDir: File,
+    settingsExcludedKeys: Set<String> = emptySet(),
+): Result<Unit> {
     return try {
-        restoreAllDataStores(backupDir)
+        restoreAllDataStores(backupDir, settingsExcludedKeys)
         Result.success(Unit)
     } catch (e: Exception) {
         Result.failure(e)
