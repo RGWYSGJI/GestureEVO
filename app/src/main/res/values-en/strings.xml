@@ -459,6 +459,10 @@
         <item quantity="one">%d app added</item>
         <item quantity="other">%d apps added</item>
     </plurals>
+    <string name="inspire_settings_feature_directory_title">Quick tools</string>
+    <string name="inspire_settings_feature_directory_summary">Grouped by feature; open a section to configure it</string>
+    <string name="inspire_settings_link_distribution_title">Link distribution</string>
+    <string name="inspire_settings_link_distribution_summary">Manage how links are opened and distributed</string>
     <string name="inspire_settings_screen_content_title">Screen Content Settings</string>
     <string name="inspire_settings_ocr_priority">Prioritize OCR Recognition</string>
     <string name="inspire_settings_ocr_priority_desc">Choose the preferred text acquisition method, Accessibility or OCR</string>

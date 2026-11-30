@@ -786,7 +786,7 @@ object SettingsSearchRegistry {
             titleResId = R.string.inspire_settings_show_pointer_trail,
             pageTitleResId = R.string.inspire_settings_title,
             targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.PointerCard,
+            targetViewId = R.id.pointerFeatureCard,
             keywords = listOf("指针轨迹", "pointer trail")
         ),
         entry(
@@ -803,7 +803,7 @@ object SettingsSearchRegistry {
             titleResId = R.string.inspire_settings_pointer_drag_mode,
             pageTitleResId = R.string.inspire_settings_title,
             targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.PointerCard,
+            targetViewId = R.id.pointerFeatureCard,
             keywords = listOf("拖拽模式", "pointer drag")
         ),
         entry(

@@ -490,6 +490,10 @@
     <plurals name="accessibility_blacklist_count">
         <item quantity="other">已添加 %d 个应用</item>
     </plurals>
+    <string name="inspire_settings_feature_directory_title">快捷工具</string>
+    <string name="inspire_settings_feature_directory_summary">按功能分组，进入对应设置</string>
+    <string name="inspire_settings_link_distribution_title">链接分发</string>
+    <string name="inspire_settings_link_distribution_summary">管理链接的打开方式与分发规则</string>
     <string name="inspire_settings_screen_content_title">屏幕内容设置</string>
     <string name="inspire_settings_screen_content_description">管理屏幕内容识别、复制和截图相关选项</string>
     <string name="inspire_settings_ocr_priority">优先使用OCR识别</string>

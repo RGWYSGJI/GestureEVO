@@ -42,6 +42,61 @@
             android:paddingVertical="16dp"
         >
             <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
+                android:id="@+id/featureDirectory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_card_spacing"
+                app:settingsCardExpanded="true"
+                app:settingsCardExpandable="false"
+                app:settingsCardSummary="@string/inspire_settings_feature_directory_summary"
+                app:settingsCardTitle="@string/inspire_settings_feature_directory_title"
+            >
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="12dp"
+                >
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/screenContentEntry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/inspire_settings_screen_content_description"
+                        app:settingsRowTitle="@string/inspire_settings_screen_content_title" />
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/pointerEntry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/inspire_settings_pointer_settings_description"
+                        app:settingsRowTitle="@string/inspire_settings_pointer_settings_title" />
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/shareEntry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/inspire_settings_share_settings_description"
+                        app:settingsRowTitle="@string/inspire_settings_share_settings_title" />
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/globalPressEntry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/global_press_settings_description"
+                        app:settingsRowTitle="@string/global_press_settings_title" />
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/linkDistributionEntry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/inspire_settings_link_distribution_summary"
+                        app:settingsRowTitle="@string/inspire_settings_link_distribution_title" />
+                </LinearLayout>
+            </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
+            <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
                 android:id="@+id/screenContentSwitchCard"
                 android:layout_width="match_parent"
                 android:layout_marginTop="@dimen/settings_card_spacing"
@@ -511,7 +566,7 @@
             </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
             <!-- Fork-specific pointer and touchpad settings. -->
             <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
-                android:id="@+id/PointerCard"
+                android:id="@+id/pointerFeatureCard"
                 android:layout_width="match_parent"
                 android:layout_marginTop="@dimen/settings_card_spacing"
                 app:settingsCardTitle="@string/inspire_settings_pointer_settings_title"

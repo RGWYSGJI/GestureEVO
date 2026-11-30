@@ -136,7 +136,6 @@ class SettingsActivity : AppCompatActivity() {
             bindPreference("preferenceSearch", SearchEngineSettingsActivity::class.java)
             bindPreference("preferenceData", DataBackActivity::class.java)
             bindPreference("preferenceExternalAction", ExternalActionSettingsActivity::class.java)
-            bindPreference("preferenceLink", LinkRuleSettingsActivity::class.java)
             bindPreference("preferenceInspire", InspireSettingsActivity::class.java)
             bindPreference("preferenceBackgroundStability", BackgroundStabilityActivity::class.java)
             bindPreference("preferenceAbout") {

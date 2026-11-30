@@ -115,6 +115,7 @@ class InspireSettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupToolbar()
+        FeatureSettingsNavigation(this, binding).install(intent)
         bindLinkRadarSwitch(binding.pointerLinkRadarSwitch)
 
         lifecycleScope.launch {

@@ -57,13 +57,6 @@
             android:layout="@layout/custom_preference_widget_layout"
             app:summary="@string/settings_search_summary"
             app:title="@string/search_engine_settings_title" />
-
-        <Preference
-            android:icon="@drawable/link_20px"
-            android:key="preferenceLink"
-            android:layout="@layout/custom_preference_widget_layout"
-            app:summary="@string/link_settings_summary"
-            app:title="@string/link_settings_title" />
     </PreferenceCategory>
 
     <PreferenceCategory
