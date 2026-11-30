@@ -631,6 +631,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     private suspend fun setupDynamicColorSchemeDropdown() {
         val labels = mutableListOf(
             getString(R.string.appearance_settings_color_scheme_system),
+            getString(R.string.appearance_settings_color_scheme_system_default),
             getString(R.string.appearance_settings_color_scheme_forest),
             getString(R.string.appearance_settings_color_scheme_coral),
             getString(R.string.appearance_settings_color_scheme_ocean),
@@ -638,7 +639,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
             getString(R.string.appearance_settings_color_scheme_midnight),
             getString(R.string.appearance_settings_color_scheme_pink)
         )
-        val keys = mutableListOf("system", "forest", "coral", "ocean", "sunset", "midnight", "pink")
+        val keys = mutableListOf("system", "system_default", "forest", "coral", "ocean", "sunset", "midnight", "pink")
         binding.dynamicColorSchemeChoice.apply {
             setOptions(labels)
             val savedKey = settingsStore.readKey(KEY_DYNAMIC_COLOR_SCHEME, keys.first())

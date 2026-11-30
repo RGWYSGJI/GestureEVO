@@ -56,6 +56,7 @@ object DynamicColorUtils {
 
     private enum class Scheme(val key: String, @StyleRes val overlay: Int) {
         SYSTEM("system", R.style.ThemeOverlay_GestureEVO_Dynamic_System),
+        SYSTEM_DEFAULT("system_default", R.style.ThemeOverlay_GestureEVO_System_Default),
         FOREST("forest", R.style.ThemeOverlay_GestureEVO_Dynamic_Forest),
         CORAL("coral", R.style.ThemeOverlay_GestureEVO_Dynamic_Coral),
         OCEAN("ocean", R.style.ThemeOverlay_GestureEVO_Dynamic_Ocean),
