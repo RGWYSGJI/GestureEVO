@@ -31,9 +31,12 @@ fun showColorPickerDialog(
     onColorSelected: (color: Int) -> Unit,
     onColorPreview: ((color: Int) -> Unit)? = null
 ) {
-    val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
+    // Inflate with the Activity theme, not DynamicColorUtils.dynamicThemedContext().
+    // The latter only carries color attributes and can miss AppCompat/Material
+    // attributes such as actionBarItemBackground, which TextInputLayout's internal
+    // start-icon view resolves. Using the Activity theme keeps the picker stable.
     val contentView =
-        LayoutInflater.from(themedContext).inflate(R.layout.dialog_color_picker_md3, null)
+        LayoutInflater.from(activity).inflate(R.layout.dialog_color_picker_md3, null)
 
     val colorValueText = contentView.findViewById<TextView>(R.id.colorValueText)
     val colorPreviewView = contentView.findViewById<View>(R.id.colorPreviewView)
@@ -118,9 +121,9 @@ fun showColorPickerDialog(
         }
     }
 
-    val presetColors = buildPresetColors(themedContext, enableAlpha)
+    val presetColors = buildPresetColors(activity, enableAlpha)
     presetColors.forEach { color ->
-        val chip = Chip(themedContext).apply {
+        val chip = Chip(activity).apply {
             text = colorToHex(color, enableAlpha)
             isCheckable = false
             chipBackgroundColor = ColorStateList.valueOf(color)
@@ -143,7 +146,7 @@ fun showColorPickerDialog(
 
     refreshColorPreview(emitPreview = false)
 
-    MaterialAlertDialogBuilder(themedContext)
+    MaterialAlertDialogBuilder(activity)
         .setTitle(R.string.color_picker_title)
         .setView(contentView)
         .setNegativeButton(R.string.color_picker_cancel, null)
