@@ -64,7 +64,6 @@ internal class FeatureSettingsNavigation(
             ?: pageForAnchor(anchor)
         if (page != null) {
             showPage(page)
-            intent.putExtra(EXTRA_FEATURE_PAGE, page.card.id)
         } else {
             showDirectory()
         }
@@ -89,6 +88,7 @@ internal class FeatureSettingsNavigation(
 
     private fun showPage(page: Page) {
         currentPage = page
+        activity.intent.putExtra(EXTRA_FEATURE_PAGE, page.card.id)
         binding.featureDirectory.isGone = true
         directoryExtras.forEach { it.isGone = true }
         pages.forEach { it.card.isGone = it != page }
