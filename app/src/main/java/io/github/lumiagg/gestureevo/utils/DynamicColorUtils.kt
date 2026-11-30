@@ -22,6 +22,7 @@ import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import io.github.lumiagg.gestureevo.R
+import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_DYNAMIC_COLOR_CUSTOM_SEED
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_DYNAMIC_COLOR_SCHEME
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,7 @@ import com.google.android.material.R as MaterialR
 
 object DynamicColorUtils {
     private const val TAG = "DynamicColorUtils"
+    private val DEFAULT_CUSTOM_SEED = 0xFF1D6EA8.toInt()
 
     private data class Palette(
         @ColorInt val primary: Int,
@@ -67,7 +69,8 @@ object DynamicColorUtils {
         MAGICOS_11("magicos_11", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11),
         MAGICOS_11_2("magicos_11_2", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_2),
         MAGICOS_11_3("magicos_11_3", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_3),
-        MAGICOS_11_4("magicos_11_4", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_4);
+        MAGICOS_11_4("magicos_11_4", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_4),
+        CUSTOM("custom", R.style.ThemeOverlay_GestureEVO_System_Default);
 
         companion object {
             fun fromKey(key: String) = entries.firstOrNull { it.key == key } ?: SYSTEM
@@ -92,6 +95,12 @@ object DynamicColorUtils {
 
     @Volatile
     private var selectedScheme: Scheme = Scheme.SYSTEM
+
+    /** Opaque seed used by [Scheme.CUSTOM]. */
+    @Volatile
+    private var customSeedColor: Int = DEFAULT_CUSTOM_SEED
+
+    val defaultCustomSeed: Int get() = DEFAULT_CUSTOM_SEED
     private var overlayInstalled = false
     private val revision = MutableStateFlow(0L)
     val themeRevision = revision.asStateFlow()
@@ -120,6 +129,10 @@ object DynamicColorUtils {
     suspend fun loadSavedScheme(context: Context, preferences: androidx.datastore.preferences.core.Preferences? = null) {
         val key = preferences?.readKey(KEY_DYNAMIC_COLOR_SCHEME, Scheme.SYSTEM.key)
             ?: context.settingsStore.readKey(KEY_DYNAMIC_COLOR_SCHEME, Scheme.SYSTEM.key)
+        customSeedColor = (
+            preferences?.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, DEFAULT_CUSTOM_SEED)
+                ?: context.settingsStore.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, DEFAULT_CUSTOM_SEED)
+            ) or 0xFF000000.toInt()
         selectedScheme = Scheme.fromKey(key)
     }
 
@@ -132,6 +145,18 @@ object DynamicColorUtils {
         refreshSurfaceColors(context.applicationContext)
         revision.value += 1
         resumedActivities.keys.toList().forEach(::recreateIfThemeChanged)
+    }
+
+    fun updateCustomColorSeed(context: Context, color: Int) {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        val opaque = color or 0xFF000000.toInt()
+        if (customSeedColor == opaque) return
+        customSeedColor = opaque
+        if (selectedScheme == Scheme.CUSTOM) {
+            refreshSurfaceColors(context.applicationContext)
+            revision.value += 1
+            resumedActivities.keys.toList().forEach(::recreateIfThemeChanged)
+        }
     }
 
     private fun recreateIfThemeChanged(activity: Activity) {
@@ -152,7 +177,14 @@ object DynamicColorUtils {
         val scheme = resolvedScheme()
         // Keep the manifest theme (including transparent/floating window attributes).
         // Every new Activity starts with a fresh theme; only its color overlay changes.
-        if (scheme == Scheme.SYSTEM) {
+        if (scheme == Scheme.CUSTOM && canUseCustomDynamicColors()) {
+            DynamicColors.applyToActivityIfAvailable(
+                activity,
+                DynamicColorsOptions.Builder()
+                    .setContentBasedSource(customSeedColor)
+                    .build()
+            )
+        } else if (scheme == Scheme.SYSTEM) {
             DynamicColors.applyToActivityIfAvailable(
                 activity, DynamicColorsOptions.Builder().setThemeOverlay(scheme.overlay).build()
             )
@@ -241,6 +273,14 @@ object DynamicColorUtils {
                 else
                     MaterialR.style.ThemeOverlay_Material3_DynamicColors_Light
             themed.theme.applyStyle(overlay, true)
+        }
+        if (scheme == Scheme.CUSTOM && canUseCustomDynamicColors()) {
+            return DynamicColors.wrapContextIfAvailable(
+                themed,
+                DynamicColorsOptions.Builder()
+                    .setContentBasedSource(customSeedColor)
+                    .build()
+            )
         }
         if (scheme == Scheme.SYSTEM_ACCENT &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -377,6 +417,7 @@ object DynamicColorUtils {
             Scheme.MAGICOS_11_2 -> loadPalette(context, "magicos_11_2", isDark)
             Scheme.MAGICOS_11_3 -> loadPalette(context, "magicos_11_3", isDark)
             Scheme.MAGICOS_11_4 -> loadPalette(context, "magicos_11_4", isDark)
+            Scheme.CUSTOM -> loadPalette(context, "system_default", isDark) // fallback when content-based dynamic colors are unavailable
             Scheme.SYSTEM -> loadPalette(context, "forest", isDark) // fallback for pre-S
         }
     }
@@ -669,8 +710,13 @@ object DynamicColorUtils {
         selectedScheme == Scheme.SYSTEM ||
             (selectedScheme == Scheme.SYSTEM_ACCENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
 
+    private fun canUseCustomDynamicColors(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && DynamicColors.isDynamicColorAvailable()
+
     fun refreshSurfaceColors(context: Context) {
-        if (usesSystemGeneratedColors()) {
+        if ((selectedScheme == Scheme.CUSTOM && canUseCustomDynamicColors()) ||
+            usesSystemGeneratedColors()
+        ) {
             captureSystemColorsWithThemedContext(context)
         } else {
             useCustomColor(context)

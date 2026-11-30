@@ -130,6 +130,9 @@
     <string name="appearance_settings_color_scheme_system">Follow wallpaper</string>
     <string name="appearance_settings_color_scheme_system_accent">System accent</string>
     <string name="appearance_settings_color_scheme_system_default">System default</string>
+    <string name="appearance_settings_color_scheme_custom">Custom</string>
+    <string name="appearance_settings_custom_color_title">Custom primary color</string>
+    <string name="appearance_settings_custom_color_summary">Pick a seed color to generate the palette</string>
     <string name="appearance_settings_color_scheme_forest">Fresh Forest</string>
     <string name="appearance_settings_color_scheme_coral">Warm Sunset</string>
     <string name="appearance_settings_color_scheme_ocean">Ocean Breeze</string>

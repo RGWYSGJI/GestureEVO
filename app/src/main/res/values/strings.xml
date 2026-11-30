@@ -131,6 +131,9 @@
     <string name="appearance_settings_color_scheme_system">跟随系统壁纸</string>
     <string name="appearance_settings_color_scheme_system_accent">系统强调色</string>
     <string name="appearance_settings_color_scheme_system_default">系统默认</string>
+    <string name="appearance_settings_color_scheme_custom">自定义</string>
+    <string name="appearance_settings_custom_color_title">自定义主色</string>
+    <string name="appearance_settings_custom_color_summary">选择一个种子色，自动生成整套配色</string>
     <string name="appearance_settings_color_scheme_forest">清新森林</string>
     <string name="appearance_settings_color_scheme_coral">暖色日落</string>
     <string name="appearance_settings_color_scheme_ocean">深海蓝调</string>
