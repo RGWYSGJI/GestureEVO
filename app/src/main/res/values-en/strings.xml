@@ -235,6 +235,12 @@
     <string name="data_app_alias_summary">Set a custom name used for an app inside EVO</string>
     <string name="data_app_alias_edit_title">Set App Alias</string>
     <string name="data_app_alias_edit_hint">Enter app alias</string>
+    <string name="data_app_alias_list_title">Apps with custom aliases</string>
+    <string name="data_app_alias_list_empty">No apps have been renamed yet</string>
+    <string name="data_app_alias_original_name">Original: %1$s</string>
+    <string name="data_app_alias_edit">Edit</string>
+    <string name="data_app_alias_reset">Reset</string>
+    <string name="data_app_alias_reset_done">Restored default name for %1$s</string>
     <string name="data_app_alias_saved">Alias saved for %1$s</string>
     <string name="data_rebuild_index_title">APP Index</string>
     <string name="data_rebuild_index_description">Will rebuild the index data for the APP list to handle cases where APPs are not found or have been uninstalled</string>

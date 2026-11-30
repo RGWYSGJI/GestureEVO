@@ -50,6 +50,33 @@
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/data_app_alias_title" android:textSize="16sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/data_app_alias_description" android:textColor="?android:textColorSecondary" />
                     <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow android:id="@+id/appAliasButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:settingsRowTitle="@string/data_app_alias_action" app:settingsRowSummary="@string/data_app_alias_summary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/data_app_alias_list_title"
+                        android:textColor="?android:textColorPrimary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/appAliasEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/data_app_alias_list_empty"
+                        android:textColor="?android:textColorSecondary"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/appAliasList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:nestedScrollingEnabled="false"
+                        android:visibility="gone" />
                 </LinearLayout>
             </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
             <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard android:id="@+id/rebuildDBCard" android:layout_width="match_parent" android:layout_height="wrap_content" app:settingsCardTitle="@string/data_rebuild_index_title" app:settingsCardSummary="@string/data_rebuild_index_summary" app:settingsCardExpanded="false">

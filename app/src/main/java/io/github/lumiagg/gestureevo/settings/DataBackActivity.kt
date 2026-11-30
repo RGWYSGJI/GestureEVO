@@ -6,19 +6,24 @@ import io.github.lumiagg.gestureevo.diagnostics.LogModule
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.room.withTransaction
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.CircularProgressIndicatorSpec
 import com.google.android.material.progressindicator.IndeterminateDrawable
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.ActivityDataBackBinding
+import io.github.lumiagg.gestureevo.databinding.ItemAppAliasBinding
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.HiddenSearchResultModel
 import io.github.lumiagg.gestureevo.db.DatabaseManager
@@ -61,6 +66,7 @@ class DataBackActivity : AppCompatActivity() {
     private var currentProgressDialog: androidx.appcompat.app.AlertDialog? = null
     private lateinit var webDavManager: WebDAVManager
     private var isWebDavConfigured = false
+    private lateinit var appAliasAdapter: AppAliasAdapter
 
     companion object {
         const val BACKUP_SETTINGS_DIR = "settings"
@@ -161,6 +167,10 @@ class DataBackActivity : AppCompatActivity() {
         binding.appAliasButton.setOnClickListener {
             showAppAliasSelector()
         }
+        appAliasAdapter = AppAliasAdapter()
+        binding.appAliasList.layoutManager = LinearLayoutManager(this)
+        binding.appAliasList.adapter = appAliasAdapter
+        refreshAppAliasList()
 
         binding.rebuildDBButton.setOnClickListener {
             rebuildDB()
@@ -890,6 +900,50 @@ class DataBackActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::appAliasAdapter.isInitialized) {
+            refreshAppAliasList()
+        }
+    }
+
+    private fun refreshAppAliasList() {
+        lifecycleScope.launch {
+            val aliases = withContext(Dispatchers.IO) { loadAliasApps() }
+            appAliasAdapter.submit(aliases)
+            binding.appAliasEmpty.visibility = if (aliases.isEmpty()) View.VISIBLE else View.GONE
+            binding.appAliasList.visibility = if (aliases.isEmpty()) View.GONE else View.VISIBLE
+        }
+    }
+
+    private suspend fun loadAliasApps(): List<APPModel> {
+        return getAPPDao().getAll().mapNotNull { app ->
+            if (app.isRemove) return@mapNotNull null
+            val alias = app.name.trim()
+            if (alias.isEmpty()) return@mapNotNull null
+            val defaultName = appDisplayName(applicationContext, app.pkgName)?.trim().orEmpty()
+            if (defaultName.isEmpty()) return@mapNotNull null
+            if (alias == defaultName) null else app
+        }.sortedBy { it.name.lowercase() }
+    }
+
+    private fun resetAppAlias(model: APPModel) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val defaultName = appDisplayName(applicationContext, model.pkgName)?.trim()
+                ?.takeIf { it.isNotEmpty() } ?: model.pkgName
+            model.name = defaultName
+            updateDB(model)
+            withContext(Dispatchers.Main) {
+                Toast.makeText(
+                    this@DataBackActivity,
+                    getString(R.string.data_app_alias_reset_done, defaultName),
+                    Toast.LENGTH_SHORT
+                ).show()
+                refreshAppAliasList()
+            }
+        }
+    }
+
     private fun showAppAliasSelector() {
         DefaultSelectAPPBottomSheet(this, lifecycleScope, object : SelectAPPCallBack {
             override fun selectCompleted(model: APPModel) {
@@ -919,6 +973,7 @@ class DataBackActivity : AppCompatActivity() {
                             getString(R.string.data_app_alias_saved, alias),
                             Toast.LENGTH_SHORT
                         ).show()
+                        refreshAppAliasList()
                     }
                 }
             }
@@ -952,4 +1007,50 @@ class DataBackActivity : AppCompatActivity() {
             }
         }
     }
+
+    private inner class AppAliasAdapter : RecyclerView.Adapter<AppAliasAdapter.Holder>() {
+        private var items: List<APPModel> = emptyList()
+
+        fun submit(list: List<APPModel>) {
+            items = list
+            notifyDataSetChanged()
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val itemBinding = ItemAppAliasBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
+                false
+            )
+            return Holder(itemBinding)
+        }
+
+        override fun getItemCount(): Int = items.size
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            holder.bind(items[position])
+        }
+
+        inner class Holder(
+            private val itemBinding: ItemAppAliasBinding
+        ) : RecyclerView.ViewHolder(itemBinding.root) {
+            fun bind(model: APPModel) {
+                val context = itemBinding.root.context
+                val defaultName = appDisplayName(context, model.pkgName) ?: model.pkgName
+                itemBinding.aliasName.text = model.name
+                itemBinding.aliasOriginal.text = context.getString(
+                    R.string.data_app_alias_original_name,
+                    defaultName
+                )
+                itemBinding.aliasPackage.text = model.pkgName
+                itemBinding.aliasEdit.setOnClickListener {
+                    showAppAliasEditor(model)
+                }
+                itemBinding.aliasReset.setOnClickListener {
+                    resetAppAlias(model)
+                }
+            }
+        }
+    }
+
 }
