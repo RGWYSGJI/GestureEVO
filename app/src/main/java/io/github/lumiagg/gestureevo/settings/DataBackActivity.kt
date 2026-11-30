@@ -6,29 +6,19 @@ import io.github.lumiagg.gestureevo.diagnostics.LogModule
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isVisible
 import androidx.documentfile.provider.DocumentFile
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
 import androidx.room.withTransaction
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.CircularProgressIndicatorSpec
 import com.google.android.material.progressindicator.IndeterminateDrawable
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.ActivityDataBackBinding
-import io.github.lumiagg.gestureevo.databinding.ItemAppAliasBinding
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.HiddenSearchResultModel
 import io.github.lumiagg.gestureevo.db.DatabaseManager
@@ -71,7 +61,6 @@ class DataBackActivity : AppCompatActivity() {
     private var currentProgressDialog: androidx.appcompat.app.AlertDialog? = null
     private lateinit var webDavManager: WebDAVManager
     private var isWebDavConfigured = false
-    private lateinit var appAliasAdapter: AppAliasAdapter
 
     companion object {
         const val BACKUP_SETTINGS_DIR = "settings"
@@ -92,11 +81,6 @@ class DataBackActivity : AppCompatActivity() {
     private data class AppAliasEntry(
         val pkgName: String,
         val alias: String
-    )
-
-    private data class AppAliasItem(
-        val app: APPModel,
-        val defaultName: String
     )
 
     private val selectBackupLocation = registerForActivityResult(
@@ -177,7 +161,6 @@ class DataBackActivity : AppCompatActivity() {
         binding.appAliasButton.setOnClickListener {
             showAppAliasSelector()
         }
-        setupAppAliasList()
 
         binding.rebuildDBButton.setOnClickListener {
             rebuildDB()
@@ -907,57 +890,6 @@ class DataBackActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupAppAliasList() {
-        appAliasAdapter = AppAliasAdapter(
-            onEdit = { item -> showAppAliasEditor(item.app) },
-            onReset = { item -> resetAppAlias(item) }
-        )
-        binding.appAliasList.layoutManager = LinearLayoutManager(this)
-        binding.appAliasList.adapter = appAliasAdapter
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                getAPPDao().observeAll().collect { apps ->
-                    val items = withContext(Dispatchers.IO) { filterAliasItems(apps) }
-                    appAliasAdapter.submitList(items)
-                    binding.appAliasEmpty.isVisible = items.isEmpty()
-                    binding.appAliasList.isVisible = items.isNotEmpty()
-                }
-            }
-        }
-    }
-
-    private fun filterAliasItems(apps: List<APPModel>): List<AppAliasItem> {
-        return apps.mapNotNull { app ->
-            if (app.isRemove) return@mapNotNull null
-            val alias = app.name.trim()
-            if (alias.isEmpty()) return@mapNotNull null
-            val defaultName = appDisplayName(applicationContext, app.pkgName)?.trim().orEmpty()
-            if (defaultName.isEmpty() || alias == defaultName) {
-                null
-            } else {
-                AppAliasItem(app, defaultName)
-            }
-        }.sortedBy { it.app.name.lowercase() }
-    }
-
-    private fun resetAppAlias(item: AppAliasItem) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            val model = getAPPDao().findById(item.app.id) ?: return@launch
-            val defaultName = appDisplayName(applicationContext, model.pkgName)?.trim()
-                ?.takeIf { it.isNotEmpty() } ?: item.defaultName
-            model.name = defaultName
-            updateDB(model)
-            withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    this@DataBackActivity,
-                    getString(R.string.data_app_alias_reset_done, defaultName),
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    }
-
     private fun showAppAliasSelector() {
         DefaultSelectAPPBottomSheet(this, lifecycleScope, object : SelectAPPCallBack {
             override fun selectCompleted(model: APPModel) {
@@ -979,9 +911,8 @@ class DataBackActivity : AppCompatActivity() {
                     return@showEditTextBottomSheet
                 }
                 lifecycleScope.launch(Dispatchers.IO) {
-                    val current = getAPPDao().findById(model.id) ?: return@launch
-                    current.name = alias
-                    updateDB(current)
+                    model.name = alias
+                    updateDB(model)
                     withContext(Dispatchers.Main) {
                         Toast.makeText(
                             this@DataBackActivity,
@@ -1022,52 +953,5 @@ class DataBackActivity : AppCompatActivity() {
         }
     }
 
-    private inner class AppAliasAdapter(
-        private val onEdit: (AppAliasItem) -> Unit,
-        private val onReset: (AppAliasItem) -> Unit
-    ) : ListAdapter<AppAliasItem, AppAliasAdapter.Holder>(
-        object : DiffUtil.ItemCallback<AppAliasItem>() {
-            override fun areItemsTheSame(oldItem: AppAliasItem, newItem: AppAliasItem): Boolean {
-                return oldItem.app.id == newItem.app.id
-            }
-
-            override fun areContentsTheSame(oldItem: AppAliasItem, newItem: AppAliasItem): Boolean {
-                return oldItem.app.name == newItem.app.name &&
-                    oldItem.app.pkgName == newItem.app.pkgName &&
-                    oldItem.defaultName == newItem.defaultName
-            }
-        }
-    ) {
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-            val itemBinding = ItemAppAliasBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return Holder(itemBinding)
-        }
-
-        override fun onBindViewHolder(holder: Holder, position: Int) {
-            holder.bind(getItem(position))
-        }
-
-        inner class Holder(
-            private val itemBinding: ItemAppAliasBinding
-        ) : RecyclerView.ViewHolder(itemBinding.root) {
-            fun bind(item: AppAliasItem) {
-                val context = itemBinding.root.context
-                val model = item.app
-                itemBinding.aliasName.text = model.name
-                itemBinding.aliasOriginal.text = context.getString(
-                    R.string.data_app_alias_original_name,
-                    item.defaultName
-                )
-                itemBinding.aliasPackage.text = model.pkgName
-                itemBinding.aliasEdit.setOnClickListener { onEdit(item) }
-                itemBinding.aliasReset.setOnClickListener { onReset(item) }
-            }
-        }
-    }
 
 }

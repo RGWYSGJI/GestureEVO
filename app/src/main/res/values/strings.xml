@@ -261,12 +261,6 @@
     <string name="data_app_alias_summary">为应用设置在 EVO 内显示的自定义名称</string>
     <string name="data_app_alias_edit_title">设置应用别名</string>
     <string name="data_app_alias_edit_hint">请输入应用别名</string>
-    <string name="data_app_alias_list_title">已修改别名的应用</string>
-    <string name="data_app_alias_list_empty">还没有修改过别名的应用</string>
-    <string name="data_app_alias_original_name">原名：%1$s</string>
-    <string name="data_app_alias_edit">修改</string>
-    <string name="data_app_alias_reset">重置</string>
-    <string name="data_app_alias_reset_done">已恢复“%1$s”的默认名称</string>
     <string name="data_app_alias_saved">已保存“%1$s”的别名</string>
     <string name="data_rebuild_index_title">APP索引</string>
     <string name="data_rebuild_index_description">将重建APP列表的索引数据，用于处理APP找不到或已经卸载的情况</string>

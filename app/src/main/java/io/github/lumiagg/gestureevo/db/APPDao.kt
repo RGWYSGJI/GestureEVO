@@ -13,9 +13,6 @@ interface APPDao {
     @Query("SELECT * FROM APPModel ORDER BY `pinyinFK` ASC")
     suspend fun getAll(): List<APPModel>
 
-    @Query("SELECT * FROM APPModel ORDER BY `pinyinFK` ASC")
-    fun observeAll(): Flow<List<APPModel>>
-
     @Query("SELECT * FROM APPModel WHERE state & :state = :state and (state & :excludeState) = 0 ORDER BY `pinyinFK` ASC")
     suspend fun getAll(state: Int, excludeState: Int = 0): List<APPModel>
 
