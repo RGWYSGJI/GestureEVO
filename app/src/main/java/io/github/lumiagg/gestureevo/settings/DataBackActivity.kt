@@ -944,12 +944,14 @@ class DataBackActivity : AppCompatActivity() {
     private fun resetAppAlias(item: AppAliasItem) {
         lifecycleScope.launch(Dispatchers.IO) {
             val model = getAPPDao().findById(item.app.id) ?: return@launch
-            model.name = item.defaultName
+            val defaultName = appDisplayName(applicationContext, model.pkgName)?.trim()
+                ?.takeIf { it.isNotEmpty() } ?: item.defaultName
+            model.name = defaultName
             updateDB(model)
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     this@DataBackActivity,
-                    getString(R.string.data_app_alias_reset_done, item.defaultName),
+                    getString(R.string.data_app_alias_reset_done, defaultName),
                     Toast.LENGTH_SHORT
                 ).show()
             }
