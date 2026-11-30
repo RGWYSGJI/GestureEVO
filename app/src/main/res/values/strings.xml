@@ -154,9 +154,9 @@
     <string name="appearance_settings_color_scheme_midnight">星夜紫罗</string>
     <string name="appearance_settings_color_scheme_pink">蔷薇柔粉</string>
     <string name="appearance_settings_color_scheme_magicos_11">MagicOS 11 风格</string>
-    <string name="appearance_settings_color_scheme_magicos_11_2">MagicOS 11 风格2</string>
+    <string name="appearance_settings_color_scheme_magicos_11_2">薄荷蓝</string>
     <string name="appearance_settings_color_scheme_magicos_11_3">MagicOS 11 风格3</string>
-    <string name="appearance_settings_color_scheme_magicos_11_4">MagicOS 11 风格4</string>
+    <string name="appearance_settings_color_scheme_magicos_11_4">黑金</string>
     <string name="appearance_settings_language_title">语言设置</string>
     <string name="appearance_settings_language_description">选择应用界面显示语言</string>
     <string name="appearance_settings_language_hint">选择语言</string>
