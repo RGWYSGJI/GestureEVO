@@ -2,6 +2,7 @@ package io.github.lumiagg.gestureevo.utils
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
@@ -174,17 +175,11 @@ suspend fun DataStore<Preferences>.restoreFromFile(
 
     val json = file.readText()
     val backup = MoshiUtils.toModel<PreferencesBackup>(json) ?: return
+    val entries = backup.entries.filterNot { it.key in excludedKeys }
 
     edit { preferences ->
-        // Keep the current value of excluded keys; they are not owned by the backup.
-        val preserved = preferences.asMap().filterKeys { it.name in excludedKeys }
-        preferences.clear()
-        @Suppress("UNCHECKED_CAST")
-        preserved.forEach { (key, value) ->
-            preferences[key as Preferences.Key<Any>] = value
-        }
-
-        backup.entries.filterNot { it.key in excludedKeys }.forEach { entry ->
+        preferences.clearPreserving(excludedKeys)
+        entries.forEach { entry ->
             when (entry.type) {
                 "Boolean" -> preferences[booleanPreferencesKey(entry.key)] = entry.value.toBoolean()
                 "Integer" -> preferences[intPreferencesKey(entry.key)] = entry.value.toInt()
@@ -194,6 +189,19 @@ suspend fun DataStore<Preferences>.restoreFromFile(
                 "String" -> preferences[stringPreferencesKey(entry.key)] = transformString(entry.value)
             }
         }
+    }
+}
+
+private fun MutablePreferences.clearPreserving(keys: Set<String>) {
+    val preserved: Map<Preferences.Key<*>, Any> = if (keys.isEmpty()) {
+        emptyMap()
+    } else {
+        asMap().filterKeys { it.name in keys }
+    }
+    clear()
+    @Suppress("UNCHECKED_CAST")
+    preserved.forEach { (key, value) ->
+        this[key as Preferences.Key<Any>] = value
     }
 }
 

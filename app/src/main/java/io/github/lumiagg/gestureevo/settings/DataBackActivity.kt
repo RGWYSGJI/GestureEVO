@@ -72,11 +72,11 @@ class DataBackActivity : AppCompatActivity() {
         const val WEBDAV_BACKUPS_DIR = "GestureEvoBackups"
         const val EXTERNAL_ACTION_PERMISSIONS_FILE = "external_action_permissions.json"
         const val APP_ALIASES_FILE = "app_aliases.json"
-        private val SETTINGS_BACKUP_EXCLUDED_KEYS = setOf(SearchEngineSettingsActivity.KEY_SEARCH_SMS)
         const val HIDDEN_SEARCH_RESULTS_FILE = "hidden_search_results.json"
         private const val GESTURE_BLACKLIST_FILE = "gesture_black.txt"
         private const val RECENT_BLACKLIST_FILE = "recent_black.txt"
         private const val ACCESSIBILITY_BLACKLIST_FILE = "accessibility_blacklist.txt"
+        private val SETTINGS_BACKUP_EXCLUDED_KEYS = setOf(SearchEngineSettingsActivity.KEY_SEARCH_SMS)
     }
 
     private data class AppAliasEntry(
@@ -264,7 +264,11 @@ class DataBackActivity : AppCompatActivity() {
 
         // Backup settings
         progressUpdater(getString(R.string.data_backup_progress_settings))
-        exportAllDataStoresSafely(settingsDir, true, SETTINGS_BACKUP_EXCLUDED_KEYS).getOrThrow()
+        exportAllDataStoresSafely(
+            settingsDir,
+            format = true,
+            settingsExcludedKeys = SETTINGS_BACKUP_EXCLUDED_KEYS,
+        ).getOrThrow()
 
         // Backup icons
         progressUpdater(getString(R.string.data_backup_progress_icons))
@@ -308,7 +312,10 @@ class DataBackActivity : AppCompatActivity() {
             // Restore settings
             progressUpdater(getString(R.string.data_restore_progress_settings))
             val settingsDir = File(tempDir, BACKUP_SETTINGS_DIR)
-            restoreAllDataStoresSafely(settingsDir, SETTINGS_BACKUP_EXCLUDED_KEYS).getOrThrow()
+            restoreAllDataStoresSafely(
+                settingsDir,
+                settingsExcludedKeys = SETTINGS_BACKUP_EXCLUDED_KEYS,
+            ).getOrThrow()
 
             // Restore icons
             progressUpdater(getString(R.string.data_restore_progress_icons))
@@ -336,7 +343,10 @@ class DataBackActivity : AppCompatActivity() {
         // Restore settings
         progressUpdater(getString(R.string.data_restore_progress_settings))
         val settingsDir = File(extractedDir, BACKUP_SETTINGS_DIR)
-        restoreAllDataStoresSafely(settingsDir, SETTINGS_BACKUP_EXCLUDED_KEYS).getOrThrow()
+        restoreAllDataStoresSafely(
+            settingsDir,
+            settingsExcludedKeys = SETTINGS_BACKUP_EXCLUDED_KEYS,
+        ).getOrThrow()
 
         // Restore icons
         progressUpdater(getString(R.string.data_restore_progress_icons))
