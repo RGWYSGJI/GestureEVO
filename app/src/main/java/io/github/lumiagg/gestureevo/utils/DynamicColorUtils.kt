@@ -327,11 +327,31 @@ object DynamicColorUtils {
             Scheme.SUNSET -> loadPalette(context, "sunset", isDark)
             Scheme.MIDNIGHT -> loadPalette(context, "midnight", isDark)
             Scheme.PINK -> loadPalette(context, "pink", isDark)
+            Scheme.SYSTEM_DEFAULT -> loadPalette(context, "system_default", isDark)
             Scheme.SYSTEM -> loadPalette(context, "forest", isDark) // fallback for pre-S
         }
     }
 
     private val paletteResources = mapOf(
+        "system_default" to mapOf(
+            "primary" to R.color.system_default_primary,
+            "onPrimary" to R.color.system_default_onPrimary,
+            "primaryContainer" to R.color.system_default_primaryContainer,
+            "onPrimaryContainer" to R.color.system_default_onPrimaryContainer,
+            "primaryInverse" to R.color.system_default_primaryInverse,
+            "secondaryContainer" to R.color.system_default_secondaryContainer,
+            "onSecondaryContainer" to R.color.system_default_onSecondaryContainer,
+            "surface" to R.color.system_default_surface,
+            "onSurface" to R.color.system_default_onSurface,
+            "surfaceVariant" to R.color.system_default_surfaceVariant,
+            "onSurfaceVariant" to R.color.system_default_onSurfaceVariant,
+            "outline" to R.color.system_default_outline,
+            "inverseSurface" to R.color.system_default_inverseSurface,
+            "inverseOnSurface" to R.color.system_default_inverseOnSurface,
+            "surfaceContainer" to R.color.system_default_surfaceContainer,
+            "surfaceContainerHigh" to R.color.system_default_surfaceContainerHigh,
+            "surfaceContainerHighest" to R.color.system_default_surfaceContainerHighest,
+        ),
         "forest" to mapOf(
             "primary" to R.color.forest_primary,
             "onPrimary" to R.color.forest_onPrimary,

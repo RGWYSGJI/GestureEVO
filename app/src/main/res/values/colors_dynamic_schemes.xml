@@ -155,4 +155,23 @@
     <color name="pink_surfaceContainerHigh">#F4E2EA</color>
     <color name="pink_surfaceContainerHighest">#EEDBE3</color>
     <color name="pink_surfaceContainerLow">#FFF0F5</color>
+
+    <!-- Material 3 baseline (system default, static) -->
+    <color name="system_default_primary">#6750A4</color>
+    <color name="system_default_onPrimary">#FFFFFF</color>
+    <color name="system_default_primaryContainer">#EADDFF</color>
+    <color name="system_default_onPrimaryContainer">#21005D</color>
+    <color name="system_default_primaryInverse">#D0BCFF</color>
+    <color name="system_default_secondaryContainer">#E8DEF8</color>
+    <color name="system_default_onSecondaryContainer">#1D192B</color>
+    <color name="system_default_surface">#FFFBFE</color>
+    <color name="system_default_onSurface">#1C1B1F</color>
+    <color name="system_default_surfaceVariant">#E7E0EC</color>
+    <color name="system_default_onSurfaceVariant">#49454F</color>
+    <color name="system_default_outline">#79747E</color>
+    <color name="system_default_inverseSurface">#313033</color>
+    <color name="system_default_inverseOnSurface">#F4EFF4</color>
+    <color name="system_default_surfaceContainer">#F3EDF7</color>
+    <color name="system_default_surfaceContainerHigh">#ECE6F0</color>
+    <color name="system_default_surfaceContainerHighest">#E6E0E9</color>
 </resources>

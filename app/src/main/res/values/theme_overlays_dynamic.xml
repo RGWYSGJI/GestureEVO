@@ -4,35 +4,35 @@
     <style name="ThemeOverlay.GestureEVO.Dynamic.System" parent="" />
     <!-- Static Material 3 baseline palette: no wallpaper extraction, no OEM tint. -->
     <style name="ThemeOverlay.GestureEVO.System.Default" parent="">
-        <item name="colorPrimary">#6750A4</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#EADDFF</item>
-        <item name="colorOnPrimaryContainer">#21005D</item>
-        <item name="colorPrimaryInverse">#D0BCFF</item>
+        <item name="colorPrimary">@color/system_default_primary</item>
+        <item name="colorOnPrimary">@color/system_default_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/system_default_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/system_default_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/system_default_primaryInverse</item>
 
         <item name="colorSecondary">#625B71</item>
-        <item name="colorOnSecondary">#FFFFFF</item>
-        <item name="colorSecondaryContainer">#E8DEF8</item>
-        <item name="colorOnSecondaryContainer">#1D192B</item>
+        <item name="colorOnSecondary">@color/system_default_onPrimary</item>
+        <item name="colorSecondaryContainer">@color/system_default_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/system_default_onSecondaryContainer</item>
 
         <item name="colorTertiary">#7D5260</item>
-        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorOnTertiary">@color/system_default_onPrimary</item>
         <item name="colorTertiaryContainer">#FFD8E4</item>
         <item name="colorOnTertiaryContainer">#31111D</item>
 
-        <item name="colorSurface">#FFFBFE</item>
-        <item name="colorOnSurface">#1C1B1F</item>
-        <item name="colorSurfaceVariant">#E7E0EC</item>
-        <item name="colorOnSurfaceVariant">#49454F</item>
-        <item name="colorOutline">#79747E</item>
-        <item name="colorSurfaceInverse">#313033</item>
-        <item name="colorOnSurfaceInverse">#F4EFF4</item>
-        <item name="colorSurfaceContainer">#F3EDF7</item>
+        <item name="colorSurface">@color/system_default_surface</item>
+        <item name="colorOnSurface">@color/system_default_onSurface</item>
+        <item name="colorSurfaceVariant">@color/system_default_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/system_default_onSurfaceVariant</item>
+        <item name="colorOutline">@color/system_default_outline</item>
+        <item name="colorSurfaceInverse">@color/system_default_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/system_default_inverseOnSurface</item>
+        <item name="colorSurfaceContainer">@color/system_default_surfaceContainer</item>
         <item name="colorSurfaceContainerLow">#F7F2FA</item>
-        <item name="colorSurfaceContainerHigh">#ECE6F0</item>
-        <item name="colorSurfaceContainerHighest">#E6E0E9</item>
-        <item name="android:colorBackground">#FFFBFE</item>
-        <item name="colorOnBackground">#1C1B1F</item>
+        <item name="colorSurfaceContainerHigh">@color/system_default_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/system_default_surfaceContainerHighest</item>
+        <item name="android:colorBackground">@color/system_default_surface</item>
+        <item name="colorOnBackground">@color/system_default_onSurface</item>
     </style>
 
 
