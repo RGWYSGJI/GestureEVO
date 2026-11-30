@@ -128,8 +128,6 @@
     <string name="appearance_settings_partially_on">Partially on</string>
     <string name="appearance_settings_color_scheme_hint">Choose a scheme</string>
     <string name="appearance_settings_color_scheme_system">Follow wallpaper</string>
-    <string name="appearance_settings_color_scheme_system_accent">System accent</string>
-    <string name="appearance_settings_color_scheme_system_default">System default</string>
     <string name="appearance_settings_color_scheme_custom">Custom</string>
     <string name="appearance_settings_custom_color_title">Custom primary color</string>
     <string name="appearance_settings_custom_color_summary">Pick a seed color to generate the palette</string>
@@ -146,15 +144,7 @@
     <string name="appearance_settings_saved_color_deleted">Deleted color scheme: %1$s</string>
     <string name="appearance_settings_saved_color_name_exists">A scheme with that name already exists</string>
     <string name="appearance_settings_save_custom_color_overwritten">Overwrote color scheme: %1$s</string>
-    <string name="appearance_settings_color_scheme_forest">Fresh Forest</string>
-    <string name="appearance_settings_color_scheme_coral">Warm Sunset</string>
-    <string name="appearance_settings_color_scheme_ocean">Ocean Breeze</string>
-    <string name="appearance_settings_color_scheme_sunset">Twilight Amber</string>
-    <string name="appearance_settings_color_scheme_midnight">Midnight Violet</string>
-    <string name="appearance_settings_color_scheme_pink">Blush Rose</string>
-    <string name="appearance_settings_color_scheme_magicos_11">MagicOS 11 style</string>
     <string name="appearance_settings_color_scheme_magicos_11_2">Mint blue</string>
-    <string name="appearance_settings_color_scheme_magicos_11_3">MagicOS 11 style 3</string>
     <string name="appearance_settings_color_scheme_magicos_11_4">Black gold</string>
     <string name="appearance_settings_language_title">Language settings</string>
     <string name="appearance_settings_language_hint">Select Language</string>

@@ -62,17 +62,7 @@ object DynamicColorUtils {
 
     private enum class Scheme(val key: String, @StyleRes val overlay: Int) {
         SYSTEM("system", R.style.ThemeOverlay_GestureEVO_Dynamic_System),
-        SYSTEM_ACCENT("system_accent", R.style.ThemeOverlay_GestureEVO_System_Default),
-        SYSTEM_DEFAULT("system_default", R.style.ThemeOverlay_GestureEVO_System_Default),
-        FOREST("forest", R.style.ThemeOverlay_GestureEVO_Dynamic_Forest),
-        CORAL("coral", R.style.ThemeOverlay_GestureEVO_Dynamic_Coral),
-        OCEAN("ocean", R.style.ThemeOverlay_GestureEVO_Dynamic_Ocean),
-        SUNSET("sunset", R.style.ThemeOverlay_GestureEVO_Dynamic_Sunset),
-        MIDNIGHT("midnight", R.style.ThemeOverlay_GestureEVO_Dynamic_Midnight),
-        PINK("pink", R.style.ThemeOverlay_GestureEVO_Dynamic_Pink),
-        MAGICOS_11("magicos_11", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11),
         MAGICOS_11_2("magicos_11_2", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_2),
-        MAGICOS_11_3("magicos_11_3", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_3),
         MAGICOS_11_4("magicos_11_4", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_4),
         CUSTOM("custom", R.style.ThemeOverlay_GestureEVO_System_Default);
 
@@ -332,13 +322,6 @@ object DynamicColorUtils {
             DynamicColors.applyToActivityIfAvailable(
                 activity, DynamicColorsOptions.Builder().setThemeOverlay(scheme.overlay).build()
             )
-        } else if (scheme == Scheme.SYSTEM_ACCENT &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            DynamicColors.isDynamicColorAvailable()
-        ) {
-            DynamicColors.applyToActivityIfAvailable(
-                activity, contentBasedOptions(resolveSystemAccent(activity))
-            )
         } else {
             activity.theme.applyStyle(scheme.overlay, true)
         }
@@ -346,9 +329,7 @@ object DynamicColorUtils {
         activityRevisions[activity] = revision.value
     }
 
-    private fun resolvedScheme(): Scheme =
-        if (selectedScheme == Scheme.SYSTEM && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) Scheme.FOREST
-        else selectedScheme
+    private fun resolvedScheme(): Scheme = selectedScheme
 
     fun applyAppWideColors(application: Application) {
         if (!overlayInstalled) {
@@ -382,24 +363,6 @@ object DynamicColorUtils {
         }
     }
 
-    /** Best-effort OEM accent: resolve the platform DeviceDefault theme, which OEMs overlay. */
-    private fun resolveSystemAccent(context: Context): Int {
-        val fallback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            context.getColor(android.R.color.system_accent1_500)
-        } else {
-            0xFF00B1FF.toInt()
-        }
-        val themeRes = if (context.isNightMode()) {
-            android.R.style.Theme_DeviceDefault
-        } else {
-            android.R.style.Theme_DeviceDefault_Light
-        }
-        val themed = ContextThemeWrapper(context, themeRes)
-        val accent = MaterialColors.getColor(themed, android.R.attr.colorAccent, fallback)
-        val primary = MaterialColors.getColor(themed, android.R.attr.colorPrimary, accent)
-        return if (android.graphics.Color.alpha(accent) != 0) accent else primary
-    }
-
     fun dynamicThemedContext(base: Context): Context {
         val themed = ContextThemeWrapper(base, R.style.Theme_GestureEVO)
         val nightMode = if (base.isNightMode()) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
@@ -418,14 +381,6 @@ object DynamicColorUtils {
         if (scheme == Scheme.CUSTOM && canUseCustomDynamicColors()) {
             return DynamicColors.wrapContextIfAvailable(
                 themed, contentBasedOptions(customSeedColor)
-            )
-        }
-        if (scheme == Scheme.SYSTEM_ACCENT &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            DynamicColors.isDynamicColorAvailable()
-        ) {
-            return DynamicColors.wrapContextIfAvailable(
-                themed, contentBasedOptions(resolveSystemAccent(base))
             )
         }
         themed.theme.applyStyle(scheme.overlay, true)
@@ -540,20 +495,10 @@ object DynamicColorUtils {
         val scheme = resolvedScheme()
         val isDark = context.isNightMode()
         return when (scheme) {
-            Scheme.FOREST -> loadPalette(context, "forest", isDark)
-            Scheme.CORAL -> loadPalette(context, "coral", isDark)
-            Scheme.OCEAN -> loadPalette(context, "ocean", isDark)
-            Scheme.SUNSET -> loadPalette(context, "sunset", isDark)
-            Scheme.MIDNIGHT -> loadPalette(context, "midnight", isDark)
-            Scheme.PINK -> loadPalette(context, "pink", isDark)
-            Scheme.SYSTEM_DEFAULT -> loadPalette(context, "system_default", isDark)
-            Scheme.SYSTEM_ACCENT -> loadPalette(context, "system_default", isDark) // pre-S fallback
-            Scheme.MAGICOS_11 -> loadPalette(context, "magicos_11", isDark)
             Scheme.MAGICOS_11_2 -> loadPalette(context, "magicos_11_2", isDark)
-            Scheme.MAGICOS_11_3 -> loadPalette(context, "magicos_11_3", isDark)
             Scheme.MAGICOS_11_4 -> loadPalette(context, "magicos_11_4", isDark)
             Scheme.CUSTOM -> loadPalette(context, "system_default", isDark) // fallback when content-based dynamic colors are unavailable
-            Scheme.SYSTEM -> loadPalette(context, "forest", isDark) // fallback for pre-S
+            Scheme.SYSTEM -> loadPalette(context, "system_default", isDark) // fallback for pre-S
         }
     }
 
@@ -577,25 +522,6 @@ object DynamicColorUtils {
             "surfaceContainerHigh" to R.color.system_default_surfaceContainerHigh,
             "surfaceContainerHighest" to R.color.system_default_surfaceContainerHighest,
         ),
-        "magicos_11" to mapOf(
-            "primary" to R.color.magicos_11_primary,
-            "onPrimary" to R.color.magicos_11_onPrimary,
-            "primaryContainer" to R.color.magicos_11_primaryContainer,
-            "onPrimaryContainer" to R.color.magicos_11_onPrimaryContainer,
-            "primaryInverse" to R.color.magicos_11_primaryInverse,
-            "secondaryContainer" to R.color.magicos_11_secondaryContainer,
-            "onSecondaryContainer" to R.color.magicos_11_onSecondaryContainer,
-            "surface" to R.color.magicos_11_surface,
-            "onSurface" to R.color.magicos_11_onSurface,
-            "surfaceVariant" to R.color.magicos_11_surfaceVariant,
-            "onSurfaceVariant" to R.color.magicos_11_onSurfaceVariant,
-            "outline" to R.color.magicos_11_outline,
-            "inverseSurface" to R.color.magicos_11_inverseSurface,
-            "inverseOnSurface" to R.color.magicos_11_inverseOnSurface,
-            "surfaceContainer" to R.color.magicos_11_surfaceContainer,
-            "surfaceContainerHigh" to R.color.magicos_11_surfaceContainerHigh,
-            "surfaceContainerHighest" to R.color.magicos_11_surfaceContainerHighest,
-        ),
         "magicos_11_2" to mapOf(
             "primary" to R.color.magicos_11_2_primary,
             "onPrimary" to R.color.magicos_11_2_onPrimary,
@@ -615,25 +541,6 @@ object DynamicColorUtils {
             "surfaceContainerHigh" to R.color.magicos_11_2_surfaceContainerHigh,
             "surfaceContainerHighest" to R.color.magicos_11_2_surfaceContainerHighest,
         ),
-        "magicos_11_3" to mapOf(
-            "primary" to R.color.magicos_11_3_primary,
-            "onPrimary" to R.color.magicos_11_3_onPrimary,
-            "primaryContainer" to R.color.magicos_11_3_primaryContainer,
-            "onPrimaryContainer" to R.color.magicos_11_3_onPrimaryContainer,
-            "primaryInverse" to R.color.magicos_11_3_primaryInverse,
-            "secondaryContainer" to R.color.magicos_11_3_secondaryContainer,
-            "onSecondaryContainer" to R.color.magicos_11_3_onSecondaryContainer,
-            "surface" to R.color.magicos_11_3_surface,
-            "onSurface" to R.color.magicos_11_3_onSurface,
-            "surfaceVariant" to R.color.magicos_11_3_surfaceVariant,
-            "onSurfaceVariant" to R.color.magicos_11_3_onSurfaceVariant,
-            "outline" to R.color.magicos_11_3_outline,
-            "inverseSurface" to R.color.magicos_11_3_inverseSurface,
-            "inverseOnSurface" to R.color.magicos_11_3_inverseOnSurface,
-            "surfaceContainer" to R.color.magicos_11_3_surfaceContainer,
-            "surfaceContainerHigh" to R.color.magicos_11_3_surfaceContainerHigh,
-            "surfaceContainerHighest" to R.color.magicos_11_3_surfaceContainerHighest,
-        ),
         "magicos_11_4" to mapOf(
             "primary" to R.color.magicos_11_4_primary,
             "onPrimary" to R.color.magicos_11_4_onPrimary,
@@ -652,120 +559,6 @@ object DynamicColorUtils {
             "surfaceContainer" to R.color.magicos_11_4_surfaceContainer,
             "surfaceContainerHigh" to R.color.magicos_11_4_surfaceContainerHigh,
             "surfaceContainerHighest" to R.color.magicos_11_4_surfaceContainerHighest,
-        ),
-        "forest" to mapOf(
-            "primary" to R.color.forest_primary,
-            "onPrimary" to R.color.forest_onPrimary,
-            "primaryContainer" to R.color.forest_primaryContainer,
-            "onPrimaryContainer" to R.color.forest_onPrimaryContainer,
-            "primaryInverse" to R.color.forest_primaryInverse,
-            "secondaryContainer" to R.color.forest_secondaryContainer,
-            "onSecondaryContainer" to R.color.forest_onSecondaryContainer,
-            "surface" to R.color.forest_surface,
-            "onSurface" to R.color.forest_onSurface,
-            "surfaceVariant" to R.color.forest_surfaceVariant,
-            "onSurfaceVariant" to R.color.forest_onSurfaceVariant,
-            "outline" to R.color.forest_outline,
-            "inverseSurface" to R.color.forest_inverseSurface,
-            "inverseOnSurface" to R.color.forest_inverseOnSurface,
-            "surfaceContainer" to R.color.forest_surfaceContainer,
-            "surfaceContainerHigh" to R.color.forest_surfaceContainerHigh,
-            "surfaceContainerHighest" to R.color.forest_surfaceContainerHighest,
-        ),
-        "coral" to mapOf(
-            "primary" to R.color.coral_primary,
-            "onPrimary" to R.color.coral_onPrimary,
-            "primaryContainer" to R.color.coral_primaryContainer,
-            "onPrimaryContainer" to R.color.coral_onPrimaryContainer,
-            "primaryInverse" to R.color.coral_primaryInverse,
-            "secondaryContainer" to R.color.coral_secondaryContainer,
-            "onSecondaryContainer" to R.color.coral_onSecondaryContainer,
-            "surface" to R.color.coral_surface,
-            "onSurface" to R.color.coral_onSurface,
-            "surfaceVariant" to R.color.coral_surfaceVariant,
-            "onSurfaceVariant" to R.color.coral_onSurfaceVariant,
-            "outline" to R.color.coral_outline,
-            "inverseSurface" to R.color.coral_inverseSurface,
-            "inverseOnSurface" to R.color.coral_inverseOnSurface,
-            "surfaceContainer" to R.color.coral_surfaceContainer,
-            "surfaceContainerHigh" to R.color.coral_surfaceContainerHigh,
-            "surfaceContainerHighest" to R.color.coral_surfaceContainerHighest,
-        ),
-        "ocean" to mapOf(
-            "primary" to R.color.ocean_primary,
-            "onPrimary" to R.color.ocean_onPrimary,
-            "primaryContainer" to R.color.ocean_primaryContainer,
-            "onPrimaryContainer" to R.color.ocean_onPrimaryContainer,
-            "primaryInverse" to R.color.ocean_primaryInverse,
-            "secondaryContainer" to R.color.ocean_secondaryContainer,
-            "onSecondaryContainer" to R.color.ocean_onSecondaryContainer,
-            "surface" to R.color.ocean_surface,
-            "onSurface" to R.color.ocean_onSurface,
-            "surfaceVariant" to R.color.ocean_surfaceVariant,
-            "onSurfaceVariant" to R.color.ocean_onSurfaceVariant,
-            "outline" to R.color.ocean_outline,
-            "inverseSurface" to R.color.ocean_inverseSurface,
-            "inverseOnSurface" to R.color.ocean_inverseOnSurface,
-            "surfaceContainer" to R.color.ocean_surfaceContainer,
-            "surfaceContainerHigh" to R.color.ocean_surfaceContainerHigh,
-            "surfaceContainerHighest" to R.color.ocean_surfaceContainerHighest,
-        ),
-        "sunset" to mapOf(
-            "primary" to R.color.sunset_primary,
-            "onPrimary" to R.color.sunset_onPrimary,
-            "primaryContainer" to R.color.sunset_primaryContainer,
-            "onPrimaryContainer" to R.color.sunset_onPrimaryContainer,
-            "primaryInverse" to R.color.sunset_primaryInverse,
-            "secondaryContainer" to R.color.sunset_secondaryContainer,
-            "onSecondaryContainer" to R.color.sunset_onSecondaryContainer,
-            "surface" to R.color.sunset_surface,
-            "onSurface" to R.color.sunset_onSurface,
-            "surfaceVariant" to R.color.sunset_surfaceVariant,
-            "onSurfaceVariant" to R.color.sunset_onSurfaceVariant,
-            "outline" to R.color.sunset_outline,
-            "inverseSurface" to R.color.sunset_inverseSurface,
-            "inverseOnSurface" to R.color.sunset_inverseOnSurface,
-            "surfaceContainer" to R.color.sunset_surfaceContainer,
-            "surfaceContainerHigh" to R.color.sunset_surfaceContainerHigh,
-            "surfaceContainerHighest" to R.color.sunset_surfaceContainerHighest,
-        ),
-        "midnight" to mapOf(
-            "primary" to R.color.midnight_primary,
-            "onPrimary" to R.color.midnight_onPrimary,
-            "primaryContainer" to R.color.midnight_primaryContainer,
-            "onPrimaryContainer" to R.color.midnight_onPrimaryContainer,
-            "primaryInverse" to R.color.midnight_primaryInverse,
-            "secondaryContainer" to R.color.midnight_secondaryContainer,
-            "onSecondaryContainer" to R.color.midnight_onSecondaryContainer,
-            "surface" to R.color.midnight_surface,
-            "onSurface" to R.color.midnight_onSurface,
-            "surfaceVariant" to R.color.midnight_surfaceVariant,
-            "onSurfaceVariant" to R.color.midnight_onSurfaceVariant,
-            "outline" to R.color.midnight_outline,
-            "inverseSurface" to R.color.midnight_inverseSurface,
-            "inverseOnSurface" to R.color.midnight_inverseOnSurface,
-            "surfaceContainer" to R.color.midnight_surfaceContainer,
-            "surfaceContainerHigh" to R.color.midnight_surfaceContainerHigh,
-            "surfaceContainerHighest" to R.color.midnight_surfaceContainerHighest,
-        ),
-        "pink" to mapOf(
-            "primary" to R.color.pink_primary,
-            "onPrimary" to R.color.pink_onPrimary,
-            "primaryContainer" to R.color.pink_primaryContainer,
-            "onPrimaryContainer" to R.color.pink_onPrimaryContainer,
-            "primaryInverse" to R.color.pink_primaryInverse,
-            "secondaryContainer" to R.color.pink_secondaryContainer,
-            "onSecondaryContainer" to R.color.pink_onSecondaryContainer,
-            "surface" to R.color.pink_surface,
-            "onSurface" to R.color.pink_onSurface,
-            "surfaceVariant" to R.color.pink_surfaceVariant,
-            "onSurfaceVariant" to R.color.pink_onSurfaceVariant,
-            "outline" to R.color.pink_outline,
-            "inverseSurface" to R.color.pink_inverseSurface,
-            "inverseOnSurface" to R.color.pink_inverseOnSurface,
-            "surfaceContainer" to R.color.pink_surfaceContainer,
-            "surfaceContainerHigh" to R.color.pink_surfaceContainerHigh,
-            "surfaceContainerHighest" to R.color.pink_surfaceContainerHighest,
         ),
     )
 
@@ -841,9 +634,7 @@ object DynamicColorUtils {
     fun isWallpaperScheme(): Boolean =
         selectedScheme == Scheme.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    private fun usesSystemGeneratedColors(): Boolean =
-        selectedScheme == Scheme.SYSTEM ||
-            (selectedScheme == Scheme.SYSTEM_ACCENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+    private fun usesSystemGeneratedColors(): Boolean = selectedScheme == Scheme.SYSTEM
 
     private fun canUseCustomDynamicColors(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && DynamicColors.isDynamicColorAvailable()

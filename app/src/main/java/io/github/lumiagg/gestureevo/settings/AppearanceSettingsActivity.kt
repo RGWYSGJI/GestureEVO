@@ -53,19 +53,9 @@ class AppearanceSettingsActivity : AppCompatActivity() {
 
     private val fixedColorSchemeOptions = listOf(
         ColorSchemeOption("system", R.string.appearance_settings_color_scheme_system),
-        ColorSchemeOption("system_accent", R.string.appearance_settings_color_scheme_system_accent),
-        ColorSchemeOption("system_default", R.string.appearance_settings_color_scheme_system_default),
-        ColorSchemeOption(CUSTOM_SCHEME_KEY, R.string.appearance_settings_color_scheme_custom),
-        ColorSchemeOption("forest", R.string.appearance_settings_color_scheme_forest),
-        ColorSchemeOption("coral", R.string.appearance_settings_color_scheme_coral),
-        ColorSchemeOption("ocean", R.string.appearance_settings_color_scheme_ocean),
-        ColorSchemeOption("sunset", R.string.appearance_settings_color_scheme_sunset),
-        ColorSchemeOption("midnight", R.string.appearance_settings_color_scheme_midnight),
-        ColorSchemeOption("pink", R.string.appearance_settings_color_scheme_pink),
-        ColorSchemeOption("magicos_11", R.string.appearance_settings_color_scheme_magicos_11),
         ColorSchemeOption("magicos_11_2", R.string.appearance_settings_color_scheme_magicos_11_2),
-        ColorSchemeOption("magicos_11_3", R.string.appearance_settings_color_scheme_magicos_11_3),
         ColorSchemeOption("magicos_11_4", R.string.appearance_settings_color_scheme_magicos_11_4),
+        ColorSchemeOption(CUSTOM_SCHEME_KEY, R.string.appearance_settings_color_scheme_custom),
     )
 
     companion object {
