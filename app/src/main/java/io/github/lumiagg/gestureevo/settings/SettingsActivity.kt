@@ -104,8 +104,6 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     class SettingsFragment : PreferenceFragmentCompat() {
-        private var preferenceService: Preference? = null
-
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
             setDivider(null)
@@ -141,16 +139,6 @@ class SettingsActivity : AppCompatActivity() {
             bindPreference("preferenceAbout") {
                 showAboutBottomSheet(requireActivity() as AppCompatActivity)
             }
-            preferenceService = findPreference<Preference>("preferenceService")?.apply {
-                updateAccessibilityServiceStatus(this)
-                setOnPreferenceClickListener {
-                    val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                    intent.flags =
-                        Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    startActivity(intent)
-                    return@setOnPreferenceClickListener true
-                }
-            }
         }
 
         private fun bindPreference(key: String, action: () -> Unit) {
@@ -168,7 +156,6 @@ class SettingsActivity : AppCompatActivity() {
 
         override fun onResume() {
             super.onResume()
-            preferenceService?.let { updateAccessibilityServiceStatus(it) }
             handlePendingNavigation()
         }
 
@@ -201,18 +188,6 @@ class SettingsActivity : AppCompatActivity() {
                 listOf("preferenceConfigTrigger", "preferenceActionView").forEach {
                     findPreference<Preference>(it)?.setSummary(R.string.settings_summary_unavailable)
                 }
-            }
-        }
-
-        private fun updateAccessibilityServiceStatus(preference: Preference) {
-            lifecycleScope.launch(Dispatchers.IO) {
-                autoOpenAccessibilityService(requireContext())
-                val title = if (evoAccessibilityServiceIsEnable(requireContext())) {
-                    getString(R.string.settings_accessibility_running)
-                } else {
-                    getString(R.string.settings_accessibility_off)
-                }
-                withContext(Dispatchers.Main) { preference.title = title }
             }
         }
     }

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_group_start">开始使用</string>
     <string name="settings_group_gestures">手势与轮盘</string>
     <string name="settings_group_tools">快捷工具</string>
     <string name="settings_group_maintenance">数据与维护</string>

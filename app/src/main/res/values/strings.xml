@@ -203,6 +203,7 @@
     <string name="appearance_settings_external_drop_system_drag_blur">系统拖拽背景模糊</string>
     <string name="appearance_settings_external_drop_system_drag_blur_summary">拖拽来自其他应用时同样显示背景模糊</string>
     <string name="appearance_settings_external_drop_card_background_blur">卡片背景模糊</string>
+    <string name="background_stability_accessibility_title">无障碍服务</string>
     <string name="background_stability_title">后台稳定性</string>
     <string name="background_stability_power_title">电源设置</string>
     <string name="background_stability_power_description">请设置应用的电池优化为[不优化]，并允许后台运行</string>

@@ -9,9 +9,9 @@ object SettingsSearchRegistry {
     private val entries = listOf(
         entry(
             id = "root_service",
-            titleResId = R.string.settings_accessibility_off,
-            targetActivity = SettingsActivity::class.java,
-            targetPreferenceKey = "preferenceService",
+            titleResId = R.string.background_stability_accessibility_title,
+            targetActivity = BackgroundStabilityActivity::class.java,
+            targetViewId = R.id.accessibilityServiceCard,
             keywords = listOf("无障碍", "accessibility", "服务", "service")
         ),
         entry(

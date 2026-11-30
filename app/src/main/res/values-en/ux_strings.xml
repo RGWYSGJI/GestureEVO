@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_group_start">Get started</string>
     <string name="settings_group_gestures">Gestures and wheels</string>
     <string name="settings_group_tools">Quick tools</string>
     <string name="settings_group_maintenance">Data and maintenance</string>

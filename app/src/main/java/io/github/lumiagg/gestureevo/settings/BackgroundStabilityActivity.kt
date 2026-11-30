@@ -46,6 +46,7 @@ class BackgroundStabilityActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshShizukuStatus()
+        refreshAccessibilityStatus()
     }
 
     private fun setupToolbar() {
@@ -56,6 +57,10 @@ class BackgroundStabilityActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
+        binding.accessibilityServiceButton.setOnClickListener {
+            openAccessibilitySettings()
+        }
+
         binding.powerSettingsButton.setOnClickListener {
             openBatterySettings()
         }
@@ -79,6 +84,24 @@ class BackgroundStabilityActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 settingsStore.saveKey(HIDE_TASK, isChecked)
             }
+        }
+    }
+
+    private fun openAccessibilitySettings() {
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+    }
+
+    private fun refreshAccessibilityStatus() {
+        lifecycleScope.launch {
+            autoOpenAccessibilityService(applicationContext)
+            val titleRes = if (evoAccessibilityServiceIsEnable(applicationContext)) {
+                R.string.settings_accessibility_running
+            } else {
+                R.string.settings_accessibility_off
+            }
+            binding.accessibilityServiceButton.setTitle(getString(titleRes))
         }
     }
 

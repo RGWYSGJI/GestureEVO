@@ -183,6 +183,7 @@
     <string name="appearance_settings_search_background_blur">Search background blur (limited system support)</string>
     <string name="appearance_settings_search_color">Search background color</string>
     <string name="appearance_settings_search_color_summary">Tap to choose the search background color, long press to reset it</string>
+    <string name="background_stability_accessibility_title">Accessibility service</string>
     <string name="background_stability_title">Background Stability</string>
     <string name="background_stability_power_title">Power Settings</string>
     <string name="background_stability_power_description">Please set battery optimization for the app to [Unrestricted] and allow background running</string>

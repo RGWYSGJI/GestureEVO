@@ -4,19 +4,6 @@
     <PreferenceCategory
         android:layout="@layout/settings_home_category"
         app:iconSpaceReserved="false"
-        app:title="@string/settings_group_start">
-
-        <Preference
-            android:icon="@drawable/icon_service"
-            android:key="preferenceService"
-            android:layout="@layout/custom_preference_widget_layout"
-            app:summary="@string/settings_service_summary"
-            app:title="@string/settings_accessibility_off" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:layout="@layout/settings_home_category"
-        app:iconSpaceReserved="false"
         app:title="@string/settings_group_gestures">
 
         <Preference
