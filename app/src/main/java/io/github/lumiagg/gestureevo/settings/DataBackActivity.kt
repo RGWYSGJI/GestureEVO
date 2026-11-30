@@ -942,8 +942,8 @@ class DataBackActivity : AppCompatActivity() {
     }
 
     private fun resetAppAlias(item: AppAliasItem) {
-        val model = item.app
         lifecycleScope.launch(Dispatchers.IO) {
+            val model = getAPPDao().findById(item.app.id) ?: return@launch
             model.name = item.defaultName
             updateDB(model)
             withContext(Dispatchers.Main) {
@@ -977,8 +977,9 @@ class DataBackActivity : AppCompatActivity() {
                     return@showEditTextBottomSheet
                 }
                 lifecycleScope.launch(Dispatchers.IO) {
-                    model.name = alias
-                    updateDB(model)
+                    val current = getAPPDao().findById(model.id) ?: return@launch
+                    current.name = alias
+                    updateDB(current)
                     withContext(Dispatchers.Main) {
                         Toast.makeText(
                             this@DataBackActivity,
