@@ -233,7 +233,7 @@ internal class SideAppIndexView(
             interpolator = if (entering) OvershootInterpolator(1.3f) else FastOutSlowInInterpolator()
         }
         return AnimatorSet().apply {
-            duration = if (entering) 250L else 220L
+            duration = if (entering) 250L else 120L
             playTogether(fade, slide)
         }.also { transition = it }
     }
