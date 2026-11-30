@@ -156,7 +156,7 @@
     <string name="appearance_settings_color_scheme_magicos_11_2">MagicOS 11 style 2</string>
     <string name="appearance_settings_color_scheme_magicos_11_3">MagicOS 11 style 3</string>
     <string name="appearance_settings_color_scheme_magicos_11_4">MagicOS 11 style 4</string>
-    <string name="appearance_settings_language_title">Language</string>
+    <string name="appearance_settings_language_title">Language settings</string>
     <string name="appearance_settings_language_hint">Select Language</string>
     <string name="appearance_settings_language_follow_system">Follow System</string>
     <string name="appearance_settings_language_chinese">中文</string>
