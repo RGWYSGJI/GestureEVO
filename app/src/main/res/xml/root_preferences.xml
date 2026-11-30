@@ -24,12 +24,6 @@
             android:layout="@layout/custom_preference_widget_layout"
             app:summary="@string/settings_appearance_summary"
             app:title="@string/appearance_settings_title" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:layout="@layout/settings_home_category"
-        app:iconSpaceReserved="false"
-        app:title="@string/settings_group_tools">
 
         <Preference
             android:icon="@drawable/outline_center_focus_weak_24"
