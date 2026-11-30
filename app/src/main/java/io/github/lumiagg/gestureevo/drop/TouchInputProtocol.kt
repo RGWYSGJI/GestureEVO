@@ -8,17 +8,6 @@ internal object TouchInputProtocol {
             val properties = Regex("(?m)^B: PROP=([0-9a-fA-F]+)\\s*$").find(it)?.groupValues?.get(1)?.toLongOrNull(16)
             properties != null && properties and 2L != 0L
         }.mapNotNull { Regex("H: Handlers=.*?\\b(event\\d+)\\b").find(it)?.groupValues?.get(1) }.toSet()
-        return discover(ranges, inventoryDirect, strict = true)
-    }
-
-    /**
-     * Some kernels omit INPUT_PROP_DIRECT or the getevent property section for otherwise valid
-     * multitouch panels. Keep the strict parser for normal devices, then fall back to the first
-     * multitouch block that still has the required axes, slots and tracking id.
-     */
-    fun discoverFallback(ranges: String): Device? = discover(ranges, emptySet(), strict = false)
-
-    private fun discover(ranges: String, inventoryDirect: Set<String>, strict: Boolean): Device? {
         val headers = Regex("(?m)^add device \\d+: (/dev/input/(event\\d+))[ \\t]*\\r?$").findAll(ranges).toList()
         for ((index, header) in headers.withIndex()) {
             val path = header.groupValues[1]
@@ -26,11 +15,9 @@ internal object TouchInputProtocol {
             val name = Regex("name:\\s*\"([^\"]*)\"").find(block)?.groupValues?.get(1).orEmpty()
             if (Regex("virtual|uinput|touchpad", RegexOption.IGNORE_CASE).containsMatchIn(name)) continue
             val direct = Regex("\\bINPUT_PROP_DIRECT\\b").containsMatchIn(block)
-            if (strict) {
-                // /proc is optional; use it only when getevent omits the property section entirely.
-                val propertiesReported = Regex("(?m)^\\s*input props:").containsMatchIn(block)
-                if (!direct && (propertiesReported || header.groupValues[2] !in inventoryDirect)) continue
-            }
+            // /proc is optional; use it only when getevent omits the property section entirely.
+            val propertiesReported = Regex("(?m)^\\s*input props:").containsMatchIn(block)
+            if (!direct && (propertiesReported || header.groupValues[2] !in inventoryDirect)) continue
             fun axis(name: String) = Regex("$name\\s*:.*?min\\s+(-?\\d+),\\s*max\\s+(-?\\d+)").find(block)?.groupValues?.let { it[1].toInt() to it[2].toInt() }
             val x = axis("ABS_MT_POSITION_X") ?: continue
             val y = axis("ABS_MT_POSITION_Y") ?: continue

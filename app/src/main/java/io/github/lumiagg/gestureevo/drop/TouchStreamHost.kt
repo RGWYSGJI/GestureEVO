@@ -1,7 +1,6 @@
 package io.github.lumiagg.gestureevo.drop
 
 import android.os.IBinder
-import android.util.Log
 import android.os.ParcelFileDescriptor
 import android.system.StructPollfd
 import android.system.OsConstants
@@ -30,12 +29,9 @@ internal class TouchStreamHost : Closeable {
             val (code, output) = ProcessCommandRunner.run(listOf("/system/bin/cat", "/proc/bus/input/devices"))
             if (code == 0) output else ""
         }.getOrDefault("")
-        val (rangeCode, ranges) = ProcessCommandRunner.run(listOf("/system/bin/getevent", "-l", "-p"))
+        val (rangeCode, ranges) = ProcessCommandRunner.run(listOf("/system/bin/getevent", "-lp"))
         check(rangeCode == 0) { "Touch device discovery failed: getevent exit=$rangeCode" }
-        val device = TouchInputProtocol.discover(inventory, ranges)
-            ?: TouchInputProtocol.discoverFallback(ranges)
-            ?: error("No readable multitouch screen")
-        Log.i("EVO-Touch", "touch stream device ${device.path} x=${device.minX}..${device.maxX} y=${device.minY}..${device.maxY}")
+        val device = checkNotNull(TouchInputProtocol.discover(inventory, ranges)) { "No readable multitouch screen" }
         val pipe = ParcelFileDescriptor.createPipe()
         val output = ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
         try {
