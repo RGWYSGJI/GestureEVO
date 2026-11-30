@@ -25,6 +25,8 @@ internal class ShizukuTouchConnection : Closeable {
     private var descriptor: ParcelFileDescriptor? = null
 
     suspend fun open(): ParcelFileDescriptor = withContext(Dispatchers.IO) {
+        check(Shizuku.pingBinder()) { "Shizuku service is not running" }
+        check(Shizuku.getVersion() >= 10) { "Shizuku ${Shizuku.getVersion()} is too old; version 10 or newer is required" }
         check(Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) { "Shizuku permission unavailable" }
         val shell = ShizukuServiceHelper.awaitService()
         currentCoroutineContext().ensureActive()

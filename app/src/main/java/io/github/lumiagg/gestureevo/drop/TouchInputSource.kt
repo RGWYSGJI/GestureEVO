@@ -5,6 +5,9 @@ import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import io.github.lumiagg.gestureevo.R
+import io.github.lumiagg.gestureevo.diagnostics.AppLogger
+import io.github.lumiagg.gestureevo.diagnostics.LogLevel
+import io.github.lumiagg.gestureevo.diagnostics.LogModule
 import io.github.lumiagg.gestureevo.ITouchInterruptionGuard
 import io.github.lumiagg.gestureevo.utils.process.ProcessOutputLines
 import android.content.Context
@@ -118,7 +121,18 @@ internal class TouchInputSource(private val context: Context, private val scope:
                     }
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (error: Exception) {
-                    android.util.Log.w("EVO-Press", "Touch input unavailable", error)
+                    val detail = buildString {
+                        append(error.javaClass.simpleName)
+                        error.message?.takeIf { it.isNotBlank() }?.let { append(": ").append(it) }
+                    }
+                    android.util.Log.w("EVO-Press", "Touch input unavailable: $detail", error)
+                    AppLogger.event(
+                        LogModule.SHIZUKU,
+                        "touch_input_failed",
+                        LogLevel.WARN,
+                        fields = mapOf("error" to detail),
+                        error = error,
+                    )
                     withContext(Dispatchers.Main) {
                         if (!run.cancelled) {
                             PressInputStatus.update(R.string.global_press_status_unavailable)
