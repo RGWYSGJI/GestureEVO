@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_group_gestures">Gestures and wheels</string>
+    <string name="settings_group_features">Features and appearance</string>
     <string name="settings_group_maintenance">Data and maintenance</string>
     <string name="settings_service_summary">Manage the accessibility service used by gestures</string>
     <string name="settings_appearance_summary">Theme, colors and visual effects</string>

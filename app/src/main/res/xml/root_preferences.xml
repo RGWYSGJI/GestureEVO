@@ -4,7 +4,7 @@
     <PreferenceCategory
         android:layout="@layout/settings_home_category"
         app:iconSpaceReserved="false"
-        app:title="@string/settings_group_gestures">
+        app:title="@string/settings_group_features">
 
         <Preference
             android:icon="@drawable/baseline_gesture_24"

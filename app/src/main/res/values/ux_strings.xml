@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_group_gestures">手势与轮盘</string>
+    <string name="settings_group_features">功能与外观</string>
     <string name="settings_group_maintenance">数据与维护</string>
     <string name="settings_service_summary">管理手势运行所需的无障碍服务</string>
     <string name="settings_appearance_summary">主题、颜色与视觉效果</string>
