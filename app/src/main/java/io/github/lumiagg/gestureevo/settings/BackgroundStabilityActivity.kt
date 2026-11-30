@@ -96,13 +96,17 @@ class BackgroundStabilityActivity : AppCompatActivity() {
     private fun refreshAccessibilityStatus() {
         lifecycleScope.launch {
             autoOpenAccessibilityService(applicationContext)
-            val titleRes = if (evoAccessibilityServiceIsEnable(applicationContext)) {
-                R.string.settings_accessibility_running
-            } else {
-                R.string.settings_accessibility_off
-            }
-            binding.accessibilityServiceButton.setTitle(getString(titleRes))
+            updateAccessibilityServiceTitle()
         }
+    }
+
+    private fun updateAccessibilityServiceTitle() {
+        val titleRes = if (evoAccessibilityServiceIsEnable(applicationContext)) {
+            R.string.settings_accessibility_running
+        } else {
+            R.string.settings_accessibility_off
+        }
+        binding.accessibilityServiceButton.setTitle(getString(titleRes))
     }
 
     private fun openBatterySettings() {

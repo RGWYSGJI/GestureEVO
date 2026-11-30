@@ -1,22 +1,17 @@
 package io.github.lumiagg.gestureevo.settings
 
-import android.accessibilityservice.AccessibilityServiceInfo
-import android.content.Context
-import android.content.Context.ACCESSIBILITY_SERVICE
 import android.content.Intent
 import android.os.Bundle
-import android.provider.Settings
 import android.transition.Fade
 import android.util.Log
 import android.view.View
-import android.view.accessibility.AccessibilityManager
-import androidx.core.app.ActivityOptionsCompat
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -31,11 +26,8 @@ import io.github.lumiagg.gestureevo.utils.PreferenceDataStoreAdapter
 import io.github.lumiagg.gestureevo.utils.readKey
 import io.github.lumiagg.gestureevo.utils.saveKey
 import io.github.lumiagg.gestureevo.utils.settingsStore
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class SettingsActivity : AppCompatActivity() {
     lateinit var binding: ActivitySettingsBinding
@@ -57,7 +49,6 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsSearchEntryCard.setOnClickListener {
             openSettingsSearch()
         }
-
     }
 
     private fun setupSystemBars() {
@@ -130,10 +121,10 @@ class SettingsActivity : AppCompatActivity() {
 
             bindPreference("preferenceConfigTrigger", FreeTriggerSettingsActivity::class.java)
             bindPreference("preferenceActionView", ActionViewSettingsActivity::class.java)
-            bindPreference("preferenceAppearance", AppearanceSettingsActivity::class.java)
             bindPreference("preferenceSearch", SearchEngineSettingsActivity::class.java)
-            bindPreference("preferenceData", DataBackActivity::class.java)
             bindPreference("preferenceInspire", InspireSettingsActivity::class.java)
+            bindPreference("preferenceAppearance", AppearanceSettingsActivity::class.java)
+            bindPreference("preferenceData", DataBackActivity::class.java)
             bindPreference("preferenceBackgroundStability", BackgroundStabilityActivity::class.java)
             bindPreference("preferenceAbout") {
                 showAboutBottomSheet(requireActivity() as AppCompatActivity)
@@ -191,45 +182,3 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 }
-
-fun evoAccessibilityServiceIsEnable(context: Context): Boolean {
-    val accessibilityManager =
-        (context.getSystemService(ACCESSIBILITY_SERVICE) as AccessibilityManager)
-    val accessibilityServices = accessibilityManager.getEnabledAccessibilityServiceList(
-        AccessibilityServiceInfo.FEEDBACK_ALL_MASK
-    )
-    for (info in accessibilityServices) {
-        if (info.id.contains(context.packageName)) {
-            return true
-        }
-    }
-    return false
-}
-
-suspend fun autoOpenAccessibilityService(context: Context): Boolean =
-    withContext(Dispatchers.Default) {
-        if (evoAccessibilityServiceIsEnable(context)) {
-            return@withContext true
-        } else {
-            try {
-                Log.d("SettingsActivity", "autoOpenAccessibilityService: ")
-                val enabledService = Settings.Secure.getString(
-                    context.contentResolver,
-                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-                )
-                Settings.Secure.putString(
-                    context.contentResolver,
-                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-                    "$enabledService:${context.packageName}/${context.packageName}.gesture.GestureService"
-                )
-                Settings.Secure.putInt(
-                    context.contentResolver,
-                    Settings.Secure.ACCESSIBILITY_ENABLED, 1
-                )
-                delay(300)
-                return@withContext true
-            } catch (e: SecurityException) {
-                return@withContext false
-            }
-        }
-    }
