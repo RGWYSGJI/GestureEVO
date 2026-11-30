@@ -255,4 +255,60 @@
         <item name="android:colorBackground">@color/magicos_11_surface</item>
         <item name="colorOnBackground">@color/magicos_11_onSurface</item>
     </style>
+    <style name="ThemeOverlay.GestureEVO.Dynamic.MagicOS11_2" parent="">
+        <item name="colorPrimary">@color/magicos_11_2_primary</item>
+        <item name="colorOnPrimary">@color/magicos_11_2_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/magicos_11_2_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/magicos_11_2_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/magicos_11_2_primaryInverse</item>
+        <item name="colorSecondary">@color/magicos_11_2_secondary</item>
+        <item name="colorOnSecondary">@color/magicos_11_2_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/magicos_11_2_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/magicos_11_2_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/magicos_11_2_tertiary</item>
+        <item name="colorOnTertiary">@color/magicos_11_2_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/magicos_11_2_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/magicos_11_2_onTertiaryContainer</item>
+        <item name="colorSurface">@color/magicos_11_2_surface</item>
+        <item name="colorOnSurface">@color/magicos_11_2_onSurface</item>
+        <item name="colorSurfaceVariant">@color/magicos_11_2_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/magicos_11_2_onSurfaceVariant</item>
+        <item name="colorOutline">@color/magicos_11_2_outline</item>
+        <item name="colorSurfaceInverse">@color/magicos_11_2_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/magicos_11_2_inverseOnSurface</item>
+        <item name="colorSurfaceContainer">@color/magicos_11_2_surfaceContainer</item>
+        <item name="colorSurfaceContainerLow">@color/magicos_11_2_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerHigh">@color/magicos_11_2_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/magicos_11_2_surfaceContainerHighest</item>
+        <item name="android:colorBackground">@color/magicos_11_2_surface</item>
+        <item name="colorOnBackground">@color/magicos_11_2_onSurface</item>
+    </style>
+    <style name="ThemeOverlay.GestureEVO.Dynamic.MagicOS11_3" parent="">
+        <item name="colorPrimary">@color/magicos_11_3_primary</item>
+        <item name="colorOnPrimary">@color/magicos_11_3_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/magicos_11_3_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/magicos_11_3_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/magicos_11_3_primaryInverse</item>
+        <item name="colorSecondary">@color/magicos_11_3_secondary</item>
+        <item name="colorOnSecondary">@color/magicos_11_3_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/magicos_11_3_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/magicos_11_3_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/magicos_11_3_tertiary</item>
+        <item name="colorOnTertiary">@color/magicos_11_3_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/magicos_11_3_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/magicos_11_3_onTertiaryContainer</item>
+        <item name="colorSurface">@color/magicos_11_3_surface</item>
+        <item name="colorOnSurface">@color/magicos_11_3_onSurface</item>
+        <item name="colorSurfaceVariant">@color/magicos_11_3_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/magicos_11_3_onSurfaceVariant</item>
+        <item name="colorOutline">@color/magicos_11_3_outline</item>
+        <item name="colorSurfaceInverse">@color/magicos_11_3_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/magicos_11_3_inverseOnSurface</item>
+        <item name="colorSurfaceContainer">@color/magicos_11_3_surfaceContainer</item>
+        <item name="colorSurfaceContainerLow">@color/magicos_11_3_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerHigh">@color/magicos_11_3_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/magicos_11_3_surfaceContainerHighest</item>
+        <item name="android:colorBackground">@color/magicos_11_3_surface</item>
+        <item name="colorOnBackground">@color/magicos_11_3_onSurface</item>
+    </style>
 </resources>
