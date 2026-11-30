@@ -34,9 +34,8 @@ fun showEditTextBottomSheet(
     deleteConfirmationMessage: String? = null,
     onDelete: (() -> Unit)? = null
 ) {
-    val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
     val bottomSheetDialog =
-        BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+        BottomSheetDialog(activity, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
 
     // Set soft input mode
     bottomSheetDialog.window?.setSoftInputMode(

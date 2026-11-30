@@ -71,8 +71,10 @@ abstract class BaseSelectAPPBottomSheet(
     }
 
     private fun initBottomSheet() {
-        bottomSheetDialog = BottomSheetDialog(DynamicColorUtils.dynamicThemedContext(activity),
-            R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+        bottomSheetDialog = BottomSheetDialog(
+            activity,
+            R.style.ThemeOverlay_BottomSheetDialog_Scrollable,
+        )
         bottomSheetDialog.setContentView(R.layout.app_select_bottomsheet)
         bottomSheetDialog.setCanceledOnTouchOutside(false)
         dismissed = false
