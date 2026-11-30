@@ -136,6 +136,7 @@
     <string name="appearance_settings_color_scheme_sunset">Twilight Amber</string>
     <string name="appearance_settings_color_scheme_midnight">Midnight Violet</string>
     <string name="appearance_settings_color_scheme_pink">Blush Rose</string>
+    <string name="appearance_settings_color_scheme_magicos_11">MagicOS 11 style</string>
     <string name="appearance_settings_language_title">Language</string>
     <string name="appearance_settings_language_hint">Select Language</string>
     <string name="appearance_settings_language_follow_system">Follow System</string>

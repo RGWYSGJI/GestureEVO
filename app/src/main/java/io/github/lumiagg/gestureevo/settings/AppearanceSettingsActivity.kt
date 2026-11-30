@@ -638,9 +638,10 @@ class AppearanceSettingsActivity : AppCompatActivity() {
             getString(R.string.appearance_settings_color_scheme_ocean),
             getString(R.string.appearance_settings_color_scheme_sunset),
             getString(R.string.appearance_settings_color_scheme_midnight),
-            getString(R.string.appearance_settings_color_scheme_pink)
+            getString(R.string.appearance_settings_color_scheme_pink),
+            getString(R.string.appearance_settings_color_scheme_magicos_11)
         )
-        val keys = mutableListOf("system", "system_accent", "system_default", "forest", "coral", "ocean", "sunset", "midnight", "pink")
+        val keys = mutableListOf("system", "system_accent", "system_default", "forest", "coral", "ocean", "sunset", "midnight", "pink", "magicos_11")
         binding.dynamicColorSchemeChoice.apply {
             setOptions(labels)
             val savedKey = settingsStore.readKey(KEY_DYNAMIC_COLOR_SCHEME, keys.first())

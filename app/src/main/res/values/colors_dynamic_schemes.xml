@@ -174,4 +174,30 @@
     <color name="system_default_surfaceContainer">#F3EDF7</color>
     <color name="system_default_surfaceContainerHigh">#ECE6F0</color>
     <color name="system_default_surfaceContainerHighest">#E6E0E9</color>
+
+    <!-- MagicOS 11 light (fixed OEM-inspired palette) -->
+    <color name="magicos_11_primary">#0066CC</color>
+    <color name="magicos_11_onPrimary">#FFFFFF</color>
+    <color name="magicos_11_primaryContainer">#D6E6FF</color>
+    <color name="magicos_11_onPrimaryContainer">#001B3A</color>
+    <color name="magicos_11_primaryInverse">#A9C7FF</color>
+    <color name="magicos_11_secondary">#4A6080</color>
+    <color name="magicos_11_onSecondary">#FFFFFF</color>
+    <color name="magicos_11_secondaryContainer">#DCE6F5</color>
+    <color name="magicos_11_onSecondaryContainer">#0B1B2B</color>
+    <color name="magicos_11_tertiary">#006B5F</color>
+    <color name="magicos_11_onTertiary">#FFFFFF</color>
+    <color name="magicos_11_tertiaryContainer">#B8F0E4</color>
+    <color name="magicos_11_onTertiaryContainer">#00201C</color>
+    <color name="magicos_11_surface">#F7FAFF</color>
+    <color name="magicos_11_onSurface">#171C22</color>
+    <color name="magicos_11_surfaceVariant">#DDE3EC</color>
+    <color name="magicos_11_onSurfaceVariant">#414750</color>
+    <color name="magicos_11_outline">#717780</color>
+    <color name="magicos_11_inverseSurface">#2C3137</color>
+    <color name="magicos_11_inverseOnSurface">#EFF1F5</color>
+    <color name="magicos_11_surfaceContainer">#EDF2FA</color>
+    <color name="magicos_11_surfaceContainerHigh">#E6ECF5</color>
+    <color name="magicos_11_surfaceContainerHighest">#E0E6EF</color>
+    <color name="magicos_11_surfaceContainerLow">#F3F7FD</color>
 </resources>
