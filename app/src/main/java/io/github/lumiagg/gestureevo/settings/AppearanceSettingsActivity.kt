@@ -62,6 +62,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         ColorSchemeOption("magicos_11", R.string.appearance_settings_color_scheme_magicos_11),
         ColorSchemeOption("magicos_11_2", R.string.appearance_settings_color_scheme_magicos_11_2),
         ColorSchemeOption("magicos_11_3", R.string.appearance_settings_color_scheme_magicos_11_3),
+        ColorSchemeOption("magicos_11_4", R.string.appearance_settings_color_scheme_magicos_11_4),
     )
 
     companion object {

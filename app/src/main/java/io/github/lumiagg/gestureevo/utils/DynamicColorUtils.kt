@@ -66,7 +66,8 @@ object DynamicColorUtils {
         PINK("pink", R.style.ThemeOverlay_GestureEVO_Dynamic_Pink),
         MAGICOS_11("magicos_11", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11),
         MAGICOS_11_2("magicos_11_2", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_2),
-        MAGICOS_11_3("magicos_11_3", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_3);
+        MAGICOS_11_3("magicos_11_3", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_3),
+        MAGICOS_11_4("magicos_11_4", R.style.ThemeOverlay_GestureEVO_Dynamic_MagicOS11_4);
 
         companion object {
             fun fromKey(key: String) = entries.firstOrNull { it.key == key } ?: SYSTEM
@@ -375,6 +376,7 @@ object DynamicColorUtils {
             Scheme.MAGICOS_11 -> loadPalette(context, "magicos_11", isDark)
             Scheme.MAGICOS_11_2 -> loadPalette(context, "magicos_11_2", isDark)
             Scheme.MAGICOS_11_3 -> loadPalette(context, "magicos_11_3", isDark)
+            Scheme.MAGICOS_11_4 -> loadPalette(context, "magicos_11_4", isDark)
             Scheme.SYSTEM -> loadPalette(context, "forest", isDark) // fallback for pre-S
         }
     }
@@ -455,6 +457,25 @@ object DynamicColorUtils {
             "surfaceContainer" to R.color.magicos_11_3_surfaceContainer,
             "surfaceContainerHigh" to R.color.magicos_11_3_surfaceContainerHigh,
             "surfaceContainerHighest" to R.color.magicos_11_3_surfaceContainerHighest,
+        ),
+        "magicos_11_4" to mapOf(
+            "primary" to R.color.magicos_11_4_primary,
+            "onPrimary" to R.color.magicos_11_4_onPrimary,
+            "primaryContainer" to R.color.magicos_11_4_primaryContainer,
+            "onPrimaryContainer" to R.color.magicos_11_4_onPrimaryContainer,
+            "primaryInverse" to R.color.magicos_11_4_primaryInverse,
+            "secondaryContainer" to R.color.magicos_11_4_secondaryContainer,
+            "onSecondaryContainer" to R.color.magicos_11_4_onSecondaryContainer,
+            "surface" to R.color.magicos_11_4_surface,
+            "onSurface" to R.color.magicos_11_4_onSurface,
+            "surfaceVariant" to R.color.magicos_11_4_surfaceVariant,
+            "onSurfaceVariant" to R.color.magicos_11_4_onSurfaceVariant,
+            "outline" to R.color.magicos_11_4_outline,
+            "inverseSurface" to R.color.magicos_11_4_inverseSurface,
+            "inverseOnSurface" to R.color.magicos_11_4_inverseOnSurface,
+            "surfaceContainer" to R.color.magicos_11_4_surfaceContainer,
+            "surfaceContainerHigh" to R.color.magicos_11_4_surfaceContainerHigh,
+            "surfaceContainerHighest" to R.color.magicos_11_4_surfaceContainerHighest,
         ),
         "forest" to mapOf(
             "primary" to R.color.forest_primary,
