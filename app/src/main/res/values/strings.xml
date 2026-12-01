@@ -558,7 +558,7 @@
     <string name="link_radar_selection_open_by">点击将由 </string>
     <string name="link_radar_selection_open"> 打开</string>
     <string name="link_radar_selection_target_icon">目标应用图标</string>
-    <string name="inspire_settings_pointer_settings_title">指针设置</string>
+    <string name="inspire_settings_pointer_settings_title">触摸板设置</string>
     <string name="inspire_settings_pointer_settings_description">调整指针外观、触摸区域和拖动行为</string>
     <string name="inspire_settings_pointer_touch_area_offset">触摸区域上下偏移</string>
     <string name="inspire_settings_pointer_touch_area_offset_desc">调整指针触摸区域的显示位置，负数向上，正数向下</string>
