@@ -43,7 +43,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAppearanceSettingsBinding
     private var pendingOverridePackage: APPModel? = null
-    private var isTrackingSideIndexAlpha = false
 
     private data class ColorSchemeOption(
         val key: String,
@@ -386,50 +385,53 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     }
 
     private fun setupSideAppIndexAlphaControls() {
-        bindSideAppIndexAlphaSlider(
-            binding.sideAppIndexLetterAlphaSlider,
-            binding.sideAppIndexLetterAlphaValue,
+        val initialAlpha = settingsStore.readKey(
             SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA,
-        )
+            SideAppIndexAppearance.DEFAULT_ALPHA,
+        ).coerceIn(SideAppIndexAppearance.MIN_ALPHA, SideAppIndexAppearance.MAX_ALPHA)
+        updateSideAppIndexLetterAlphaText(initialAlpha)
+
+        binding.sideAppIndexLetterAlphaRow.setOnClickListener {
+            lifecycleScope.launch {
+                val currentAlpha = settingsStore.readKey(
+                    SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA,
+                    SideAppIndexAppearance.DEFAULT_ALPHA,
+                ).coerceIn(SideAppIndexAppearance.MIN_ALPHA, SideAppIndexAppearance.MAX_ALPHA)
+                SettingsSliderBottomSheet(
+                    activity = this@AppearanceSettingsActivity,
+                    titleRes = R.string.side_app_index_letter_alpha,
+                    initialValue = currentAlpha.toFloat(),
+                    valueFrom = SideAppIndexAppearance.MIN_ALPHA.toFloat(),
+                    valueTo = SideAppIndexAppearance.MAX_ALPHA.toFloat(),
+                    stepSize = 1f,
+                    formatValue = { value ->
+                        getString(R.string.side_app_index_alpha_percent, value.roundToInt())
+                    },
+                ) { value ->
+                    lifecycleScope.launch {
+                        val alpha = value.roundToInt()
+                            .coerceIn(SideAppIndexAppearance.MIN_ALPHA, SideAppIndexAppearance.MAX_ALPHA)
+                        settingsStore.saveKey(SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA, alpha)
+                        updateSideAppIndexLetterAlphaText(alpha)
+                    }
+                }.show()
+            }
+        }
+
         lifecycleScope.launch {
             settingsStore.data.collect { preferences ->
-                updateSideAppIndexAlphaSlider(
-                    binding.sideAppIndexLetterAlphaSlider,
-                    binding.sideAppIndexLetterAlphaValue,
-                    preferences.readKey(
-                        SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA,
-                        SideAppIndexAppearance.DEFAULT_ALPHA,
-                    ),
-                )
+                val alpha = preferences.readKey(
+                    SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA,
+                    SideAppIndexAppearance.DEFAULT_ALPHA,
+                ).coerceIn(SideAppIndexAppearance.MIN_ALPHA, SideAppIndexAppearance.MAX_ALPHA)
+                updateSideAppIndexLetterAlphaText(alpha)
             }
         }
     }
 
-    private fun bindSideAppIndexAlphaSlider(slider: Slider, valueView: TextView, key: String) {
-        slider.addOnChangeListener { _, value, _ ->
-            valueView.text = getString(R.string.side_app_index_alpha_percent, value.roundToInt())
-        }
-        slider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {
-                isTrackingSideIndexAlpha = true
-            }
-
-            override fun onStopTrackingTouch(slider: Slider) {
-                isTrackingSideIndexAlpha = false
-                val alpha = slider.value.roundToInt()
-                    .coerceIn(SideAppIndexAppearance.MIN_ALPHA, SideAppIndexAppearance.MAX_ALPHA)
-                valueView.text = getString(R.string.side_app_index_alpha_percent, alpha)
-                lifecycleScope.launch { settingsStore.saveKey(key, alpha) }
-            }
-        })
-    }
-
-    private fun updateSideAppIndexAlphaSlider(slider: Slider, valueView: TextView, value: Int) {
-        val alpha = value.coerceIn(SideAppIndexAppearance.MIN_ALPHA, SideAppIndexAppearance.MAX_ALPHA)
-        if (!isTrackingSideIndexAlpha) {
-            slider.value = alpha.toFloat()
-            valueView.text = getString(R.string.side_app_index_alpha_percent, alpha)
-        }
+    private fun updateSideAppIndexLetterAlphaText(alpha: Int) {
+        binding.selectedSideAppIndexLetterAlphaText.text =
+            getString(R.string.side_app_index_alpha_percent, alpha)
     }
 
     private suspend fun resolveWheelBackgroundColor(): Int {

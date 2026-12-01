@@ -370,45 +370,20 @@
               android:layout_width="wrap_content"
               android:layout_height="wrap_content" />
           </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
-          <LinearLayout
+          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+            android:id="@+id/sideAppIndexLetterAlphaRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical">
-            <LinearLayout
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:gravity="center_vertical"
-              android:orientation="horizontal">
-              <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/side_app_index_letter_alpha"
-                android:textAppearance="?attr/textAppearanceBodyLarge" />
-              <TextView
-                android:id="@+id/sideAppIndexLetterAlphaValue"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/side_app_index_alpha_default"
-                android:textAppearance="?attr/textAppearanceBodyMedium" />
-            </LinearLayout>
-            <com.google.android.material.slider.Slider
-              android:id="@+id/sideAppIndexLetterAlphaSlider"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:stepSize="1"
-              android:value="100"
-              android:valueFrom="0"
-              android:valueTo="100"
-              app:labelBehavior="gone" />
+            android:layout_marginTop="8dp"
+            app:settingsRowTitle="@string/side_app_index_letter_alpha"
+            app:settingsRowSummary="@string/side_app_index_letter_alpha_summary">
             <TextView
-              android:layout_width="match_parent"
+              android:id="@+id/selectedSideAppIndexLetterAlphaText"
+              android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:text="@string/side_app_index_letter_alpha_summary"
-              android:textAppearance="?attr/textAppearanceBodySmall"
-              android:textColor="?attr/colorOnSurfaceVariant" />
-          </LinearLayout>
+              android:text="@string/side_app_index_alpha_default"
+              android:textColor="?attr/colorPrimary" />
+          </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
         </LinearLayout>
       </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
       <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
