@@ -35,9 +35,6 @@ object PinPoolStore {
         cleanupMissingImages(context).toMutableList()
     }
 
-    suspend fun loadPinsForDisplay(context: Context): MutableList<PinPoolItem> =
-        loadPins(context)
-
     suspend fun findPin(context: Context, id: String): PinPoolItem? = withContext(Dispatchers.IO) {
         ensureMigrated(context)
         getPinPoolDao().findById(id)?.toItem()?.let { normalizePinImagePath(pinImageDir(context), it) }
