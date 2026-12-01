@@ -28,7 +28,6 @@ import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
 import io.github.lumiagg.gestureevo.settings.ui.BlackListSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
-import io.github.lumiagg.gestureevo.settings.ui.DurationSliderBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.PointerTouchAreaOffsetBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
 import io.github.lumiagg.gestureevo.settings.ui.SettingsChoiceRow
@@ -88,8 +87,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         const val KEY_PIN_POOL_AUTO_COPY_IMAGE_TO_CLIPBOARD =
             "key_pin_pool_auto_copy_image_to_clipboard"
         const val DEFAULT_PIN_POOL_AUTO_COPY_IMAGE_TO_CLIPBOARD = false
-        const val KEY_PIN_POOL_AUTO_DELETE_DAYS = "key_pin_pool_auto_delete_days"
-        const val PIN_POOL_AUTO_DELETE_DAYS_MAX = 30
         const val PIN_POOL_DISPLAY_MODE_FULLSCREEN = "fullscreen"
         const val PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR = "left_sidebar"
         const val PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR = "right_sidebar"
@@ -201,10 +198,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         binding.pinPoolAutoCopyClipboardSwitch.isChecked = settingsStore.readKey(
             KEY_PIN_POOL_AUTO_COPY_IMAGE_TO_CLIPBOARD,
             DEFAULT_PIN_POOL_AUTO_COPY_IMAGE_TO_CLIPBOARD
-        )
-        updatePinPoolAutoDeleteVisibility(autoSaveEnabled)
-        updatePinPoolAutoDeleteText(
-            settingsStore.readKey(KEY_PIN_POOL_AUTO_DELETE_DAYS, 0)
         )
 
         // Translation app
@@ -365,16 +358,7 @@ class InspireSettingsActivity : AppCompatActivity() {
 
         saveSwitchOnChange(binding.pinPoolLocalRuleExtractionSwitch, KEY_PIN_POOL_LOCAL_RULE_EXTRACTION)
 
-        binding.pinPoolSaveScreenContentSwitch.setOnCheckedChangeListener { _, isChecked ->
-            updatePinPoolAutoDeleteVisibility(isChecked)
-            lifecycleScope.launch {
-                settingsStore.saveKey(KEY_PIN_POOL_SAVE_SCREEN_CONTENT_IMAGES, isChecked)
-            }
-        }
-
-        binding.pinPoolAutoDeleteRow.setOnClickListener {
-            showPinPoolAutoDeleteBottomSheet()
-        }
+        saveSwitchOnChange(binding.pinPoolSaveScreenContentSwitch, KEY_PIN_POOL_SAVE_SCREEN_CONTENT_IMAGES)
 
         saveSwitchOnChange(binding.pinPoolAutoCopyClipboardSwitch, KEY_PIN_POOL_AUTO_COPY_IMAGE_TO_CLIPBOARD)
     }
@@ -662,41 +646,6 @@ class InspireSettingsActivity : AppCompatActivity() {
             R.string.inspire_settings_pointer_touch_area_offset_dp,
             offsetDp.coerceIn(-150, 150)
         )
-    }
-
-    private fun updatePinPoolAutoDeleteVisibility(autoSaveEnabled: Boolean) {
-        binding.pinPoolAutoDeleteGroup.visibility =
-            if (autoSaveEnabled) View.VISIBLE else View.GONE
-    }
-
-    private fun showPinPoolAutoDeleteBottomSheet() {
-        lifecycleScope.launch {
-            DurationSliderBottomSheet(
-                activity = this@InspireSettingsActivity,
-                initialSeconds = settingsStore.readKey(KEY_PIN_POOL_AUTO_DELETE_DAYS, 0),
-                titleRes = R.string.inspire_settings_pin_pool_auto_delete_title,
-                maxValue = PIN_POOL_AUTO_DELETE_DAYS_MAX,
-                persistLabelRes = R.string.inspire_settings_pin_pool_auto_delete_off_short,
-                valueFormatRes = R.string.inspire_settings_pin_pool_auto_delete_days,
-            ) { selectedDays ->
-                lifecycleScope.launch {
-                    settingsStore.saveKey(KEY_PIN_POOL_AUTO_DELETE_DAYS, selectedDays)
-                    updatePinPoolAutoDeleteText(selectedDays)
-                }
-            }.show()
-        }
-    }
-
-    private fun updatePinPoolAutoDeleteText(days: Int) {
-        binding.selectedPinPoolAutoDeleteText.text = formatPinPoolAutoDelete(days)
-    }
-
-    private fun formatPinPoolAutoDelete(days: Int): String {
-        return if (days <= 0) {
-            getString(R.string.inspire_settings_pin_pool_auto_delete_off)
-        } else {
-            getString(R.string.inspire_settings_pin_pool_auto_delete_days, days)
-        }
     }
 
     private fun bindMouseSpeedSlider(

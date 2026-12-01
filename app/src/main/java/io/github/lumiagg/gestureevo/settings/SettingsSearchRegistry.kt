@@ -790,15 +790,6 @@ object SettingsSearchRegistry {
             keywords = listOf("Pin池", "剪贴板", "复制", "自动写入", "粘贴", "pin pool", "clipboard", "auto copy")
         ),
         entry(
-            id = "inspire_pin_pool_auto_delete",
-            titleResId = R.string.inspire_settings_pin_pool_auto_delete_title,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.pin_pool_auto_delete_row,
-            summaryResId = R.string.inspire_settings_pin_pool_auto_delete_desc,
-            keywords = listOf("定期删除", "自动删除", "过期", "auto delete", "pin pool")
-        ),
-        entry(
             id = "accessibility_blacklist",
             titleResId = R.string.accessibility_blacklist_title,
             pageTitleResId = R.string.inspire_settings_title,

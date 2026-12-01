@@ -36,11 +36,7 @@ object PinPoolStore {
     }
 
     suspend fun loadPinsForDisplay(context: Context): MutableList<PinPoolItem> =
-        withContext(Dispatchers.IO) {
-            ensureMigrated(context)
-            purgeExpiredAutoSave(context)
-            cleanupMissingImages(context).toMutableList()
-        }
+        loadPins(context)
 
     suspend fun findPin(context: Context, id: String): PinPoolItem? = withContext(Dispatchers.IO) {
         ensureMigrated(context)
@@ -214,25 +210,6 @@ object PinPoolStore {
             compareByDescending<PinPoolItem> { it.pinnedAt }
                 .thenByDescending { it.createdAt }
         )
-    }
-
-    private suspend fun purgeExpiredAutoSave(context: Context) {
-        val days = context.settingsStore.readKey(
-            InspireSettingsActivity.KEY_PIN_POOL_AUTO_DELETE_DAYS,
-            0
-        )
-        if (days <= 0) return
-        val expireBefore = System.currentTimeMillis() -
-            days.coerceAtMost(InspireSettingsActivity.PIN_POOL_AUTO_DELETE_DAYS_MAX) *
-            24L * 60L * 60L * 1000L
-        val dao = getPinPoolDao()
-        dao.getExpiredUnpinnedByCategory(PinPoolCategory.SCREEN_CONTENT, expireBefore)
-            .forEach { item ->
-                if (item.type == PinType.IMAGE.name) {
-                    deletePinImageFile(pinImageDir(context), item.imagePath)
-                }
-                dao.deleteById(item.id)
-            }
     }
 
     private suspend fun loadCurrentPins(context: Context): MutableList<PinPoolItem> =

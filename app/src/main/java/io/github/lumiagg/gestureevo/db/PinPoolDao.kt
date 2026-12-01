@@ -27,14 +27,6 @@ interface PinPoolDao {
     @Query("SELECT * FROM PinPoolItem WHERE category = :category AND pinnedAt <= 0")
     suspend fun getUnpinnedByCategory(category: String): List<PinPoolModel>
 
-    @Query(
-        "SELECT * FROM PinPoolItem WHERE category = :category AND pinnedAt <= 0 AND createdAt < :expireBefore"
-    )
-    suspend fun getExpiredUnpinnedByCategory(
-        category: String,
-        expireBefore: Long,
-    ): List<PinPoolModel>
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(model: PinPoolModel)
 
