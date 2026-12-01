@@ -446,8 +446,6 @@
         <item quantity="one">%d app added</item>
         <item quantity="other">%d apps added</item>
     </plurals>
-    <string name="inspire_settings_quick_links_title">More settings</string>
-    <string name="inspire_settings_quick_links_summary">Link handling and external function calls</string>
     <string name="inspire_settings_link_distribution_title">Link distribution</string>
     <string name="inspire_settings_link_distribution_summary">Manage how links are opened and distributed</string>
     <string name="inspire_settings_screen_content_title">Screen Content Settings</string>

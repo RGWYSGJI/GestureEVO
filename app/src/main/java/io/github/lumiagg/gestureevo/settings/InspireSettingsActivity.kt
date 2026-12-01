@@ -72,7 +72,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         const val KEY_SEARCH_APP = "key_search_app"
         const val KEY_SEARCH_LINK = "key_search_link"
 
-        const val KEY_POINTER_TOUCH_AREA_OFFSET_DP = "key_pointer_touch_area_offset_dp"
         const val KEY_ENABLE_POINTER_DRAG_MODE = "key_enable_pointer_drag_mode"
         const val KEY_POINTER_TOP_EDGE_PANELS = "key_pointer_top_edge_panels"
         const val KEY_MOUSE_ARROW_SPEED = "key_mouse_arrow_speed"

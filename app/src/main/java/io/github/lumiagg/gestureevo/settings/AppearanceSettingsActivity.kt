@@ -156,14 +156,16 @@ class AppearanceSettingsActivity : AppCompatActivity() {
             }
         }
 
-        val savedOffset = settingsStore.readKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, 0)
+        val initialOffset = settingsStore.readKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, 0)
             .coerceIn(-150, 150)
-        updatePointerTouchAreaOffsetText(savedOffset)
+        updatePointerTouchAreaOffsetText(initialOffset)
         binding.pointerTouchAreaOffsetRow.setOnClickListener {
+            val currentOffset = settingsStore.readKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, 0)
+                .coerceIn(-150, 150)
             SettingsSliderBottomSheet(
                 activity = this@AppearanceSettingsActivity,
                 titleRes = R.string.inspire_settings_pointer_touch_area_offset,
-                initialValue = savedOffset.toFloat(),
+                initialValue = currentOffset.toFloat(),
                 valueFrom = -150f,
                 valueTo = 150f,
                 stepSize = 1f,
@@ -184,20 +186,26 @@ class AppearanceSettingsActivity : AppCompatActivity() {
 
         val savedSize = settingsStore.readKey(KEY_POINTER_SIZE, POINTER_SIZE_DEFAULT)
             .coerceIn(POINTER_SIZE_MIN, POINTER_SIZE_MAX)
-        binding.pointerSizeSlider.value = savedSize.toFloat()
-        binding.pointerSizeValue.text = "${savedSize}dp"
-        binding.pointerSizeSlider.addOnChangeListener { _, value, _ ->
-            binding.pointerSizeValue.text = "${value.toInt()}dp"
-        }
-        binding.pointerSizeSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {}
-
-            override fun onStopTrackingTouch(slider: Slider) {
+        binding.selectedPointerSizeText.text = "${savedSize}dp"
+        binding.pointerSizeRow.setOnClickListener {
+            val currentSize = settingsStore.readKey(KEY_POINTER_SIZE, POINTER_SIZE_DEFAULT)
+                .coerceIn(POINTER_SIZE_MIN, POINTER_SIZE_MAX)
+            SettingsSliderBottomSheet(
+                activity = this@AppearanceSettingsActivity,
+                titleRes = R.string.appearance_settings_pointer_size,
+                initialValue = currentSize.toFloat(),
+                valueFrom = POINTER_SIZE_MIN.toFloat(),
+                valueTo = POINTER_SIZE_MAX.toFloat(),
+                stepSize = 1f,
+                formatValue = { value -> "${value.toInt()}dp" },
+            ) { value ->
                 lifecycleScope.launch {
-                    settingsStore.saveKey(KEY_POINTER_SIZE, slider.value.toInt())
+                    val size = value.toInt().coerceIn(POINTER_SIZE_MIN, POINTER_SIZE_MAX)
+                    settingsStore.saveKey(KEY_POINTER_SIZE, size)
+                    binding.selectedPointerSizeText.text = "${size}dp"
                 }
-            }
-        })
+            }.show()
+        }
 
         binding.pointerClickFeedbackSwitch.isChecked =
             settingsStore.readKey(KEY_POINTER_CLICK_FEEDBACK, true)
