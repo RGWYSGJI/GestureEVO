@@ -17,4 +17,8 @@
   <string name="side_app_index_letter_alpha_summary">调整选中字母和左上角当前字母的圆角背景透明度</string>
   <string name="side_app_index_alpha_percent">%1$d%%</string>
   <string name="side_app_index_alpha_default">100%</string>
+  <string name="side_app_index_whitelist">应用白名单</string>
+  <string name="side_app_index_whitelist_summary">仅在这些应用显示侧滑索引；未选择时全部显示</string>
+  <string name="side_app_index_whitelist_empty">全部应用</string>
+  <string name="side_app_index_whitelist_count">%1$d 个应用</string>
 </resources>

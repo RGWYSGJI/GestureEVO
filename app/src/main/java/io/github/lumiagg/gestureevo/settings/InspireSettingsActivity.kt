@@ -27,7 +27,9 @@ import io.github.lumiagg.gestureevo.databinding.ActivityInspireSettingsBinding
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
 import io.github.lumiagg.gestureevo.settings.ui.BlackListSelectAPPBottomSheet
+import io.github.lumiagg.gestureevo.settings.ui.BlackListWithNoDBSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
+import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexWhitelist
 import io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
 import io.github.lumiagg.gestureevo.settings.ui.SettingsSliderBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
@@ -66,6 +68,33 @@ class InspireSettingsActivity : AppCompatActivity() {
         val row: SettingsNavRow,
         val valueView: TextView,
     )
+
+    private fun updateSideAppIndexWhitelistSummary() {
+        val count = SideAppIndexWhitelist.current().size
+        binding.selectedSideAppIndexWhitelistText.text = if (count == 0) {
+            getString(R.string.side_app_index_whitelist_empty)
+        } else {
+            getString(R.string.side_app_index_whitelist_count, count)
+        }
+    }
+
+    private fun showSideAppIndexWhitelistSelector() {
+        val selected = SideAppIndexWhitelist.current().toMutableList()
+        BlackListWithNoDBSelectAPPBottomSheet(
+            this,
+            lifecycleScope,
+            object : BlackListWithNoDBSelectAPPBottomSheet.BlackListSelectAPPCallBack {
+                override fun selectCompleted(blackList: List<String>) {
+                    lifecycleScope.launch {
+                        SideAppIndexWhitelist.save(applicationContext, blackList)
+                        updateSideAppIndexWhitelistSummary()
+                    }
+                }
+            },
+            selected,
+            whitelist = true,
+        ).show()
+    }
 
     companion object {
         // Preference keys
@@ -150,6 +179,8 @@ class InspireSettingsActivity : AppCompatActivity() {
     private suspend fun initializeViews() {
         binding.sideAppIndexReverseLettersSwitch.isChecked =
             settingsStore.readKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, false)
+        SideAppIndexWhitelist.load(applicationContext)
+        updateSideAppIndexWhitelistSummary()
         // Initialize OCR-priority switch state
         val ocrPriority = settingsStore.readKey(KEY_OCR_PRIORITY, true)
         binding.ocrPrioritySwitch.isChecked = ocrPriority
@@ -248,6 +279,9 @@ class InspireSettingsActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         saveSwitchOnChange(binding.sideAppIndexReverseLettersSwitch, KEY_SIDE_APP_INDEX_REVERSE_LETTERS)
+        binding.sideAppIndexWhitelistRow.setOnClickListener {
+            showSideAppIndexWhitelistSelector()
+        }
         // OCR-priority switch listener
         binding.ocrPrioritySwitch.setOnCheckedChangeListener { _, isChecked ->
             lifecycleScope.launch {

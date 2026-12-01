@@ -23,6 +23,7 @@ import io.github.lumiagg.gestureevo.drop.DropContentDispatcher
 import io.github.lumiagg.gestureevo.drop.DropImageDecoder
 import io.github.lumiagg.gestureevo.inspire.ManagedBitmap
 import io.github.lumiagg.gestureevo.inspire.PictureFloating
+import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexWhitelist
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_ENABLED
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_POSITION
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_POSITION_BOTTOM
@@ -159,6 +160,7 @@ class GestureService : AccessibilityService(), CoroutineScope {
         lastNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         launch {
             IconHelper.initIconConfig(applicationContext)
+            SideAppIndexWhitelist.load(applicationContext)
         }
     }
 

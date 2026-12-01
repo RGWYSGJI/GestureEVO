@@ -17,4 +17,8 @@
   <string name="side_app_index_letter_alpha_summary">Adjust the rounded background opacity for the selected and current letters</string>
   <string name="side_app_index_alpha_percent">%1$d%%</string>
   <string name="side_app_index_alpha_default">100%</string>
+  <string name="side_app_index_whitelist">App allow-list</string>
+  <string name="side_app_index_whitelist_summary">Show the side index only in these apps; all apps when empty</string>
+  <string name="side_app_index_whitelist_empty">All apps</string>
+  <string name="side_app_index_whitelist_count">%1$d apps</string>
 </resources>

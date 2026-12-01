@@ -432,6 +432,21 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
                 </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
+                <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                  android:id="@+id/sideAppIndexWhitelistRow"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp"
+                  app:settingsRowSummary="@string/side_app_index_whitelist_summary"
+                  app:settingsRowTitle="@string/side_app_index_whitelist">
+                  <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/selectedSideAppIndexWhitelistText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+                </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
               </LinearLayout>
             </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
             <!-- Fork-specific pointer and touchpad settings. -->

@@ -37,6 +37,7 @@ import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companio
 import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_MAIN_SHOW_VIBRATE
 import io.github.lumiagg.gestureevo.pointer.radar.LinkRadarPreferences
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexFloating
+import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexWhitelist
 import io.github.lumiagg.gestureevo.sideappindex.sideAppIndexOpensImmediately
 import io.github.lumiagg.gestureevo.utils.ActionProxy
 import io.github.lumiagg.gestureevo.utils.ScreenTouch
@@ -545,6 +546,10 @@ class GestureManager(
         nativeTouch: ScreenTouch? = null,
         anchorY: Float? = null,
     ) {
+        if (!SideAppIndexWhitelist.isAllowed(CurrentPackageProvider.resolveCurrentPackageName())) {
+            sideIndexTouch = null
+            return
+        }
         sideIndexTouch = touch
         sideAppIndex.value.show(touch?.side ?: side, touch?.point ?: nativeTouch, anchorY)
     }
