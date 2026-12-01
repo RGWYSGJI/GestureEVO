@@ -122,7 +122,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     }
 
     private suspend fun initializeViews() {
-        setupDarkThemeDropdown()
         setupDynamicColorSchemeDropdown()
         refreshCustomColorSwatch()
         setupCustomColorRow()
@@ -309,19 +308,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         )
         val switches: Map<String, CompoundButton> = backgroundSwitches + cardSwitches +
             (KEY_EXTERNAL_DROP_SYSTEM_DRAG_BLUR to binding.externalDropSystemDragBlurSwitch)
-        val on = getString(R.string.appearance_settings_all_on)
-        val off = getString(R.string.appearance_settings_all_off)
-        val mixed = getString(R.string.appearance_settings_partially_on)
-
-        fun bindBulkDropdown(view: SettingsChoiceRow, keys: Set<String>) {
-            view.setOptions(listOf(on, off))
-            view.setOnChoiceListener { position ->
-                lifecycleScope.launch { settingsStore.saveBooleanKeys(keys, position == 0) }
-            }
-        }
-        bindBulkDropdown(binding.globalBackgroundBlurChoice, backgroundSwitches.keys)
-        bindBulkDropdown(binding.globalCardBackgroundBlurChoice, cardSwitches.keys)
-
         switches.forEach { (key, switch) ->
             switch.setOnClickListener {
                 val enabled = switch.isChecked
@@ -336,16 +322,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                 binding.externalDropSystemDragBlurRow.visibility =
                     if (binding.externalDropBackgroundBlurSwitch.isChecked) View.VISIBLE else View.GONE
 
-                fun showBulkState(row: SettingsChoiceRow, keys: Set<String>) {
-                    val enabledCount = keys.count { preferences.readKey(it, false) }
-                    when (enabledCount) {
-                        0 -> row.setSelection(1)
-                        keys.size -> row.setSelection(0)
-                        else -> row.setStatus(mixed)
-                    }
-                }
-                showBulkState(binding.globalBackgroundBlurChoice, backgroundSwitches.keys)
-                showBulkState(binding.globalCardBackgroundBlurChoice, cardSwitches.keys)
             }
         }
     }
@@ -457,23 +433,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                         LocaleListCompat.forLanguageTags(tag)
                     }
                     AppCompatDelegate.setApplicationLocales(locales)
-                }
-            }
-        }
-    }
-
-    private suspend fun setupDarkThemeDropdown() {
-        val modes = AppNightMode.entries
-        val labels = modes.map { getString(it.label) }
-        binding.darkThemeChoice.apply {
-            setOptions(labels)
-            val savedMode = AppNightMode.fromKey(settingsStore.readKey(AppNightMode.KEY, ""))
-            setSelection(savedMode.ordinal)
-            setOnChoiceListener { position ->
-                lifecycleScope.launch {
-                    val mode = modes[position]
-                    settingsStore.saveKey(AppNightMode.KEY, mode.key)
-                    mode.apply(applicationContext)
                 }
             }
         }

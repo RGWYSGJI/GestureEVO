@@ -117,15 +117,8 @@
     <string name="appearance_settings_icon_override_cleared">Cleared</string>
     <string name="appearance_settings_global_icon_corner">Global Icon Corner</string>
     <string name="appearance_settings_global_icon_corner_default">0%</string>
-    <string name="appearance_settings_dark_theme">Dark theme</string>
-    <string name="appearance_settings_dark_theme_system">Follow system settings</string>
-    <string name="appearance_settings_dark_theme_on">On</string>
-    <string name="appearance_settings_dark_theme_off">Off</string>
     <string name="appearance_settings_global_background_blur">Background blur (system dependent)</string>
     <string name="appearance_settings_global_card_background_blur">Card background blur</string>
-    <string name="appearance_settings_all_on">All on</string>
-    <string name="appearance_settings_all_off">All off</string>
-    <string name="appearance_settings_partially_on">Partially on</string>
     <string name="appearance_settings_color_scheme_hint">Choose a scheme</string>
     <string name="appearance_settings_color_scheme_system">Follow wallpaper</string>
     <string name="appearance_settings_color_scheme_custom">Custom</string>
@@ -456,8 +449,8 @@
         <item quantity="one">%d app added</item>
         <item quantity="other">%d apps added</item>
     </plurals>
-    <string name="inspire_settings_feature_directory_title">Quick tools</string>
-    <string name="inspire_settings_feature_directory_summary">Grouped by feature; open a section to configure it</string>
+    <string name="inspire_settings_quick_links_title">More settings</string>
+    <string name="inspire_settings_quick_links_summary">Link handling and external function calls</string>
     <string name="inspire_settings_link_distribution_title">Link distribution</string>
     <string name="inspire_settings_link_distribution_summary">Manage how links are opened and distributed</string>
     <string name="inspire_settings_screen_content_title">Screen Content Settings</string>

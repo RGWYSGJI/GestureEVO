@@ -1,5 +1,6 @@
 package io.github.lumiagg.gestureevo.settings
 
+import android.content.Intent
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_EARLY_TEXT
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_ENABLED
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_TIMEOUT
@@ -17,7 +18,6 @@ import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_SIDEB
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_SIDEBAR_FILL_PRIORITY
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_FILL_HEIGHT
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_FILL_COLUMNS
-import android.content.Intent
 import io.github.lumiagg.gestureevo.utils.app.AShizuku
 import android.os.Bundle
 import android.view.View
@@ -114,7 +114,12 @@ class InspireSettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupToolbar()
-        FeatureSettingsNavigation(this, binding).install(intent)
+        binding.linkDistributionEntry.setOnClickListener {
+            startActivity(Intent(this, LinkRuleSettingsActivity::class.java))
+        }
+        binding.externalActionEntry.setOnClickListener {
+            startActivity(Intent(this, ExternalActionSettingsActivity::class.java))
+        }
         bindLinkRadarSwitch(binding.pointerLinkRadarSwitch)
 
         lifecycleScope.launch {
