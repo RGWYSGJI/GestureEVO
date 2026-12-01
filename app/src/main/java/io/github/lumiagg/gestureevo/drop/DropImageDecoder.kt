@@ -9,7 +9,7 @@ import io.github.lumiagg.gestureevo.inspire.ManagedBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Bounded software decoding shared by content conversion and drop execution. */
+/** Bounded software decoding shared by drop execution and image previews. */
 internal class DropImageDecoder(private val context: Context) {
     suspend fun decode(uri: Uri): ManagedBitmap? {
         var decoded: ManagedBitmap? = null

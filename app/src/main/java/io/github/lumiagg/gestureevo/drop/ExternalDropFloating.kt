@@ -49,7 +49,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Listens for global drags without occupying a touchable area while idle. */
+/** Listens for system drags without occupying a touchable area while idle. */
 internal class ExternalDropFloating(
     private val context: Context,
     private val scope: CoroutineScope,
