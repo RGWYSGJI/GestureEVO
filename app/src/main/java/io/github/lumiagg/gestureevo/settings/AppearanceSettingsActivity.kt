@@ -21,7 +21,6 @@ import io.github.lumiagg.gestureevo.databinding.ActivityAppearanceSettingsBindin
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
-import io.github.lumiagg.gestureevo.settings.ui.SettingsChoiceRow
 import io.github.lumiagg.gestureevo.settings.ui.showColorPickerDialog
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexAppearance
