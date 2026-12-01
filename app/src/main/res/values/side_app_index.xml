@@ -2,7 +2,7 @@
 <resources>
   <string name="side_app_index_settings_title">侧滑设置</string>
   <string name="gesture_action_side_app_index">侧边应用索引</string>
-  <string name="side_app_index_settings_summary">调整侧滑设置的字母顺序</string>
+  <string name="side_app_index_settings_summary">调整侧边应用索引的字母顺序</string>
   <string name="side_app_index_app_profile">%1$s（用户 %2$d）</string>
   <string name="side_app_index_reverse_letters">逆序字母</string>
   <string name="side_app_index_reverse_letters_summary">将索引字母按 Z 到 A 排列，# 组移到末尾</string>
