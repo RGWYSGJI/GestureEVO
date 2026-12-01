@@ -61,9 +61,6 @@
     <string name="action_view_settings_main_style_entry_summary">Adjust the size, offset, corner radius, rectangular layout, and other visual parameters of the main wheel</string>
     <string name="action_view_settings_sub_style_entry_title">Secondary Wheel Style</string>
     <string name="action_view_settings_sub_style_entry_summary">Adjust the size and spacing of the secondary wheel, and whether it follows the primary wheel style</string>
-    <string name="action_view_settings_blacklist_title">Recent Apps Blacklist</string>
-    <string name="action_view_settings_blacklist_description">Set apps that should not appear in the recent apps list</string>
-    <string name="action_view_settings_blacklist_manage">Manage Blacklist</string>
     <string name="action_view_settings_misc_title">Miscellaneous Settings</string>
     <string name="action_view_settings_selected_hint">Prompt Icon When Selected</string>
     <string name="action_view_settings_show_anim">Animation When Appearing</string>
@@ -991,7 +988,6 @@
     <string name="gesture_action_screen_content_fullscreen">Screen content (fullscreen image text)</string>
     <string name="gesture_action_screen_search">Screen search</string>
     <string name="gesture_action_open_other_link">Open external link</string>
-    <string name="gesture_action_recent_app">Recent app (notification)</string>
     <string name="gesture_action_freeze_app">Freeze app</string>
     <string name="gesture_action_other_shortcut">Other app shortcuts</string>
     <string name="gesture_action_freeform_foreground">Foreground freeform app</string>

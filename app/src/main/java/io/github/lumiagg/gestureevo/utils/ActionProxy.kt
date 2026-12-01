@@ -148,10 +148,6 @@ class ActionProxy(private val context: Context, linkString: String) {
                 }
             }
 
-            GestureActionType.RECENT_APP -> {
-                launcherAPP(pkg ?: return)
-            }
-
             GestureActionType.SCREEN_CONTENT -> {
                 produceInspireEvent(InspireEvent(side = TriggerSide.peek()))
             }
@@ -568,7 +564,7 @@ class ActionProxy(private val context: Context, linkString: String) {
     ): ShareOpenResult {
         val requestId = UUID.randomUUID().toString()
         val mainUserAppLaunch = userId == 0L &&
-            (event == GestureActionType.OPEN_APP || event == GestureActionType.RECENT_APP) &&
+            event == GestureActionType.OPEN_APP &&
             targetIntent.action == Intent.ACTION_MAIN &&
             targetIntent.hasCategory(Intent.CATEGORY_LAUNCHER) && targetIntent.component != null
         val shareTarget = Intent(targetIntent)

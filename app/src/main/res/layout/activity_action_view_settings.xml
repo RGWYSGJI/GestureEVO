@@ -222,13 +222,6 @@
               android:layout_marginTop="8dp"
               app:settingsRowTitle="@string/action_view_settings_sub_style_entry_title"
               app:settingsRowSummary="@string/action_view_settings_sub_style_entry_summary" />
-            <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
-              android:id="@+id/pieRecentBlackListButton"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:layout_marginTop="8dp"
-              app:settingsRowTitle="@string/action_view_settings_blacklist_manage"
-              app:settingsRowSummary="@string/action_view_settings_blacklist_description" />
           </LinearLayout>
         </LinearLayout>
       </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>

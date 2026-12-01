@@ -60,9 +60,6 @@
     <string name="action_view_settings_main_style_entry_summary">调整主轮盘的大小、偏移、圆角、矩形布局等视觉参数</string>
     <string name="action_view_settings_sub_style_entry_title">二级轮盘样式</string>
     <string name="action_view_settings_sub_style_entry_summary">调整二级轮盘的大小、间距与跟随一级样式等设置</string>
-    <string name="action_view_settings_blacklist_title">最近应用黑名单</string>
-    <string name="action_view_settings_blacklist_description">设置不在最近使用列表中显示的应用</string>
-    <string name="action_view_settings_blacklist_manage">管理黑名单</string>
     <string name="action_view_settings_misc_title">杂项设置</string>
     <string name="action_view_settings_misc_description">调整轮盘提示、动画和震动等辅助表现</string>
     <string name="action_view_settings_selected_hint">选中时提示图标</string>
@@ -1087,7 +1084,6 @@
     <string name="gesture_action_screen_content_fullscreen">屏幕内容（全屏图文）</string>
     <string name="gesture_action_screen_search">屏幕搜索</string>
     <string name="gesture_action_open_other_link">打开外部链接</string>
-    <string name="gesture_action_recent_app">最近使用（通知）的应用</string>
     <string name="gesture_action_freeze_app">冻结应用</string>
     <string name="gesture_action_other_shortcut">其他应用的快捷方式</string>
     <string name="gesture_action_freeform_foreground">小窗前台应用</string>

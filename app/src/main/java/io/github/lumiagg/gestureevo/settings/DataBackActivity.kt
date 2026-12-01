@@ -74,7 +74,6 @@ class DataBackActivity : AppCompatActivity() {
         const val APP_ALIASES_FILE = "app_aliases.json"
         const val HIDDEN_SEARCH_RESULTS_FILE = "hidden_search_results.json"
         private const val GESTURE_BLACKLIST_FILE = "gesture_black.txt"
-        private const val RECENT_BLACKLIST_FILE = "recent_black.txt"
         private const val ACCESSIBILITY_BLACKLIST_FILE = "accessibility_blacklist.txt"
         private val SETTINGS_BACKUP_EXCLUDED_KEYS = setOf(SearchEngineSettingsActivity.KEY_SEARCH_SMS)
     }
@@ -691,7 +690,6 @@ class DataBackActivity : AppCompatActivity() {
         }
 
         writePackages(GESTURE_BLACKLIST_FILE, states.gestureDisabled)
-        writePackages(RECENT_BLACKLIST_FILE, states.recentDisabled)
         writePackages(ACCESSIBILITY_BLACKLIST_FILE, states.accessibilityDisabled.sorted())
 
         val externalPermissionsFile = File(targetDir, EXTERNAL_ACTION_PERMISSIONS_FILE)
@@ -723,7 +721,6 @@ class DataBackActivity : AppCompatActivity() {
 
         val backedUpStates = BackupAppStates(
             gestureDisabled = readPackages(GESTURE_BLACKLIST_FILE),
-            recentDisabled = readPackages(RECENT_BLACKLIST_FILE),
             accessibilityDisabled = readPackages(ACCESSIBILITY_BLACKLIST_FILE),
         )
         val externalPermissionsFile = File(sourceDir, EXTERNAL_ACTION_PERMISSIONS_FILE)

@@ -81,14 +81,6 @@ object SettingsSearchRegistry {
             keywords = listOf("轮盘", "一级轮盘", "主轮盘", "二级轮盘", "子轮盘", "submenu", "sub", "main")
         ),
         entry(
-            id = "action_blacklist",
-            titleResId = R.string.action_view_settings_blacklist_title,
-            pageTitleResId = R.string.action_view_settings_title,
-            targetActivity = ActionViewSettingsActivity::class.java,
-            targetViewId = R.id.pieRecentBlackListButton,
-            keywords = listOf("黑名单", "最近应用", "blacklist", "recent")
-        ),
-        entry(
             id = "action_selected_hint",
             titleResId = R.string.action_view_settings_selected_hint,
             pageTitleResId = R.string.action_view_settings_title,

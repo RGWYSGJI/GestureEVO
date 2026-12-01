@@ -9,10 +9,9 @@ class BackupAppStatesTest {
     fun overlappingListsRestoreEveryFlag() {
         val app = APPModel().apply { pkgName = "mail" }
         val mail = setOf("mail")
-        BackupAppStates(mail, mail, mail).applyTo(app)
+        BackupAppStates(mail, mail).applyTo(app)
         assertEquals(
-            APPModel.FLAG_GESTURE_DISABLE or APPModel.FLAG_RECENT_APPS_DISABLE or
-                APPModel.FLAG_ACCESSIBILITY_DISABLED,
+            APPModel.FLAG_GESTURE_DISABLE or APPModel.FLAG_ACCESSIBILITY_DISABLED,
             app.state,
         )
     }
@@ -22,9 +21,9 @@ class BackupAppStatesTest {
         val app = APPModel().apply {
             pkgName = "mail"
             state = APPModel.FLAG_SYSTEM or APPModel.FLAG_LAUNCHER or
-                APPModel.FLAG_RECENT_APPS_DISABLE or APPModel.FLAG_ACCESSIBILITY_DISABLED
+                APPModel.FLAG_ACCESSIBILITY_DISABLED
         }
-        BackupAppStates(setOf("mail"), emptySet(), emptySet()).applyTo(app)
+        BackupAppStates(setOf("mail"), emptySet()).applyTo(app)
         assertEquals(APPModel.FLAG_SYSTEM or APPModel.FLAG_LAUNCHER or APPModel.FLAG_GESTURE_DISABLE, app.state)
     }
 
@@ -35,7 +34,7 @@ class BackupAppStatesTest {
             state = APPModel.FLAG_USER
         }
         val mail = setOf("mail")
-        BackupAppStates(mail, mail, mail).applyTo(app)
+        BackupAppStates(mail, mail).applyTo(app)
         assertEquals(APPModel.FLAG_USER, app.state)
     }
 
@@ -50,16 +49,11 @@ class BackupAppStatesTest {
                 pkgName = "mail"
                 state = APPModel.FLAG_GESTURE_DISABLE or APPModel.FLAG_ACCESSIBILITY_DISABLED
             },
-            APPModel().apply {
-                pkgName = "browser"
-                state = APPModel.FLAG_RECENT_APPS_DISABLE
-            },
         )
 
         assertEquals(
             BackupAppStates(
                 gestureDisabled = setOf("mail"),
-                recentDisabled = setOf("browser"),
                 accessibilityDisabled = setOf("mail"),
             ),
             BackupAppStates.fromApps(apps),

@@ -8,7 +8,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.ActivityActionViewSettingsBinding
-import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.gesture.ActionViewEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager
 import io.github.lumiagg.gestureevo.gesture.config.ActionConfig
@@ -19,8 +18,6 @@ import io.github.lumiagg.gestureevo.gesture.config.GestureActionType
 import io.github.lumiagg.gestureevo.gesture.config.GestureActionDataManager
 import io.github.lumiagg.gestureevo.gesture.config.GestureActionDataManager.buildTag
 import io.github.lumiagg.gestureevo.gesture.ui.ActionView
-import io.github.lumiagg.gestureevo.settings.ui.BlackListSelectAPPBottomSheet
-import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
 import io.github.lumiagg.gestureevo.settings.ui.showFreeTriggerSelectBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.showActionConfigBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
@@ -219,18 +216,6 @@ class ActionViewSettingsActivity : AppCompatActivity() {
                     )
                 }
             })
-        }
-
-        // Recent apps blacklist button click listener
-        binding.pieRecentBlackListButton.setOnClickListener {
-            BlackListSelectAPPBottomSheet(
-                this,
-                lifecycleScope,
-                object : SelectAPPCallBack {
-                    override fun selectCompleted(model: APPModel) {}
-                },
-                blackListFlag = APPModel.FLAG_RECENT_APPS_DISABLE
-            ).show()
         }
 
         // Quadrant button click listener

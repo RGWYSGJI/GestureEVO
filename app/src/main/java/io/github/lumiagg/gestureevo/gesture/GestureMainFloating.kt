@@ -44,7 +44,6 @@ import io.github.lumiagg.gestureevo.utils.ActionProxy
 import io.github.lumiagg.gestureevo.utils.GestureActionLink
 import io.github.lumiagg.gestureevo.utils.ScreenTouch
 import io.github.lumiagg.gestureevo.utils.actionStore
-import io.github.lumiagg.gestureevo.utils.RecentAppsRecorder
 import io.github.lumiagg.gestureevo.utils.Rom
 import io.github.lumiagg.gestureevo.utils.ToastHelper
 import io.github.lumiagg.gestureevo.utils.VibratorUtils
@@ -444,7 +443,6 @@ internal class GestureMainFloating(
         reloadItemData(tag, force = false)
         val canHandoff = sideAppIndexHandoff != null && hasSideAppIndexAction()
         withContext(Dispatchers.Main) { actionView.capturesNativeWheelTouch = canHandoff }
-        updateRecentAppsIcon()
         val showAnim = context.settingsStore.readKey(KEY_MAIN_SHOW_ANIM, true)
         val showHintIcon = context.settingsStore.readKey(KEY_SELECTED_HINT_ICON, true)
         val showVibrate = context.settingsStore.readKey(KEY_MAIN_SHOW_VIBRATE, true)
@@ -539,39 +537,6 @@ internal class GestureMainFloating(
             runCatching { windowManager.updateViewLayout(actionView, layoutParams) }.onFailure {
                 Log.d(TAG, "setTouchEnabled: $it")
             }
-        }
-    }
-
-    suspend fun updateRecentAppsIcon() = withContext(Dispatchers.IO) {
-        val recentAppsItems = actionView.modelList.filter {
-            it.model.firstStageAction == GestureActionType.RECENT_APP
-        }
-        if (recentAppsItems.isEmpty()) return@withContext
-
-        val excludeAppPackages = actionView.modelList
-            .filter { it.model.firstStageAction == GestureActionType.OPEN_APP }
-            .map { it.model.firstStagePkg }
-        val requiredAppCount = recentAppsItems.size + excludeAppPackages.size + 1
-        val recentAppPackages = RecentAppsRecorder.getRecentApps(requiredAppCount)
-            .filterNot { it.pkgName in excludeAppPackages }
-            .map { it.pkgName }
-
-        val changedIconItems = recentAppsItems.mapIndexedNotNull { index, item ->
-            val targetPkg = recentAppPackages.getOrNull(index) ?: return@mapIndexedNotNull null
-            val packageChanged =
-                item.model.firstStagePkg != targetPkg || item.model.secondStagePkg != targetPkg
-            if (!packageChanged) return@mapIndexedNotNull null
-
-            with(item.model) {
-                addParam("pkg", targetPkg, true)
-                addParam("pkg", targetPkg, false)
-            }
-            item
-        }
-
-        if (changedIconItems.isEmpty()) return@withContext
-        withContext(Dispatchers.Main) {
-            changedIconItems.forEach { actionView.setIcon(it) }
         }
     }
 

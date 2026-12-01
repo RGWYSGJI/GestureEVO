@@ -29,9 +29,6 @@ class APPModel() : BaseModel() {
         // Gesture blacklisted applications
         const val FLAG_GESTURE_DISABLE: Int = 1.shl(5)
 
-        // Recent apps blacklisted applications
-        const val FLAG_RECENT_APPS_DISABLE: Int = 1.shl(6)
-
         const val FLAG_ACCESSIBILITY_DISABLED: Int = 1.shl(9)
     }
 

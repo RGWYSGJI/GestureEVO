@@ -166,7 +166,7 @@ internal fun actionCategories(
     fun navigation(id: Int, title: Int) = ActionChoice(GestureActionType.ACC_ACTION, title, mapOf("accAction" to id.toString()))
     val system = mutableListOf(
         navigation(1, R.string.acc_action_select_back), navigation(2, R.string.acc_action_select_home),
-        navigation(3, R.string.acc_action_select_recents), simple(GestureActionType.RECENT_APP),
+        navigation(3, R.string.acc_action_select_recents),
         navigation(4, R.string.acc_action_select_notifications), navigation(5, R.string.acc_action_select_quick_settings),
         navigation(6, R.string.acc_action_select_power_dialog)
     )
