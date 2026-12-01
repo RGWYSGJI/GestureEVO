@@ -246,12 +246,7 @@ internal class SideAppIndexView(
             overlayOnContent = true,
         )
         GlassEffectUtils.applyFixedGlassChrome(card)
-        railBackground.setColor(
-            applyAlphaPercent(
-                DynamicColorUtils.surfaceContainerHighestColor,
-                appearance.railBackgroundAlpha,
-            )
-        )
+        railBackground.setColor(Color.TRANSPARENT)
         styleIndexLabel(section, true)
         status.setTextColor(DynamicColorUtils.onSurfaceVariantColor)
         indexLabels.forEach { (key, label) -> styleIndexLabel(label, key == letter) }

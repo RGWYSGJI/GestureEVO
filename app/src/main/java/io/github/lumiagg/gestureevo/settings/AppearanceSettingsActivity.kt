@@ -356,11 +356,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
             binding.sideAppIndexLetterAlphaValue,
             SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA,
         )
-        bindSideAppIndexAlphaSlider(
-            binding.sideAppIndexRailAlphaSlider,
-            binding.sideAppIndexRailAlphaValue,
-            SideAppIndexAppearance.RAIL_BACKGROUND_ALPHA,
-        )
         lifecycleScope.launch {
             settingsStore.data.collect { preferences ->
                 updateSideAppIndexAlphaSlider(
@@ -368,14 +363,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                     binding.sideAppIndexLetterAlphaValue,
                     preferences.readKey(
                         SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA,
-                        SideAppIndexAppearance.DEFAULT_ALPHA,
-                    ),
-                )
-                updateSideAppIndexAlphaSlider(
-                    binding.sideAppIndexRailAlphaSlider,
-                    binding.sideAppIndexRailAlphaValue,
-                    preferences.readKey(
-                        SideAppIndexAppearance.RAIL_BACKGROUND_ALPHA,
                         SideAppIndexAppearance.DEFAULT_ALPHA,
                     ),
                 )

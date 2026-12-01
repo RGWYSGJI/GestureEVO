@@ -8,13 +8,11 @@ internal data class SideAppIndexAppearance(
     val backgroundBlur: Boolean = false,
     val cardBlur: Boolean = false,
     val letterBackgroundAlpha: Int = 100,
-    val railBackgroundAlpha: Int = 100,
 ) {
     companion object {
         const val BACKGROUND_BLUR = "key_side_app_index_background_blur"
         const val CARD_BLUR = "key_side_app_index_card_background_blur"
         const val LETTER_BACKGROUND_ALPHA = "key_side_app_index_letter_background_alpha"
-        const val RAIL_BACKGROUND_ALPHA = "key_side_app_index_rail_background_alpha"
 
         const val MIN_ALPHA = 0
         const val MAX_ALPHA = 100
@@ -29,9 +27,6 @@ internal data class SideAppIndexAppearance(
                 cardBlur = blurSupported && preferences.readKey(CARD_BLUR, false),
                 letterBackgroundAlpha = preferences
                     .readKey(LETTER_BACKGROUND_ALPHA, DEFAULT_ALPHA)
-                    .coerceIn(MIN_ALPHA, MAX_ALPHA),
-                railBackgroundAlpha = preferences
-                    .readKey(RAIL_BACKGROUND_ALPHA, DEFAULT_ALPHA)
                     .coerceIn(MIN_ALPHA, MAX_ALPHA),
             )
     }
