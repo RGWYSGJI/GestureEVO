@@ -40,7 +40,6 @@ class BackgroundStabilityActivity : AppCompatActivity() {
         setupToolbar()
         setupButtons()
         refreshShizukuStatus()
-        SettingsSearchNavigator.focusAnchorIfNeeded(binding.root, intent)
     }
 
     override fun onResume() {

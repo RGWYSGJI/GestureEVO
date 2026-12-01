@@ -125,8 +125,7 @@ class InspireSettingsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             initializeViews()
             setupListeners()
-            SettingsSearchNavigator.focusAnchorIfNeeded(binding.root, intent)
-        }
+            }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 getAPPDao().observeSelectedPackages(APPModel.FLAG_ACCESSIBILITY_DISABLED).collect { packages ->

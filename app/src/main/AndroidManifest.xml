@@ -54,9 +54,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".settings.SettingsSearchActivity"
-            android:exported="false"
-            android:theme="@style/Theme.GestureEVO" />
         <activity
             android:name=".search.QuickSearchActivity"
             android:exported="true"

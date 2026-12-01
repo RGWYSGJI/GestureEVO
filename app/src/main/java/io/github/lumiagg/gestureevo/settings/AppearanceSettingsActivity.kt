@@ -118,8 +118,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
             setupListeners()
             setupBlurControls()
             setupSideAppIndexAlphaControls()
-            SettingsSearchNavigator.focusAnchorIfNeeded(binding.root, intent)
-        }
+            }
     }
 
     private fun setupToolbar() {

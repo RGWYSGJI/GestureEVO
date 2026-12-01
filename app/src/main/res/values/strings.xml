@@ -425,10 +425,6 @@
 
     <string name="setting_gesture">设置</string>
     <string name="settings_title">设置</string>
-    <string name="settings_search_hint">搜索设置项</string>
-    <string name="settings_search_empty_title">没有找到匹配的设置项</string>
-    <string name="settings_search_empty_description">试试更短的关键词，或换一个同义词来搜索。</string>
-    <string name="settings_search_box_transition_name" translatable="false">settings_search_box</string>
     <string name="settings_gesture_title">手势</string>
     <string name="settings_features_title">功能</string>
     <string name="settings_about_title">关于</string>

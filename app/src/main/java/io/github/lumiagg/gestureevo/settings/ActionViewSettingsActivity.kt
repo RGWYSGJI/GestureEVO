@@ -70,7 +70,6 @@ class ActionViewSettingsActivity : AppCompatActivity() {
             if (intent.getBooleanExtra(EXTRA_SCROLL_TO_EXTERNAL_CALL, false)) {
                 focusExternalCallCard()
             } else {
-                SettingsSearchNavigator.focusAnchorIfNeeded(binding.root, intent)
             }
         }
 

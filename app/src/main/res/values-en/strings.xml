@@ -394,9 +394,6 @@
 
     <string name="setting_gesture">Settings</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_search_hint">Search settings</string>
-    <string name="settings_search_empty_title">No matching settings found</string>
-    <string name="settings_search_empty_description">Try a shorter keyword or a different synonym.</string>
     <string name="settings_gesture_title">Gestures</string>
     <string name="settings_features_title">Features</string>
     <string name="settings_about_title">About</string>

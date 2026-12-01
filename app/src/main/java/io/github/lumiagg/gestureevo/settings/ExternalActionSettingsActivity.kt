@@ -46,7 +46,6 @@ class ExternalActionSettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
         setupToolbar()
         setupListeners()
-        SettingsSearchNavigator.focusAnchorIfNeeded(binding.root, intent)
     }
 
     override fun onResume() {

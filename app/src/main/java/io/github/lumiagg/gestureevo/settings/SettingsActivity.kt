@@ -2,11 +2,9 @@ package io.github.lumiagg.gestureevo.settings
 
 import android.content.Intent
 import android.os.Bundle
-import android.transition.Fade
 import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -38,16 +36,12 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
         setupSystemBars()
         applySystemBarInsets()
-        setupSearchTransition()
 
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
                 .replace(R.id.settings, SettingsFragment())
                 .commit()
-        }
-        binding.settingsSearchEntryCard.setOnClickListener {
-            openSettingsSearch()
         }
     }
 
@@ -69,29 +63,6 @@ class SettingsActivity : AppCompatActivity() {
             insets
         }
         ViewCompat.requestApplyInsets(binding.appBar)
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        (supportFragmentManager.findFragmentById(R.id.settings) as? SettingsFragment)
-            ?.handlePendingNavigation()
-    }
-
-    private fun setupSearchTransition() {
-        window.sharedElementExitTransition = SettingsSearchNavigator.buildSharedElementTransition(this)
-        window.sharedElementReenterTransition = SettingsSearchNavigator.buildSharedElementTransition(this)
-        window.exitTransition = Fade().apply { duration = 140L }
-        window.reenterTransition = Fade().apply { duration = 140L }
-    }
-
-    private fun openSettingsSearch() {
-        val options = ActivityOptionsCompat.makeSceneTransitionAnimation(
-            this,
-            binding.settingsSearchEntryCard,
-            getString(R.string.settings_search_box_transition_name)
-        )
-        startActivity(Intent(this, SettingsSearchActivity::class.java), options.toBundle())
     }
 
     class SettingsFragment : PreferenceFragmentCompat() {
@@ -141,21 +112,6 @@ class SettingsActivity : AppCompatActivity() {
         private fun bindPreference(key: String, target: Class<*>) {
             bindPreference(key) {
                 startActivity(Intent(requireContext(), target))
-            }
-        }
-
-        override fun onResume() {
-            super.onResume()
-            handlePendingNavigation()
-        }
-
-        fun handlePendingNavigation() {
-            val targetPreferenceKey = activity?.intent
-                ?.getStringExtra(SettingsSearchNavigator.EXTRA_TARGET_PREFERENCE_KEY)
-                ?: return
-            listView?.post {
-                scrollToPreference(targetPreferenceKey)
-                activity?.intent?.removeExtra(SettingsSearchNavigator.EXTRA_TARGET_PREFERENCE_KEY)
             }
         }
 

@@ -122,7 +122,6 @@ class DataBackActivity : AppCompatActivity() {
         setupButtons()
         checkProVersion()
         checkWebDAVStatus()
-        SettingsSearchNavigator.focusAnchorIfNeeded(binding.root, intent)
     }
 
     private fun setupButtons() {

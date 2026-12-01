@@ -86,7 +86,6 @@ class SearchEngineSettingsActivity : AppCompatActivity() {
         setupRecyclerView()
         setupHiddenResults()
         loadSearchEngines()
-        SettingsSearchNavigator.focusAnchorIfNeeded(binding.root, intent)
     }
 
     override fun onResume() {
