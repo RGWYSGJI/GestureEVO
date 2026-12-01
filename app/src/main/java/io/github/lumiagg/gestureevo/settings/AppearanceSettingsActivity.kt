@@ -75,6 +75,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         const val KEY_SCREEN_CONTENT_BACKGROUND_BLUR = "key_screen_content_background_blur"
         const val KEY_SCREEN_CONTENT_CARD_BACKGROUND_BLUR = "key_screen_content_card_background_blur"
         const val KEY_DYNAMIC_COLOR_SCHEME = "key_dynamic_color_scheme"
+        const val DEFAULT_COLOR_SCHEME_KEY = "magicos_11_2"
         const val KEY_POINTER_COLOR = "key_pointer_color"
         const val KEY_POINTER_SHAPE = "key_pointer_shape"
         const val KEY_POINTER_SIZE = "key_pointer_size"
@@ -444,19 +445,19 @@ class AppearanceSettingsActivity : AppCompatActivity() {
             setOptions(options.map(::colorSchemeOptionLabel))
             val savedKey = settingsStore.readKey(
                 KEY_DYNAMIC_COLOR_SCHEME,
-                options.first().key,
+                DEFAULT_COLOR_SCHEME_KEY,
             )
             val initialKey = if (options.any { it.key == savedKey }) {
                 savedKey
             } else {
-                CUSTOM_SCHEME_KEY
+                DEFAULT_COLOR_SCHEME_KEY
             }
             val index = options.indexOfFirst { it.key == initialKey }.takeIf { it >= 0 } ?: 0
             setSelection(index)
             updateCustomColorRowVisibility(initialKey)
             setOnChoiceListener { position ->
                 lifecycleScope.launch {
-                    val key = options.getOrNull(position)?.key ?: options.first().key
+                    val key = options.getOrNull(position)?.key ?: DEFAULT_COLOR_SCHEME_KEY
                     settingsStore.saveKey(KEY_DYNAMIC_COLOR_SCHEME, key)
                     DynamicColorUtils.updateDynamicColorScheme(applicationContext, key)
                     updateCustomColorRowVisibility(key)

@@ -67,7 +67,7 @@ object DynamicColorUtils {
         CUSTOM("custom", R.style.ThemeOverlay_GestureEVO_System_Default);
 
         companion object {
-            fun fromKey(key: String) = entries.firstOrNull { it.key == key } ?: SYSTEM
+            fun fromKey(key: String) = entries.firstOrNull { it.key == key } ?: MAGICOS_11_2
         }
     }
 
@@ -88,7 +88,7 @@ object DynamicColorUtils {
     )
 
     @Volatile
-    private var selectedScheme: Scheme = Scheme.SYSTEM
+    private var selectedScheme: Scheme = Scheme.MAGICOS_11_2
 
     /** Opaque seed used by [Scheme.CUSTOM]. */
     @Volatile
@@ -144,8 +144,8 @@ object DynamicColorUtils {
     val outlineColor: Int get() = published.outline
 
     suspend fun loadSavedScheme(context: Context, preferences: androidx.datastore.preferences.core.Preferences? = null) {
-        val key = preferences?.readKey(KEY_DYNAMIC_COLOR_SCHEME, Scheme.SYSTEM.key)
-            ?: context.settingsStore.readKey(KEY_DYNAMIC_COLOR_SCHEME, Scheme.SYSTEM.key)
+        val key = preferences?.readKey(KEY_DYNAMIC_COLOR_SCHEME, Scheme.MAGICOS_11_2.key)
+            ?: context.settingsStore.readKey(KEY_DYNAMIC_COLOR_SCHEME, Scheme.MAGICOS_11_2.key)
         plainCustomSeedColor = (
             preferences?.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, DEFAULT_CUSTOM_SEED)
                 ?: context.settingsStore.readKey(KEY_DYNAMIC_COLOR_CUSTOM_SEED, DEFAULT_CUSTOM_SEED)
