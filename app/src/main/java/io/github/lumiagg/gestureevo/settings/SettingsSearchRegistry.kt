@@ -303,7 +303,7 @@ object SettingsSearchRegistry {
             pageTitleResId = R.string.search_engine_settings_title,
             targetActivity = SearchEngineSettingsActivity::class.java,
             targetViewId = R.id.previewSortCard,
-            keywords = listOf("预览排序", "preview")
+            keywords = listOf("调整引擎排序", "引擎排序", "preview", "engine order")
         ),
         entry(
             id = "search_bottom_layout",

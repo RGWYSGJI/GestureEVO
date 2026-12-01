@@ -312,7 +312,7 @@
     <string name="search_engine_settings_column_count_description">设置当前入口每页的引擎列数</string>
     <string name="search_engine_settings_column_count_default">5</string>
     <string name="search_engine_settings_show_labels">显示图标名称</string>
-    <string name="search_engine_settings_preview_mode">预览排序模式</string>
+    <string name="search_engine_settings_preview_mode">调整引擎排序</string>
     <string name="search_engine_settings_preview_mode_summary">进入搜索页预览并调整搜索引擎排序</string>
     <string name="search_engine_settings_bottom_layout">底部输入布局</string>
     <string name="search_engine_settings_result_double_column">结果双列布局</string>

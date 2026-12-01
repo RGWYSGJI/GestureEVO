@@ -288,7 +288,7 @@
     <string name="search_engine_settings_row_count_description">Set engine rows for the current entry</string>
     <string name="search_engine_settings_row_count_default">2</string>
     <string name="search_engine_settings_show_labels">Show Icon Names</string>
-    <string name="search_engine_settings_preview_mode">Preview Sort Mode</string>
+    <string name="search_engine_settings_preview_mode">Adjust engine order</string>
     <string name="search_engine_settings_preview_mode_summary">Open the search page to preview and adjust search engine order</string>
     <string name="search_engine_settings_bottom_layout">Bottom Input Layout</string>
     <string name="search_engine_settings_result_double_column">Two-column Results</string>
