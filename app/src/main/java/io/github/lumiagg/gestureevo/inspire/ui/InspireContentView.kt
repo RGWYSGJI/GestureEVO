@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.animation.addListener
+import androidx.core.widget.NestedScrollView
 import android.widget.ImageView
 import com.google.android.material.card.MaterialCardView
 import io.github.lumiagg.gestureevo.R
@@ -108,7 +109,7 @@ class InspireContentView : MaterialCardView {
     }
 
     private fun setupBigBangLayout() {
-        val edgeScroller = EdgeScroller(binding.bigBangLayoutNestedScroll, null)
+        val edgeScroller = EdgeScroller(binding.bigBangLayoutNestedScroll as NestedScrollView, null)
         binding.bigBangLayout.apply {
             onFunctionViewReveal = { y -> smoothScrollTo(y) }
             onTouchCallback = { event, view ->
@@ -403,7 +404,7 @@ class InspireContentView : MaterialCardView {
             else -> 0
         }
         if (dy != 0) {
-            post { binding.bigBangLayoutNestedScroll.smoothScrollBy(0, dy) }
+            post { (binding.bigBangLayoutNestedScroll as NestedScrollView).smoothScrollBy(0, dy) }
         }
     }
 

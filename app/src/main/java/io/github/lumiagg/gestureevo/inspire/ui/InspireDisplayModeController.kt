@@ -19,18 +19,19 @@ internal class InspireDisplayModeController(
         actionButtons.visibility = VISIBLE
         imageActionButtons?.visibility = VISIBLE
         textActionButtons?.visibility = if (isImageTextSelection) GONE else VISIBLE
-        bigBangLayoutNestedScroll.visibility = if (isImageTextSelection) GONE else VISIBLE
-        bigBangLayoutNestedScroll.maxHeight =
+        val bigBangScroll = bigBangLayoutNestedScroll as MaxHeightNestedScrollView
+        bigBangScroll.visibility = if (isImageTextSelection) GONE else VISIBLE
+        bigBangScroll.maxHeight =
             InspireContentLayoutMetrics.BIG_BANG_CONTENT_HEIGHT_PX
         applyHeight(
-            bigBangLayoutNestedScroll,
+            bigBangScroll,
             if (isImageTextSelection) 0 else ViewGroup.LayoutParams.WRAP_CONTENT,
         )
         screenshotPreviewContainer?.let {
             applyHeight(it, previewHeightProvider(displayMode))
             it.requestLayout()
         }
-        bigBangLayoutNestedScroll.requestLayout()
+        bigBangScroll.requestLayout()
         refreshAfterMeasure(displayMode)
     }
 
