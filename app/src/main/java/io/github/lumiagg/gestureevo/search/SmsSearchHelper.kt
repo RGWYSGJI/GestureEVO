@@ -35,7 +35,7 @@ object SmsSearchHelper {
         limit: Int = 10,
         offset: Int = 0,
     ): List<SmsHit> {
-        val keyword = query.trim()
+        val keyword = limitSearchQuery(query)
         if (keyword.isEmpty() || limit <= 0 || offset < 0 || !hasSmsPermission(context)) {
             return emptyList()
         }

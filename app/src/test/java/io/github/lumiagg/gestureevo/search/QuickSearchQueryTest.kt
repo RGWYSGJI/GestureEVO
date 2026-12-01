@@ -16,4 +16,10 @@ class QuickSearchQueryTest {
     @Test fun separatorsAloneProduceAnEmptyLookup() {
         assertEquals("", normalizeQuickSearchQuery("' '"))
     }
+
+    @Test fun limitsDatabaseSearchPatternLength() {
+        val longQuery = "a".repeat(MAX_SEARCH_QUERY_LENGTH + 50)
+        assertEquals(MAX_SEARCH_QUERY_LENGTH, limitSearchQuery(longQuery).length)
+        assertEquals(MAX_SEARCH_QUERY_LENGTH, normalizeQuickSearchQuery(longQuery).length)
+    }
 }

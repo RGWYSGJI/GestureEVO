@@ -993,14 +993,15 @@ class SearchResultManager(
     }
 
     private suspend fun filterApps(inputSequence: String): List<SearchResult.AppResult> {
-        val normalizedQuery = normalizeAppSearchToken(inputSequence)
-        val queryPinyin = normalizeAppSearchToken(PinyinUtils.getPinyinParse(inputSequence))
-        val queryInitials = normalizeAppSearchToken(PinyinUtils.getPinyinFP(inputSequence))
+        val query = limitSearchQuery(inputSequence)
+        val normalizedQuery = normalizeAppSearchToken(query)
+        val queryPinyin = normalizeAppSearchToken(PinyinUtils.getPinyinParse(query))
+        val queryInitials = normalizeAppSearchToken(PinyinUtils.getPinyinFP(query))
         val resultSet = withContext(ioDispatcher) {
             LinkedHashSet<APPModel>().apply {
-                addAll(getAPPDao().findByName(inputSequence, APPModel.FLAG_LAUNCHER))
-                addAll(getAPPDao().findByInitialsFK(inputSequence, APPModel.FLAG_LAUNCHER))
-                addAll(getAPPDao().findByPinYinFK(inputSequence, APPModel.FLAG_LAUNCHER))
+                addAll(getAPPDao().findByName(query, APPModel.FLAG_LAUNCHER))
+                addAll(getAPPDao().findByInitialsFK(query, APPModel.FLAG_LAUNCHER))
+                addAll(getAPPDao().findByPinYinFK(query, APPModel.FLAG_LAUNCHER))
             }
         }
         return withContext(computeDispatcher) {
@@ -1055,8 +1056,9 @@ class SearchResultManager(
 
     private suspend fun filterContacts(query: String): List<SearchResult.ContactResult> {
         if (!contactSearchEnabled) return emptyList()
+        val safeQuery = limitSearchQuery(query)
         return try {
-            ContactSearchHelper.searchContacts(activity, query).take(10) // Limit number of contact results
+            ContactSearchHelper.searchContacts(activity, safeQuery).take(10) // Limit number of contact results
                 .map { SearchResult.ContactResult(it) }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -1118,8 +1120,9 @@ class SearchResultManager(
 
     private suspend fun filterShortcuts(query: String): List<SearchResult.ShortcutResult> {
         if (!settingsShortcutsSearchEnabled) return emptyList()
+        val safeQuery = limitSearchQuery(query)
         return withContext(ioDispatcher) {
-            SettingsShortcutSearchHelper.searchShortcuts(query).map {
+            SettingsShortcutSearchHelper.searchShortcuts(safeQuery).map {
                 SearchResult.ShortcutResult(it.name, it.uri, settingsRowId = it.id)
             }
         }

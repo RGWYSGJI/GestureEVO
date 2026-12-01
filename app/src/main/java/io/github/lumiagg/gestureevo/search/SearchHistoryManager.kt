@@ -33,7 +33,7 @@ object SearchHistoryManager {
         query: String,
         limit: Int = DEFAULT_HISTORY_LIMIT
     ): List<String> = withContext(Dispatchers.IO) {
-        val clean = query.trim()
+        val clean = limitSearchQuery(query)
         if (clean.isEmpty()) return@withContext emptyList()
         return@withContext getSearchHistoryDao().searchTexts(clean, limit)
     }

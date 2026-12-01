@@ -58,16 +58,17 @@ object SettingsShortcutSearchHelper {
     }
 
     suspend fun searchShortcuts(inputSequence: String): List<ShortcutModel> {
-        val queryVector = TextUtil.createVector(inputSequence)
+        val query = limitSearchQuery(inputSequence)
+        val queryVector = TextUtil.createVector(query)
         val resultSet = LinkedHashSet<ShortcutModel>()
         resultSet.addAll(
-            getShortcutDao().findByName(inputSequence)
+            getShortcutDao().findByName(query)
         )
         resultSet.addAll(
-            getShortcutDao().findByInitialsFK(inputSequence)
+            getShortcutDao().findByInitialsFK(query)
         )
         resultSet.addAll(
-            getShortcutDao().findByPinYinFK(inputSequence)
+            getShortcutDao().findByPinYinFK(query)
         )
 
         val sortedApps = resultSet

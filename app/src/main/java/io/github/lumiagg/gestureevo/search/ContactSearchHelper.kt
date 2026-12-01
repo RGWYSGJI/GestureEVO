@@ -136,18 +136,19 @@ object ContactSearchHelper {
      */
     suspend fun searchContacts(context: Context, query: String): List<ContactModel> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank()) return@withContext emptyList()
+            val safeQuery = limitSearchQuery(query)
+            if (safeQuery.isBlank()) return@withContext emptyList()
 
             syncContactsToDatabase(context)
 
             val dao = getContactDao()
-            val q = query.lowercase()
+            val q = safeQuery.lowercase()
 
             // Select search strategy based on query content
             val contacts = mutableListOf<ContactModel>()
 
             // 1. Match by name
-            contacts.addAll(dao.findByName(query))
+            contacts.addAll(dao.findByName(safeQuery))
 
             // 2. Match by full pinyin
             contacts.addAll(dao.findByPinYinFK(q))
@@ -156,8 +157,8 @@ object ContactSearchHelper {
             contacts.addAll(dao.findByInitialsFK(q))
 
             // 4. Match by phone number digits
-            if (query.all { it.isDigit() }) {
-                val normalizedQuery = normalizePhoneNumber(query)
+            if (safeQuery.all { it.isDigit() }) {
+                val normalizedQuery = normalizePhoneNumber(safeQuery)
                 val allContacts = dao.getAll()
                 contacts.addAll(
                     allContacts.filter {
@@ -170,7 +171,7 @@ object ContactSearchHelper {
             contacts.distinctBy {
                 it.contactId to normalizePhoneNumber(it.phoneNumber)
             }
-                .sortedWith(compareByDescending { calculateMatchScore(query, it) })
+                .sortedWith(compareByDescending { calculateMatchScore(safeQuery, it) })
         }
 
     /**
