@@ -3,6 +3,7 @@ package io.github.lumiagg.gestureevo.inspire.ui
 import android.view.View
 import android.view.View.GONE
 import android.view.View.VISIBLE
+import android.view.ViewGroup
 import io.github.lumiagg.gestureevo.databinding.InspireContentViewBinding
 import io.github.lumiagg.gestureevo.inspire.InspireDisplayMode
 
@@ -19,7 +20,12 @@ internal class InspireDisplayModeController(
         imageActionButtons?.visibility = VISIBLE
         textActionButtons?.visibility = if (isImageTextSelection) GONE else VISIBLE
         bigBangLayoutNestedScroll.visibility = if (isImageTextSelection) GONE else VISIBLE
-        applyHeight(bigBangLayoutNestedScroll, displayMode.bigBangHeight)
+        bigBangLayoutNestedScroll.maxHeight =
+            InspireContentLayoutMetrics.BIG_BANG_CONTENT_HEIGHT_PX
+        applyHeight(
+            bigBangLayoutNestedScroll,
+            if (isImageTextSelection) 0 else ViewGroup.LayoutParams.WRAP_CONTENT,
+        )
         screenshotPreviewContainer?.let {
             applyHeight(it, previewHeightProvider(displayMode))
             it.requestLayout()
@@ -54,6 +60,4 @@ internal class InspireDisplayModeController(
         view.layoutParams = params
     }
 
-    private val InspireDisplayMode.bigBangHeight: Int
-        get() = if (isImageTextSelection) 0 else InspireContentLayoutMetrics.BIG_BANG_CONTENT_HEIGHT_PX
 }

@@ -350,6 +350,7 @@ class InspireContentView : MaterialCardView {
             selectedIndexes?.let { binding.bigBangLayout.setSelectedContentIndexes(it) }
             if (preserveScroll) requestLayout() else requestFunctionViewReveal()
         }
+        binding.bigBangLayoutNestedScroll.requestLayout()
         if (preserveScroll) {
             binding.bigBangLayoutNestedScroll.post {
                 binding.bigBangLayoutNestedScroll.scrollTo(0, scrollY)
@@ -378,6 +379,7 @@ class InspireContentView : MaterialCardView {
         if (replaced && !preserveScroll) {
             binding.bigBangLayout.requestFunctionViewReveal()
         }
+        binding.bigBangLayoutNestedScroll.requestLayout()
         if (preserveScroll) {
             binding.bigBangLayoutNestedScroll.post {
                 binding.bigBangLayoutNestedScroll.scrollTo(0, scrollY)
