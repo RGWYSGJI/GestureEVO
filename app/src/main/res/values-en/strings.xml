@@ -447,6 +447,8 @@
         <item quantity="one">%d app added</item>
         <item quantity="other">%d apps added</item>
     </plurals>
+    <string name="inspire_settings_link_rule_manage_title">Manage link rules</string>
+    <string name="inspire_settings_link_rule_manage_summary">View, add, or adjust how links open</string>
     <string name="inspire_settings_link_distribution_title">Link direct settings</string>
     <string name="inspire_settings_link_distribution_summary">Manage how links are opened directly</string>
     <string name="inspire_settings_screen_content_title">Screen Content Settings</string>

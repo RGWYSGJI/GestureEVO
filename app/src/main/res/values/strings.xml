@@ -477,6 +477,8 @@
     <plurals name="accessibility_blacklist_count">
         <item quantity="other">已添加 %d 个应用</item>
     </plurals>
+    <string name="inspire_settings_link_rule_manage_title">管理链接规则</string>
+    <string name="inspire_settings_link_rule_manage_summary">查看、添加或调整链接的打开方式</string>
     <string name="inspire_settings_link_distribution_title">链接直达设置</string>
     <string name="inspire_settings_link_distribution_summary">管理链接的打开方式与直达规则</string>
     <string name="inspire_settings_screen_content_title">屏幕内容设置</string>
