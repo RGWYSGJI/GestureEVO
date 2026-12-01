@@ -663,7 +663,7 @@ class InspireSettingsActivity : AppCompatActivity() {
 
     private fun formatMouseSpeed(speed: Float): String = "%.1fx".format(speed)
 
-    private fun setupWheelTuningRows() {
+    private suspend fun setupWheelTuningRows() {
         listOf(
             WheelTuningRow(
                 key = KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
@@ -703,14 +703,15 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun bindWheelTuningRow(spec: WheelTuningRow) {
-        updateWheelTuningValue(spec)
+    private suspend fun bindWheelTuningRow(spec: WheelTuningRow) {
+        val initial = settingsStore.readKey(spec.key, spec.default)
+            .coerceIn(spec.min, spec.max)
+        updateWheelTuningValue(spec, initial)
         spec.row.setOnClickListener { showWheelTuningSheet(spec) }
     }
 
-    private fun updateWheelTuningValue(spec: WheelTuningRow, value: Int? = null) {
-        val resolved = (value ?: settingsStore.readKey(spec.key, spec.default))
-            .coerceIn(spec.min, spec.max)
+    private fun updateWheelTuningValue(spec: WheelTuningRow, value: Int) {
+        val resolved = value.coerceIn(spec.min, spec.max)
         spec.valueView.text = getString(spec.formatRes, resolved)
     }
 

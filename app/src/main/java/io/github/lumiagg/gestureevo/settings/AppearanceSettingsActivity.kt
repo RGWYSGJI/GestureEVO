@@ -166,51 +166,55 @@ class AppearanceSettingsActivity : AppCompatActivity() {
             .coerceIn(-150, 150)
         updatePointerTouchAreaOffsetText(initialOffset)
         binding.pointerTouchAreaOffsetRow.setOnClickListener {
-            val currentOffset = settingsStore.readKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, 0)
-                .coerceIn(-150, 150)
-            SettingsSliderBottomSheet(
-                activity = this@AppearanceSettingsActivity,
-                titleRes = R.string.inspire_settings_pointer_touch_area_offset,
-                initialValue = currentOffset.toFloat(),
-                valueFrom = -150f,
-                valueTo = 150f,
-                stepSize = 1f,
-                formatValue = { value ->
-                    getString(
-                        R.string.inspire_settings_pointer_touch_area_offset_dp,
-                        value.toInt(),
-                    )
-                },
-            ) { value ->
-                lifecycleScope.launch {
-                    val offset = value.toInt().coerceIn(-150, 150)
-                    settingsStore.saveKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, offset)
-                    updatePointerTouchAreaOffsetText(offset)
-                }
-            }.show()
+            lifecycleScope.launch {
+                val currentOffset = settingsStore.readKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, 0)
+                    .coerceIn(-150, 150)
+                SettingsSliderBottomSheet(
+                    activity = this@AppearanceSettingsActivity,
+                    titleRes = R.string.inspire_settings_pointer_touch_area_offset,
+                    initialValue = currentOffset.toFloat(),
+                    valueFrom = -150f,
+                    valueTo = 150f,
+                    stepSize = 1f,
+                    formatValue = { value ->
+                        getString(
+                            R.string.inspire_settings_pointer_touch_area_offset_dp,
+                            value.toInt(),
+                        )
+                    },
+                ) { value ->
+                    lifecycleScope.launch {
+                        val offset = value.toInt().coerceIn(-150, 150)
+                        settingsStore.saveKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, offset)
+                        updatePointerTouchAreaOffsetText(offset)
+                    }
+                }.show()
+            }
         }
 
         val savedSize = settingsStore.readKey(KEY_POINTER_SIZE, POINTER_SIZE_DEFAULT)
             .coerceIn(POINTER_SIZE_MIN, POINTER_SIZE_MAX)
         binding.selectedPointerSizeText.text = "${savedSize}dp"
         binding.pointerSizeRow.setOnClickListener {
-            val currentSize = settingsStore.readKey(KEY_POINTER_SIZE, POINTER_SIZE_DEFAULT)
-                .coerceIn(POINTER_SIZE_MIN, POINTER_SIZE_MAX)
-            SettingsSliderBottomSheet(
-                activity = this@AppearanceSettingsActivity,
-                titleRes = R.string.appearance_settings_pointer_size,
-                initialValue = currentSize.toFloat(),
-                valueFrom = POINTER_SIZE_MIN.toFloat(),
-                valueTo = POINTER_SIZE_MAX.toFloat(),
-                stepSize = 1f,
-                formatValue = { value -> "${value.toInt()}dp" },
-            ) { value ->
-                lifecycleScope.launch {
-                    val size = value.toInt().coerceIn(POINTER_SIZE_MIN, POINTER_SIZE_MAX)
-                    settingsStore.saveKey(KEY_POINTER_SIZE, size)
-                    binding.selectedPointerSizeText.text = "${size}dp"
-                }
-            }.show()
+            lifecycleScope.launch {
+                val currentSize = settingsStore.readKey(KEY_POINTER_SIZE, POINTER_SIZE_DEFAULT)
+                    .coerceIn(POINTER_SIZE_MIN, POINTER_SIZE_MAX)
+                SettingsSliderBottomSheet(
+                    activity = this@AppearanceSettingsActivity,
+                    titleRes = R.string.appearance_settings_pointer_size,
+                    initialValue = currentSize.toFloat(),
+                    valueFrom = POINTER_SIZE_MIN.toFloat(),
+                    valueTo = POINTER_SIZE_MAX.toFloat(),
+                    stepSize = 1f,
+                    formatValue = { value -> "${value.toInt()}dp" },
+                ) { value ->
+                    lifecycleScope.launch {
+                        val size = value.toInt().coerceIn(POINTER_SIZE_MIN, POINTER_SIZE_MAX)
+                        settingsStore.saveKey(KEY_POINTER_SIZE, size)
+                        binding.selectedPointerSizeText.text = "${size}dp"
+                    }
+                }.show()
+            }
         }
 
         setupMousePadButtonAlphaRow(
@@ -801,7 +805,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
 
-    private fun setupMousePadButtonAlphaRow(
+    private suspend fun setupMousePadButtonAlphaRow(
         row: SettingsNavRow,
         valueView: TextView,
         @StringRes titleRes: Int,
@@ -811,22 +815,24 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         val initial = settingsStore.readKey(key, defaultValue).coerceIn(0, 100)
         valueView.text = getString(R.string.display_percent, initial)
         row.setOnClickListener {
-            val current = settingsStore.readKey(key, defaultValue).coerceIn(0, 100)
-            SettingsSliderBottomSheet(
-                activity = this@AppearanceSettingsActivity,
-                titleRes = titleRes,
-                initialValue = current.toFloat(),
-                valueFrom = 0f,
-                valueTo = 100f,
-                stepSize = 1f,
-                formatValue = { value -> getString(R.string.display_percent, value.toInt()) },
-            ) { value ->
-                lifecycleScope.launch {
-                    val percent = value.toInt().coerceIn(0, 100)
-                    settingsStore.saveKey(key, percent)
-                    valueView.text = getString(R.string.display_percent, percent)
-                }
-            }.show()
+            lifecycleScope.launch {
+                val current = settingsStore.readKey(key, defaultValue).coerceIn(0, 100)
+                SettingsSliderBottomSheet(
+                    activity = this@AppearanceSettingsActivity,
+                    titleRes = titleRes,
+                    initialValue = current.toFloat(),
+                    valueFrom = 0f,
+                    valueTo = 100f,
+                    stepSize = 1f,
+                    formatValue = { value -> getString(R.string.display_percent, value.toInt()) },
+                ) { value ->
+                    lifecycleScope.launch {
+                        val percent = value.toInt().coerceIn(0, 100)
+                        settingsStore.saveKey(key, percent)
+                        valueView.text = getString(R.string.display_percent, percent)
+                    }
+                }.show()
+            }
         }
     }
 
