@@ -384,7 +384,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupSideAppIndexAlphaControls() {
+    private suspend fun setupSideAppIndexAlphaControls() {
         val initialAlpha = settingsStore.readKey(
             SideAppIndexAppearance.LETTER_BACKGROUND_ALPHA,
             SideAppIndexAppearance.DEFAULT_ALPHA,
