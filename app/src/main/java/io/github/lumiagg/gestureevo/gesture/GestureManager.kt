@@ -548,6 +548,7 @@ class GestureManager(
     ) {
         if (!SideAppIndexWhitelist.isAllowed(CurrentPackageProvider.resolveCurrentPackageName())) {
             sideIndexTouch = null
+            wheelOpenedSideIndex = false
             return
         }
         sideIndexTouch = touch
