@@ -27,6 +27,7 @@ import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.GlassEffectUtils
 import io.github.lumiagg.gestureevo.utils.UrlDetector
 import io.github.lumiagg.gestureevo.utils.VibratorUtils
+import io.github.lumiagg.gestureevo.utils.dp2px
 import io.github.lumiagg.gestureevo.utils.icon.setAppIcon
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -608,7 +609,11 @@ class BigBangView : ViewGroup, NestedScrollingChild {
         urlIconJob?.cancel()
         val target = functionItemBinding.openUrl
         target.visibility = if (UrlDetector.hasUrl(text)) VISIBLE else GONE
-        target.setAppIcon(null, R.drawable.ic_baseline_insert_link_24)
+        target.setAppIcon(
+            null,
+            R.drawable.ic_baseline_insert_link_24,
+            contentInset = 5.dp2px.toInt(),
+        )
         measureFunctionRow()
         val scope = findViewTreeLifecycleOwner()?.lifecycleScope ?: return
         urlIconJob = scope.launch {
@@ -616,7 +621,11 @@ class BigBangView : ViewGroup, NestedScrollingChild {
                 val url = LinkExtractor.extractWithStoredPatterns(context, text)
                 target.visibility = if (url == null) GONE else VISIBLE
                 val preview = url?.let { previewLinkTarget(context, it, InspireDataHolder.sourcePackage.orEmpty(), text) }
-                target.setAppIcon(preview?.icon, R.drawable.ic_baseline_insert_link_24)
+                target.setAppIcon(
+                    preview?.icon,
+                    R.drawable.ic_baseline_insert_link_24,
+                    contentInset = 5.dp2px.toInt(),
+                )
                 measureFunctionRow()
             } catch (cancelled: CancellationException) {
                 throw cancelled
