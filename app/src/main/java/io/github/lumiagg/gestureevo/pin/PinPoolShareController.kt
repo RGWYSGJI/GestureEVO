@@ -26,7 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class PinPoolShareController(
+internal class PinPoolShareController(
     private val activity: AppCompatActivity,
     private val rootView: View,
     private val cardBlurEnabled: () -> Boolean,
