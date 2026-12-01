@@ -450,8 +450,8 @@
         <item quantity="one">%d app added</item>
         <item quantity="other">%d apps added</item>
     </plurals>
-    <string name="inspire_settings_link_distribution_title">Link distribution</string>
-    <string name="inspire_settings_link_distribution_summary">Manage how links are opened and distributed</string>
+    <string name="inspire_settings_link_distribution_title">Link direct settings</string>
+    <string name="inspire_settings_link_distribution_summary">Manage how links are opened directly</string>
     <string name="inspire_settings_screen_content_title">Screen Content Settings</string>
     <string name="inspire_settings_ocr_priority">Prioritize OCR Recognition</string>
     <string name="inspire_settings_ocr_priority_desc">Choose the preferred text acquisition method, Accessibility or OCR</string>
@@ -887,7 +887,7 @@
     <string name="gesture_type_select_description">Tap to set action</string>
     <string name="resizable_rect_hide">Hide</string>
     <string name="link_open_action_delete">Delete</string>
-    <string name="link_rule_title">Link dispatch rules</string>
+    <string name="link_rule_title">Rules</string>
     <string name="link_rule_description">Rules send links to the app you choose. Rules match in order and the first hit wins; unmatched or exempted links fall back to the system handler.</string>
     <string name="link_rule_add">Add rule</string>
     <string name="link_rule_empty">No rules yet</string>
@@ -958,7 +958,7 @@
     <string name="link_settings_small_window_title">Open in small window</string>
     <string name="link_settings_small_window_desc">Open rule targets in a GEVO freeform window; turn off to open fullscreen</string>
     <string name="link_settings_radar_desc">Highlight the link nearest to the pointer and show an open-with capsule; tap the capsule to dispatch via rules</string>
-    <string name="link_settings_title">Link dispatch</string>
+    <string name="link_settings_title">Link direct settings</string>
     <string name="link_settings_tools_title">Tools</string>
     <string name="link_settings_tools_summary">Templates, domain exemptions and link extraction</string>
     <string name="link_settings_templates_summary">One-tap deep link rules for popular apps</string>

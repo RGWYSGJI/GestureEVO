@@ -214,7 +214,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         app:settingsRowSummary="@string/inspire_settings_link_distribution_summary"
-                        app:settingsRowTitle="@string/link_rule_title" />
+                        app:settingsRowTitle="@string/link_settings_title" />
                     <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
