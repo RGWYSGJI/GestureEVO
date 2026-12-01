@@ -630,22 +630,6 @@ object SettingsSearchRegistry {
             keywords = listOf("外部拖放", "拖拽", "工具按钮", "Pin池", "Pin图", "分词", "悬浮窗", "drop", "drag", "tool buttons", "tokenize")
         ),
         entry(
-            id = "global_press_drag",
-            titleResId = R.string.global_press_title,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.globalPressCard,
-            keywords = listOf("全局长按拖放", "文字", "图片", "Shizuku", "长按时间", "提前读取", "长按菜单", "early text", "白名单", "允许应用", "global long press drag drop", "duration", "allowlist", "allowed apps")
-        ),
-        entry(
-            id = "inspire_external_drop_conversion",
-            titleResId = R.string.external_drop_conversion_title,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.defaultShareBehaviorCard,
-            keywords = listOf("拖拽", "图文转换", "文字转图片", "图片转文字", "OCR", "drag", "convert", "text", "image")
-        ),
-        entry(
             id = "inspire_external_drop_position",
             titleResId = R.string.inspire_settings_external_drop_position,
             pageTitleResId = R.string.inspire_settings_title,

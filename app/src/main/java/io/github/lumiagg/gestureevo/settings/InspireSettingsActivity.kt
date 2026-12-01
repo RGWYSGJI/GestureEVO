@@ -1,13 +1,7 @@
 package io.github.lumiagg.gestureevo.settings
 
 import android.content.Intent
-import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_EARLY_TEXT
-import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_ENABLED
-import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_TIMEOUT
-import io.github.lumiagg.gestureevo.drop.DropPreferences.DEFAULT_GLOBAL_PRESS_TIMEOUT_MS
-import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_ALLOWED
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_ENABLED
-import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_CONVERSION
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_POSITION
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_POSITION_BOTTOM
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_POSITION_LEFT
@@ -18,7 +12,6 @@ import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_SIDEB
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_SIDEBAR_FILL_PRIORITY
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_FILL_HEIGHT
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_FILL_COLUMNS
-import io.github.lumiagg.gestureevo.utils.app.AShizuku
 import android.os.Bundle
 import android.view.View
 import android.widget.SeekBar
@@ -29,7 +22,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.lumiagg.gestureevo.settings.ui.bindLinkRadarSwitch
-import io.github.lumiagg.gestureevo.drop.PressInputStatus
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.ActivityInspireSettingsBinding
 import io.github.lumiagg.gestureevo.db.APPModel
@@ -129,7 +121,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { PressInputStatus.message.collect { binding.globalPressStatusText.setText(it) } }
                 getAPPDao().observeSelectedPackages(APPModel.FLAG_ACCESSIBILITY_DISABLED).collect { packages ->
                     binding.accessibilityBlacklistCount.text = resources.getQuantityString(
                         R.plurals.accessibility_blacklist_count,
@@ -152,7 +143,6 @@ class InspireSettingsActivity : AppCompatActivity() {
     private suspend fun initializeViews() {
         binding.sideAppIndexReverseLettersSwitch.isChecked =
             settingsStore.readKey(KEY_SIDE_APP_INDEX_REVERSE_LETTERS, false)
-        io.github.lumiagg.gestureevo.drop.DropPreferences.ensureGlobalPressWhitelist(this)
         // Initialize OCR-priority switch state
         val ocrPriority = settingsStore.readKey(KEY_OCR_PRIORITY, true)
         binding.ocrPrioritySwitch.isChecked = ocrPriority
@@ -178,13 +168,7 @@ class InspireSettingsActivity : AppCompatActivity() {
             settingsStore.readKey(KEY_DEFAULT_IMAGE_TEXT_OVERLAY, false)
         binding.strongCopySwitch.isChecked = settingsStore.readKey(KEY_INSPIRE_STRONG_COPY, false)
         setupDetailChoices()
-        binding.globalPressEarlyTextSwitch.isChecked = settingsStore.readKey(KEY_GLOBAL_PRESS_EARLY_TEXT, false)
-        binding.globalPressImmediateSwitch.isChecked = settingsStore.readKey(io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_IMMEDIATE, false)
-        binding.globalPressSwitch.isChecked = settingsStore.readKey(KEY_GLOBAL_PRESS_ENABLED, false)
-        updateGlobalPressSettingsEnabled()
-        updateGlobalPressAllowedText(settingsStore.readKey(KEY_GLOBAL_PRESS_ALLOWED, "").split('|'))
         binding.externalDropSwitch.isChecked = settingsStore.readKey(KEY_EXTERNAL_DROP_ENABLED, true)
-        binding.externalDropConversionSwitch.isChecked = settingsStore.readKey(KEY_EXTERNAL_DROP_CONVERSION, false)
         binding.externalDropEnginesSwitch.isChecked = settingsStore.readKey(KEY_EXTERNAL_DROP_SHOW_ENGINES, true)
         updateExternalDropSettingsEnabled()
 
@@ -295,48 +279,10 @@ class InspireSettingsActivity : AppCompatActivity() {
 
         saveSwitchOnChange(binding.strongCopySwitch, KEY_INSPIRE_STRONG_COPY)
 
-        binding.globalPressSwitch.setOnCheckedChangeListener { _, enabled ->
-            updateGlobalPressSettingsEnabled()
-            lifecycleScope.launch {
-                if (enabled && !AShizuku.checkPermission(this@InspireSettingsActivity)) {
-                    binding.globalPressSwitch.isChecked = false
-                    return@launch
-                }
-                if (enabled != binding.globalPressSwitch.isChecked) return@launch
-                settingsStore.saveKey(KEY_GLOBAL_PRESS_ENABLED, enabled)
-                if (enabled) {
-                    MaterialAlertDialogBuilder(this@InspireSettingsActivity)
-                        .setMessage(R.string.global_press_permission_required)
-                        .setPositiveButton(android.R.string.ok, null).show()
-                }
-            }
-        }
-        saveSwitchOnChange(binding.globalPressEarlyTextSwitch, KEY_GLOBAL_PRESS_EARLY_TEXT)
-        saveSwitchOnChange(
-            binding.globalPressImmediateSwitch,
-            io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_GLOBAL_PRESS_IMMEDIATE,
-        )
-        binding.globalPressAllowedRow.setOnClickListener {
-            lifecycleScope.launch {
-                val packages = settingsStore.readKey(KEY_GLOBAL_PRESS_ALLOWED, "").split('|').filter(String::isNotBlank).toMutableList()
-                io.github.lumiagg.gestureevo.settings.ui.BlackListWithNoDBSelectAPPBottomSheet(
-                    this@InspireSettingsActivity, lifecycleScope,
-                    object : io.github.lumiagg.gestureevo.settings.ui.BlackListWithNoDBSelectAPPBottomSheet.BlackListSelectAPPCallBack {
-                        override fun selectCompleted(blackList: List<String>) {
-                            lifecycleScope.launch {
-                                settingsStore.saveKey(KEY_GLOBAL_PRESS_ALLOWED, blackList.joinToString("|"))
-                                updateGlobalPressAllowedText(blackList)
-                            }
-                        }
-                    }, packages, whitelist = true,
-                ).show()
-            }
-        }
         binding.externalDropSwitch.setOnCheckedChangeListener { _, isChecked ->
             updateExternalDropSettingsEnabled()
             lifecycleScope.launch { settingsStore.saveKey(KEY_EXTERNAL_DROP_ENABLED, isChecked) }
         }
-        saveSwitchOnChange(binding.externalDropConversionSwitch, KEY_EXTERNAL_DROP_CONVERSION)
         binding.externalDropEnginesSwitch.setOnCheckedChangeListener { _, isChecked ->
             updateExternalDropSettingsEnabled()
             lifecycleScope.launch { settingsStore.saveKey(KEY_EXTERNAL_DROP_SHOW_ENGINES, isChecked) }
@@ -572,34 +518,7 @@ class InspireSettingsActivity : AppCompatActivity() {
         textView.text = value
     }
 
-    private fun updateGlobalPressAllowedText(packages: List<String>) {
-        val count = packages.filter(String::isNotBlank).distinct().size
-        binding.selectedGlobalPressAllowedText.text = if (count == 0) {
-            getString(R.string.global_press_allowed_none)
-        } else {
-            resources.getQuantityString(R.plurals.global_press_allowed_count, count, count)
-        }
-    }
-
-    private fun updateGlobalPressSettingsEnabled() {
-        val enabled = binding.globalPressSwitch.isChecked
-        listOf(
-            binding.globalPressEarlyTextRow,
-            binding.globalPressEarlyTextSwitch,
-            binding.globalPressImmediateRow,
-            binding.globalPressImmediateSwitch,
-            binding.globalPressTimeoutRow,
-            binding.globalPressAllowedRow
-        ).forEach { row ->
-            row.isEnabled = enabled
-            row.alpha = if (enabled) 1f else 0.5f
-        }
-    }
-
     private fun updateExternalDropSettingsEnabled() {
-        binding.externalDropConversionRow.isEnabled = binding.externalDropSwitch.isChecked
-        binding.externalDropConversionSwitch.isEnabled = binding.externalDropSwitch.isChecked
-        binding.externalDropConversionRow.alpha = if (binding.externalDropSwitch.isChecked) 1f else 0.5f
         val enabled = binding.externalDropSwitch.isChecked || binding.externalDropEnginesSwitch.isChecked
         val sidebarEnabled = enabled && (externalDropPosition == EXTERNAL_DROP_POSITION_LEFT ||
             externalDropPosition == EXTERNAL_DROP_POSITION_RIGHT)
@@ -620,11 +539,6 @@ class InspireSettingsActivity : AppCompatActivity() {
             if (shareBehavior == "pinpool") "pinpool" else "tokenization",
             label = { getString(if (it == "pinpool") R.string.inspire_settings_share_to_pinpool
                 else R.string.inspire_settings_share_to_tokenization) },
-        )
-        bindStoredChoice(
-            binding.globalPressTimeoutRow, KEY_GLOBAL_PRESS_TIMEOUT, listOf(300, 500, 700, 1000, 1500, 2000),
-            settingsStore.readKey(KEY_GLOBAL_PRESS_TIMEOUT, DEFAULT_GLOBAL_PRESS_TIMEOUT_MS),
-            label = { getString(R.string.global_press_milliseconds, it) },
         )
         val positions = listOf(EXTERNAL_DROP_POSITION_BOTTOM, EXTERNAL_DROP_POSITION_LEFT, EXTERNAL_DROP_POSITION_RIGHT)
         externalDropPosition = settingsStore.readKey(KEY_EXTERNAL_DROP_POSITION, EXTERNAL_DROP_POSITION_BOTTOM)

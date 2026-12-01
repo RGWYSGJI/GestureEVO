@@ -28,7 +28,6 @@ import io.github.lumiagg.gestureevo.search.config.SearchEngine
 import io.github.lumiagg.gestureevo.search.config.SearchEngineDataManager
 import io.github.lumiagg.gestureevo.search.setEngineIcon
 import io.github.lumiagg.gestureevo.settings.SearchEngineSettingsActivity
-import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_CONVERSION
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_SHOW_ENGINES
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_POSITION_BOTTOM
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_POSITION_LEFT
@@ -57,31 +56,11 @@ internal class ExternalDropFloating(
     private val position: String = EXTERNAL_DROP_POSITION_BOTTOM,
     private val showTools: Boolean,
     private val dispatcher: DropContentDispatcher,
-    converter: DragContentConverter,
-) : BaseFloatingWindow(context, scope, "ExternalDrop"), ContentDragTarget {
-    private enum class Action { POOL, PIN, TOKENIZE, CONVERT, SEARCH }
+) : BaseFloatingWindow(context, scope, "ExternalDrop") {
+    private enum class Action { POOL, PIN, TOKENIZE, SEARCH }
 
     private val toolActions = listOf(R.id.externalDropPool to Action.POOL, R.id.externalDropPin to Action.PIN,
-        R.id.externalDropTokenize to Action.TOKENIZE, R.id.externalDropConvert to Action.CONVERT)
-    private val conversion = DragConversionController(
-        scope = scope,
-        convert = converter::convert,
-        onPreview = { content, hint ->
-            updateConversionLabel(content.description)
-            contentPreview.show(content, contentX, contentY, sidebarBounds(), hint?.let(context::getString))
-        },
-        prepareContent = { configureEngines(it.description) },
-        onConverted = { content ->
-            internalContent = content
-            if (sidebar) {
-                positionSidebar()
-                updateViewLayoutSafely(targets, targetParams)
-            }
-            io.github.lumiagg.gestureevo.utils.VibratorUtils.vibrator(context, false)
-        },
-        onError = ::toast,
-        onFinished = { updateContentDrag(contentX, contentY) },
-    )
+        R.id.externalDropTokenize to Action.TOKENIZE)
 
     private val sidebar = position == EXTERNAL_DROP_POSITION_LEFT || position == EXTERNAL_DROP_POSITION_RIGHT
     private val themeContext = DynamicColorUtils.dynamicThemedContext(context)
@@ -101,13 +80,6 @@ internal class ExternalDropFloating(
     private var prepareJob: Job? = null
     private var destroyed = false
     private var dragActive = false
-    private var internalContent: ClipData? = null
-    private val contentPreview = DragContentPreview(context, scope)
-    private val contentSession = ContentDragSession()
-    private var contentX = 0f
-    private var contentY = 0f
-    var onSystemDragStarted: (() -> Unit)? = null
-    var onSystemDragEnded: (() -> Unit)? = null
     private var dropped = false
     private var sidebarEngines: List<SearchEngine> = emptyList()
     private var sidebarRows = 1
@@ -167,8 +139,6 @@ internal class ExternalDropFloating(
                 DragEvent.ACTION_DRAG_STARTED -> {
                     DropDiagnostics.event("drop_system_started", "system", dragGeneration,
                         reason = if (accepts(event)) "accepted" else "rejected", flags = targetParams.flags)
-                    onSystemDragStarted?.invoke()
-                    cancelContentDrag()
                     // Observe the end of EVO-origin drags too, without opening targets for them.
                     if (!accepts(event)) true else {
                         targetParams.flags = targetParams.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
@@ -201,7 +171,6 @@ internal class ExternalDropFloating(
                 DragEvent.ACTION_DRAG_ENDED -> {
                     DropDiagnostics.event("drop_system_ended", "system", dragGeneration,
                         reason = if (dropped) "dropped" else "no_drop", flags = targetParams.flags)
-                    onSystemDragEnded?.invoke()
                     dragActive = false
                     dragGeneration++
                     prepareJob?.cancel()
@@ -252,104 +221,17 @@ internal class ExternalDropFloating(
 
     fun destroy() {
         if (destroyed) return
-        val source = if (internalContent != null) "internal" else "system_or_idle"
-        cancelContentDrag()
-        DropDiagnostics.event("drop_panel_destroyed", source, dragGeneration)
+        DropDiagnostics.event("drop_panel_destroyed", "system_or_idle", dragGeneration)
         destroyed = true
         dragActive = false
         dragGeneration++
         prepareJob?.cancel()
         hideTargets()
         detachViewSafely(observer)
-        onSystemDragEnded?.invoke()
     }
 
-    override fun beginContentDrag(clip: ClipData, x: Float, y: Float, stillCurrent: () -> Boolean,
-        onReady: () -> Unit, onFailed: (String) -> Unit): Boolean {
-        if (destroyed || dragActive || clip.itemCount == 0 || !stillCurrent()) {
-            DropDiagnostics.event("drop_internal_rejected", "internal", dragGeneration,
-                reason = if (destroyed) "destroyed" else if (dragActive) "already_active" else "source_or_content_unavailable")
-            Log.i("EVO-Press", "panel_rejected destroyed=$destroyed active=$dragActive items=${clip.itemCount}")
-            return false
-        }
-        contentX = x
-        contentY = y
-        internalContent = ClipData(clip)
-        conversion.retain(checkNotNull(internalContent))
-        targetParams.flags = targetParams.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        dragActive = true
-        dropped = false
-        val generation = ++dragGeneration
-        val session = contentSession.begin()
-        fun current() = generation == dragGeneration && contentSession.isCurrent(session) &&
-            internalContent != null && !destroyed && stillCurrent()
-        fun fail(reason: String) {
-            if (!contentSession.isCurrent(session)) return
-            DropDiagnostics.event("drop_internal_failed", "internal", generation, reason)
-            Log.i("EVO-Press", "panel_failed reason=$reason generation=$generation")
-            cancelContentDrag()
-            onFailed(reason)
-        }
-        DropDiagnostics.event("drop_internal_preparing", "internal", generation)
-        Log.i("EVO-Press", "panel_preparing generation=$generation")
-        prepareJob = scope.launch(Dispatchers.Main) {
-            try {
-                configureEngines(clip.description)
-                if (!current()) { fail("source_expired"); return@launch }
-                // Cold overlays have no dimensions until their first traversal. Keep both windows hidden until ready.
-                targets.alpha = 0f
-                if (!showTargets()) { fail("panel_attach"); return@launch }
-                val laidOut = kotlinx.coroutines.withTimeoutOrNull(1500) { awaitContentLayout() } == true
-                if (!current()) { fail("source_expired"); return@launch }
-                if (!contentSession.confirm(session, stillCurrent(), laidOut)) { fail("panel_layout"); return@launch }
-                if (!contentPreview.show(clip, contentX, contentY, sidebarBounds())) { fail("preview_attach"); return@launch }
-                targets.alpha = 1f
-                DropDiagnostics.event("drop_internal_ready", "internal", generation, width = targets.width,
-                    height = targets.height, flags = targetParams.flags)
-                Log.i("EVO-Press", "panel_ready generation=$generation width=${targets.width} height=${targets.height}")
-                onReady()
-                updateContentDrag(contentX, contentY)
-            } catch (cancelled: CancellationException) {
-                if (contentSession.isCurrent(session)) { cancelContentDrag(); onFailed("prepare_cancelled") }
-                throw cancelled
-            } catch (error: Exception) {
-                Log.w("EVO-Press", "panel_prepare_error generation=$generation type=${error.javaClass.simpleName}")
-                fail("prepare_error")
-            }
-        }
-        return true
-    }
 
-    private suspend fun awaitContentLayout(): Boolean = kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
-        val observer = targets.viewTreeObserver
-        val listener = object : android.view.ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
-                if (!targets.isAttachedToWindow || targets.width <= 0 || targets.height <= 0 || targets.isLayoutRequested) return true
-                if (observer.isAlive) observer.removeOnPreDrawListener(this)
-                if (continuation.isActive) continuation.resume(true) { _, _, _ -> }
-                return true
-            }
-        }
-        observer.addOnPreDrawListener(listener)
-        continuation.invokeOnCancellation { if (observer.isAlive) observer.removeOnPreDrawListener(listener) }
-        targets.requestLayout()
-    }
 
-    private fun updateContentPreview() = contentPreview.move(contentX, contentY, sidebarBounds())
-
-    override fun cancelContentDrag() {
-        if (internalContent == null) return
-        contentSession.cancel()
-        conversion.clear()
-        contentPreview.clear()
-        DropDiagnostics.event("drop_internal_ended", "internal", dragGeneration, reason = if (dropped) "dropped" else "cancelled")
-        internalContent = null
-        dragActive = false
-        dragGeneration++
-        prepareJob?.cancel()
-        enginePager.endContentDrag()
-        hideTargets()
-    }
 
     private fun localPoint(view: View, x: Float, y: Float): Pair<Float, Float> {
         val location = IntArray(2)
@@ -357,43 +239,6 @@ internal class ExternalDropFloating(
         return (x - location[0]) to (y - location[1])
     }
 
-    override fun updateContentDrag(x: Float, y: Float, release: Boolean) {
-        val content = internalContent ?: return
-        contentX = x
-        contentY = y
-        updateContentPreview()
-        if (!contentSession.ready || !targets.isAttachedToWindow || destroyed || dropped) {
-            if (release) cancelContentDrag()
-            return
-        }
-        var tool: Action? = null
-        toolActions.forEach { (id, action) ->
-            val card = targets.findViewById<MaterialCardView>(id)
-            val (lx, ly) = localPoint(card, x, y)
-            val active = card.isShown && lx >= 0 && ly >= 0 && lx < card.width && ly < card.height
-            appearance.setHighlighted(card, active)
-            if (active) tool = action
-        }
-        val (px, py) = localPoint(enginePager, x, y)
-        val overEngines = enginePager.isShown && px >= 0 && py >= 0 && px < enginePager.width && py < enginePager.height
-        enginePager.updateContentDrag(if (overEngines) px else -1000f, if (overEngines) py else -1000f)
-        conversion.hover(tool == Action.CONVERT && !release)
-        if (tool != null) showPreview(tool) else if (!overEngines) hidePreview()
-        if (sidebar) {
-            val (tx, ty) = localPoint(targets, x, y)
-            pageHoverX = tx
-            pageHoverY = ty
-            updatePageHover()
-        }
-        if (release) {
-            val engine = if (overEngines) enginePager.contentDragTarget(px, py) else null
-            if (!conversion.busy) {
-                if (tool != null && tool != Action.CONVERT) receiveContent(content, checkNotNull(tool))
-                else if (engine != null) receiveContent(content, Action.SEARCH, engine.first, engine.second)
-            }
-            cancelContentDrag()
-        }
-    }
 
     private fun accepts(event: DragEvent): Boolean {
         val description = event.clipDescription ?: return false
@@ -427,12 +272,6 @@ internal class ExternalDropFloating(
         val content = ExternalDropPolicy.content(
             (0 until description.mimeTypeCount).map(description::getMimeType)
         )
-        val convert = targets.findViewById<View>(R.id.externalDropConvert)
-        convert.visibility = if (showTools && internalContent != null &&
-            content != ExternalDropPolicy.Content.URI &&
-            store.readKey(KEY_EXTERNAL_DROP_CONVERSION, false))
-            View.VISIBLE else View.GONE
-        updateConversionLabel(description)
         val engines = if (store.readKey(KEY_EXTERNAL_DROP_SHOW_ENGINES, true)) {
             SearchEngineDataManager.readSearchEngineList(context).filter {
                 it.showInSearchEngineList && ExternalDropPolicy.showsEngine(content, it)
@@ -510,8 +349,7 @@ internal class ExternalDropFloating(
         }
         val tools = targets.findViewById<GridLayout>(R.id.externalDropTools)
         // Clear specs before reducing columnCount; GridLayout validates old specs immediately.
-        val cards = toolActions.filter { it.second != Action.CONVERT }
-            .map { targets.findViewById<MaterialCardView>(it.first) }
+        val cards = toolActions.map { targets.findViewById<MaterialCardView>(it.first) }
         cards.forEach { it.layoutParams = GridLayout.LayoutParams() }
         tools.columnCount = columns
         val gap = 4.dp2px.toInt()
@@ -541,7 +379,6 @@ internal class ExternalDropFloating(
             View.MeasureSpec.makeMeasureSpec(targetParams.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
         )
-        // The detached conversion card must not consume the main panel's row/column budget.
         return targets.findViewById<View>(R.id.externalDropPanel).measuredHeight +
             targets.paddingTop + targets.paddingBottom
     }
@@ -656,7 +493,7 @@ internal class ExternalDropFloating(
 
     private fun showTargets(): Boolean {
         if (!showTools && !enginesVisible) return false
-        appearance.applyGlassStyle(targets, internalContent != null)
+        appearance.applyGlassStyle(targets, false)
         toolActions.forEach { (id, _) -> appearance.setHighlighted(targets.findViewById(id), false) }
         if (sidebar) {
             targets.scrollTo(0, 0)
@@ -665,16 +502,15 @@ internal class ExternalDropFloating(
         appearance.show { dragActive && !destroyed }
         val accepted = attachViewSafely(targets, targetParams, shouldRetry = { dragActive && !destroyed })
         actionPreview.attach { dragActive && !destroyed }
-        DropDiagnostics.event("drop_targets_shown", if (internalContent != null) "internal" else "system", dragGeneration,
+        DropDiagnostics.event("drop_targets_shown", "system", dragGeneration,
             reason = if (appearance.backgroundBlurActive) "blur_enabled" else "blur_disabled", width = targets.width,
             height = targets.height, flags = targetParams.flags)
         return accepted
     }
 
     private fun hideTargets() {
-        DropDiagnostics.event("drop_targets_hidden", if (internalContent != null) "internal" else "system_or_idle", dragGeneration)
+        DropDiagnostics.event("drop_targets_hidden", "system_or_idle", dragGeneration)
         targets.alpha = 1f
-        contentPreview.clear()
         stopPageHover()
         enginePager.animate().cancel()
         enginePager.translationY = 0f
@@ -713,7 +549,6 @@ internal class ExternalDropFloating(
         Action.POOL -> R.drawable.pinboard_24px
         Action.PIN -> R.drawable.baseline_push_pin_24
         Action.TOKENIZE -> R.drawable.outline_center_focus_weak_24
-        Action.CONVERT -> R.drawable.ic_text_image_convert_24
         else -> if (pageDirection < 0) R.drawable.ic_chevron_up_24 else R.drawable.ic_chevron_down_24
     }
 
@@ -752,7 +587,7 @@ internal class ExternalDropFloating(
         freeform: Boolean = false,
     ): Boolean {
         hidePreview()
-        if (destroyed || dropped || action == Action.CONVERT) return false
+        if (destroyed || dropped) return false
         val clip = event.clipData ?: return false
         if (clip.itemCount == 0) return false
         val permissions = DropUriPermissions.take(event)
@@ -766,7 +601,7 @@ internal class ExternalDropFloating(
         freeform: Boolean = false,
         release: () -> Unit = {},
     ): Boolean {
-        if (destroyed || dropped || action == Action.CONVERT) { release(); return false }
+        if (destroyed || dropped) { release(); return false }
         dropped = true
         scope.launch(Dispatchers.Main, start = CoroutineStart.UNDISPATCHED) {
             try {
@@ -775,7 +610,6 @@ internal class ExternalDropFloating(
                     Action.POOL -> dispatcher.process(content, DropContentDispatcher.Tool.POOL)
                     Action.PIN -> dispatcher.process(content, DropContentDispatcher.Tool.PIN)
                     Action.TOKENIZE -> dispatcher.process(content, DropContentDispatcher.Tool.TOKENIZE)
-                    Action.CONVERT -> error("Conversion is handled during hover")
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -789,15 +623,6 @@ internal class ExternalDropFloating(
         return true
     }
 
-    private fun updateConversionLabel(description: ClipDescription) {
-        val image = description.hasMimeType("image/*")
-        val label = if (conversion.busy && image) R.string.external_drop_recognizing
-            else if (conversion.busy) R.string.external_drop_converting
-            else if (image) R.string.external_drop_to_text else R.string.external_drop_to_image
-        val convert = targets.findViewById<MaterialCardView>(R.id.externalDropConvert)
-        convert.contentDescription = context.getString(label)
-        convert.alpha = if (conversion.busy) 0.5f else 1f
-    }
 
     private fun toast(message: Int) = ToastHelper.showInUIThread(context, context.getString(message))
 

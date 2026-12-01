@@ -167,28 +167,5 @@
                 </GridLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/externalDropConvert"
-            android:layout_width="64dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:visibility="gone"
-            android:contentDescription="@string/external_drop_to_image"
-            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:importantForAccessibility="no"
-                android:padding="12dp"
-                android:scaleType="center"
-                app:srcCompat="@drawable/ic_text_image_convert_24"
-                app:tint="?attr/colorOnSurface" />
-        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </io.github.lumiagg.gestureevo.drop.ExternalDropScrollView>

@@ -19,14 +19,10 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import io.github.lumiagg.gestureevo.drop.ExternalDropFloating
-import io.github.lumiagg.gestureevo.drop.DragContentConverter
 import io.github.lumiagg.gestureevo.drop.DropContentDispatcher
 import io.github.lumiagg.gestureevo.drop.DropImageDecoder
-import io.github.lumiagg.gestureevo.drop.PressContentCapture
-import io.github.lumiagg.gestureevo.drop.GlobalPressDragSource
 import io.github.lumiagg.gestureevo.inspire.ManagedBitmap
 import io.github.lumiagg.gestureevo.inspire.PictureFloating
-import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_CONVERSION
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_ENABLED
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_POSITION
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_POSITION_BOTTOM
@@ -74,17 +70,14 @@ class GestureService : AccessibilityService(), CoroutineScope {
     private var lastNightMode = Configuration.UI_MODE_NIGHT_UNDEFINED
     private var externalDropFloating: ExternalDropFloating? = null
     private var externalDropSettingsJob: Job? = null
-    private var globalPressDragSource: GlobalPressDragSource? = null
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         CurrentPackageProvider.onAccessibilityEvent(event)
         gestureManager?.onWindowStateChanged(event)
-        globalPressDragSource?.onWindowEvent(event)
     }
 
     override fun onInterrupt() {
         gestureManager?.onAccessibilityInterrupted()
-        globalPressDragSource?.cancel("accessibility_interrupted")
         AppLogger.event(
             LogModule.SERVICE, "accessibility_interrupted",
             LogLevel.WARN)
@@ -99,12 +92,7 @@ class GestureService : AccessibilityService(), CoroutineScope {
         initReceiver()
         launch(Dispatchers.Main) {
             delay(1000)
-            gestureManager = GestureManager(this@GestureService, this)
-            globalPressDragSource = GlobalPressDragSource(
-                this@GestureService, this@GestureService,
-                PressContentCapture(this@GestureService, this@GestureService::takeScreenshot),
-            ) { externalDropFloating }.also { it.start() }
-            observeExternalDropSettings()
+            gestureManager = GestureManager(this@GestureService, this)            observeExternalDropSettings()
             DynamicColorUtils.themeRevision.collect {
                 gestureManager?.refreshOverlayThemes()
             }
@@ -119,28 +107,19 @@ class GestureService : AccessibilityService(), CoroutineScope {
     }
 
     private fun observeExternalDropSettings() {
-        data class DropSettings(val showTools: Boolean, val showEngines: Boolean, val position: String,
-            val conversion: Boolean)
+        data class DropSettings(val showTools: Boolean, val showEngines: Boolean, val position: String)
         externalDropSettingsJob?.cancel()
         externalDropSettingsJob = launch(Dispatchers.Main) {
-            var previousSettings: DropSettings? = null
             settingsStore.data.map { preferences ->
                 DropSettings(
                     preferences.readKey(KEY_EXTERNAL_DROP_ENABLED, true),
                     preferences.readKey(KEY_EXTERNAL_DROP_SHOW_ENGINES, true),
                     preferences.readKey(KEY_EXTERNAL_DROP_POSITION, EXTERNAL_DROP_POSITION_BOTTOM),
-                    preferences.readKey(KEY_EXTERNAL_DROP_CONVERSION, false),
                 )
             }.distinctUntilChanged().combine(DynamicColorUtils.themeRevision) { settings, _ ->
                 settings
             }.collect { settings ->
                 val (showTools, showEngines, position) = settings
-                // Cold dynamic-color publication must not replace the panel mid-press.
-                if (previousSettings == settings) {
-                    while (globalPressDragSource?.isGestureActive == true) delay(50)
-                }
-                previousSettings = settings
-                globalPressDragSource?.cancel("panel_settings_rebuild")
                 externalDropFloating?.destroy()
                 externalDropFloating = if (showTools || showEngines) {
                     val decoder = DropImageDecoder(this@GestureService)
@@ -149,10 +128,7 @@ class GestureService : AccessibilityService(), CoroutineScope {
                         showTextPin = { PictureFloating.build(this@GestureService, it) },
                         showImagePin = { PictureFloating.build(this@GestureService, it) },
                     )
-                    ExternalDropFloating(this@GestureService, this@GestureService, position, showTools, dispatcher,
-                        DragContentConverter(this@GestureService, decoder)).also {
-                        it.onSystemDragStarted = { globalPressDragSource?.onSystemDragStarted() }
-                        it.onSystemDragEnded = { globalPressDragSource?.onSystemDragEnded() }
+                    ExternalDropFloating(this@GestureService, this@GestureService, position, showTools, dispatcher).also {
                         it.start()
                     }
                 } else null
@@ -189,8 +165,6 @@ class GestureService : AccessibilityService(), CoroutineScope {
         AppLogger.event(
             LogModule.SERVICE, "accessibility_destroyed",
             LogLevel.WARN)
-        globalPressDragSource?.close()
-        globalPressDragSource = null
         externalDropSettingsJob?.cancel()
         externalDropSettingsJob = null
         externalDropFloating?.destroy()
@@ -212,7 +186,6 @@ class GestureService : AccessibilityService(), CoroutineScope {
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
-        globalPressDragSource?.cancel("configuration_changed")
         val nightMode = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
         if (nightMode != lastNightMode) {
             lastNightMode = nightMode
@@ -651,7 +624,6 @@ class GestureService : AccessibilityService(), CoroutineScope {
         var isReceiverRegistered = false
         override fun onReceive(context: Context, intent: Intent) {
             Log.d(TAG, "onReceive: ${intent.action}")
-            globalPressDragSource?.onScreenChanged()
             when (intent.action) {
 
                 Intent.ACTION_USER_PRESENT -> {

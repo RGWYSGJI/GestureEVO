@@ -180,16 +180,6 @@ class QuickSearchEnginePager @JvmOverloads constructor(
     }
 
     /** Coordinates are local to this pager; shares highlighting, dwell and page timing with system drags. */
-    fun updateContentDrag(x: Float, y: Float) {
-        externalDragActive = true
-        highlightExternalTarget(findEnginePositionUnder(x, y))
-        val direction = externalEdgeDirectionFor(x, y)
-        if (direction != externalEdgeDirection) {
-            handler.removeCallbacks(externalEdgeFlip)
-            externalEdgeDirection = direction
-            if (direction != 0) handler.postDelayed(externalEdgeFlip, edgeFlipDelay)
-        }
-    }
 
     private fun externalEdgeDirectionFor(x: Float, y: Float): Int = when {
         !externalEdgePagingEnabled || y < 0 || y >= height -> 0
@@ -198,17 +188,7 @@ class QuickSearchEnginePager @JvmOverloads constructor(
         else -> 0
     }
 
-    fun contentDragTarget(x: Float, y: Float): Pair<SearchEngine, Boolean>? {
-        val position = findEnginePositionUnder(x, y)
-        return engines.getOrNull(position)?.let { it to externalHover.isLongPressDrop(position) }
-    }
 
-    fun endContentDrag() {
-        externalDragActive = false
-        externalEdgeDirection = 0
-        handler.removeCallbacks(externalEdgeFlip)
-        highlightExternalTarget(NO_POSITION)
-    }
 
     override fun onDragEvent(event: DragEvent): Boolean {
         val accepts = acceptsExternalDrag ?: return super.onDragEvent(event)
