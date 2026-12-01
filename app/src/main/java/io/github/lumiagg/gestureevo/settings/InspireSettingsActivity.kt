@@ -16,6 +16,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.CompoundButton
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
@@ -27,6 +28,7 @@ import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
 import io.github.lumiagg.gestureevo.settings.ui.BlackListSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
+import io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
 import io.github.lumiagg.gestureevo.settings.ui.SettingsSliderBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
 import io.github.lumiagg.gestureevo.settings.ui.SettingsChoiceRow
@@ -52,6 +54,18 @@ class InspireSettingsActivity : AppCompatActivity() {
         get() = getString(R.string.inspire_settings_use_evo_image_editor)
     private val evoSearchLabel: String
         get() = getString(R.string.inspire_settings_use_evo_search)
+
+    private data class WheelTuningRow(
+        val key: String,
+        @StringRes val titleRes: Int,
+        @StringRes val formatRes: Int,
+        val min: Int,
+        val max: Int,
+        val default: Int,
+        val step: Float,
+        val row: SettingsNavRow,
+        val valueView: TextView,
+    )
 
     companion object {
         // Preference keys
@@ -79,9 +93,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         const val KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT = "key_mouse_wheel_dead_zone_percent"
         const val KEY_MOUSE_WHEEL_STEP_DISTANCE_DP = "key_mouse_wheel_step_distance_dp"
         const val KEY_MOUSE_WHEEL_SWIPE_DURATION_MS = "key_mouse_wheel_swipe_duration_ms"
-        const val DEFAULT_MOUSE_WHEEL_DEAD_ZONE_PERCENT = 2
-        const val DEFAULT_MOUSE_WHEEL_STEP_DISTANCE_DP = 12
-        const val DEFAULT_MOUSE_WHEEL_SWIPE_DURATION_MS = 60
         const val KEY_PIN_POOL_DISPLAY_MODE = "key_pin_pool_display_mode"
         const val KEY_PIN_POOL_LOCAL_RULE_EXTRACTION = "key_pin_pool_local_rule_extraction"
         const val DEFAULT_PIN_POOL_LOCAL_RULE_EXTRACTION = false
@@ -182,27 +193,7 @@ class InspireSettingsActivity : AppCompatActivity() {
         binding.selectedMouseWheelSpeedText.text = formatMouseSpeed(
             settingsStore.readKey(KEY_MOUSE_WHEEL_SPEED, 1.0f).coerceIn(0.1f, 3.0f)
         )
-        binding.selectedMouseWheelDeadZoneText.text = getString(
-            R.string.display_percent,
-            settingsStore.readKey(
-                KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
-                DEFAULT_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
-            ).coerceIn(0, 20)
-        )
-        binding.selectedMouseWheelStepDistanceText.text = getString(
-            R.string.inspire_settings_pointer_touch_area_offset_dp,
-            settingsStore.readKey(
-                KEY_MOUSE_WHEEL_STEP_DISTANCE_DP,
-                DEFAULT_MOUSE_WHEEL_STEP_DISTANCE_DP,
-            ).coerceIn(6, 24)
-        )
-        binding.selectedMouseWheelSwipeDurationText.text = getString(
-            R.string.action_delay_milliseconds,
-            settingsStore.readKey(
-                KEY_MOUSE_WHEEL_SWIPE_DURATION_MS,
-                DEFAULT_MOUSE_WHEEL_SWIPE_DURATION_MS,
-            ).coerceIn(40, 200)
-        )
+        setupWheelTuningRows()
         binding.pinPoolLocalRuleExtractionSwitch.isChecked = settingsStore.readKey(
             KEY_PIN_POOL_LOCAL_RULE_EXTRACTION,
             DEFAULT_PIN_POOL_LOCAL_RULE_EXTRACTION
@@ -367,40 +358,6 @@ class InspireSettingsActivity : AppCompatActivity() {
                 min = 0.1f,
                 max = 3.0f,
                 valueView = binding.selectedMouseWheelSpeedText,
-            )
-        }
-        binding.mouseWheelDeadZoneRow.setOnClickListener {
-            showMouseWheelTuningSheet(
-                key = KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
-                titleRes = R.string.inspire_settings_mouse_wheel_dead_zone,
-                min = 0,
-                max = 20,
-                default = DEFAULT_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
-                valueView = binding.selectedMouseWheelDeadZoneText,
-                formatRes = R.string.display_percent,
-            )
-        }
-        binding.mouseWheelStepDistanceRow.setOnClickListener {
-            showMouseWheelTuningSheet(
-                key = KEY_MOUSE_WHEEL_STEP_DISTANCE_DP,
-                titleRes = R.string.inspire_settings_mouse_wheel_step_distance,
-                min = 6,
-                max = 24,
-                default = DEFAULT_MOUSE_WHEEL_STEP_DISTANCE_DP,
-                valueView = binding.selectedMouseWheelStepDistanceText,
-                formatRes = R.string.inspire_settings_pointer_touch_area_offset_dp,
-            )
-        }
-        binding.mouseWheelSwipeDurationRow.setOnClickListener {
-            showMouseWheelTuningSheet(
-                key = KEY_MOUSE_WHEEL_SWIPE_DURATION_MS,
-                titleRes = R.string.inspire_settings_mouse_wheel_swipe_duration,
-                min = 40,
-                max = 200,
-                default = DEFAULT_MOUSE_WHEEL_SWIPE_DURATION_MS,
-                valueView = binding.selectedMouseWheelSwipeDurationText,
-                formatRes = R.string.action_delay_milliseconds,
-                step = 5f,
             )
         }
 
@@ -706,31 +663,74 @@ class InspireSettingsActivity : AppCompatActivity() {
 
     private fun formatMouseSpeed(speed: Float): String = "%.1fx".format(speed)
 
-    private fun showMouseWheelTuningSheet(
-        key: String,
-        titleRes: Int,
-        min: Int,
-        max: Int,
-        default: Int,
-        valueView: TextView,
-        formatRes: Int,
-        step: Float = 1f,
-    ) {
+    private fun setupWheelTuningRows() {
+        listOf(
+            WheelTuningRow(
+                key = KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
+                titleRes = R.string.inspire_settings_mouse_wheel_dead_zone,
+                formatRes = R.string.display_percent,
+                min = MouseWheelTuning.DEAD_ZONE_MIN,
+                max = MouseWheelTuning.DEAD_ZONE_MAX,
+                default = MouseWheelTuning.DEAD_ZONE_DEFAULT,
+                step = MouseWheelTuning.DEAD_ZONE_STEP,
+                row = binding.mouseWheelDeadZoneRow,
+                valueView = binding.selectedMouseWheelDeadZoneText,
+            ),
+            WheelTuningRow(
+                key = KEY_MOUSE_WHEEL_STEP_DISTANCE_DP,
+                titleRes = R.string.inspire_settings_mouse_wheel_step_distance,
+                formatRes = R.string.inspire_settings_pointer_touch_area_offset_dp,
+                min = MouseWheelTuning.STEP_DISTANCE_MIN,
+                max = MouseWheelTuning.STEP_DISTANCE_MAX,
+                default = MouseWheelTuning.STEP_DISTANCE_DEFAULT,
+                step = MouseWheelTuning.STEP_DISTANCE_STEP,
+                row = binding.mouseWheelStepDistanceRow,
+                valueView = binding.selectedMouseWheelStepDistanceText,
+            ),
+            WheelTuningRow(
+                key = KEY_MOUSE_WHEEL_SWIPE_DURATION_MS,
+                titleRes = R.string.inspire_settings_mouse_wheel_swipe_duration,
+                formatRes = R.string.action_delay_milliseconds,
+                min = MouseWheelTuning.SWIPE_DURATION_MIN,
+                max = MouseWheelTuning.SWIPE_DURATION_MAX,
+                default = MouseWheelTuning.SWIPE_DURATION_DEFAULT,
+                step = MouseWheelTuning.SWIPE_DURATION_STEP,
+                row = binding.mouseWheelSwipeDurationRow,
+                valueView = binding.selectedMouseWheelSwipeDurationText,
+            ),
+        ).forEach { spec ->
+            bindWheelTuningRow(spec)
+        }
+    }
+
+    private fun bindWheelTuningRow(spec: WheelTuningRow) {
+        updateWheelTuningValue(spec)
+        spec.row.setOnClickListener { showWheelTuningSheet(spec) }
+    }
+
+    private fun updateWheelTuningValue(spec: WheelTuningRow, value: Int? = null) {
+        val resolved = (value ?: settingsStore.readKey(spec.key, spec.default))
+            .coerceIn(spec.min, spec.max)
+        spec.valueView.text = getString(spec.formatRes, resolved)
+    }
+
+    private fun showWheelTuningSheet(spec: WheelTuningRow) {
         lifecycleScope.launch {
-            val current = settingsStore.readKey(key, default).coerceIn(min, max)
+            val current = settingsStore.readKey(spec.key, spec.default)
+                .coerceIn(spec.min, spec.max)
             SettingsSliderBottomSheet(
                 activity = this@InspireSettingsActivity,
-                titleRes = titleRes,
+                titleRes = spec.titleRes,
                 initialValue = current.toFloat(),
-                valueFrom = min.toFloat(),
-                valueTo = max.toFloat(),
-                stepSize = step,
-                formatValue = { value -> getString(formatRes, value.toInt()) },
+                valueFrom = spec.min.toFloat(),
+                valueTo = spec.max.toFloat(),
+                stepSize = spec.step,
+                formatValue = { value -> getString(spec.formatRes, value.toInt()) },
             ) { value ->
                 lifecycleScope.launch {
-                    val tuning = value.toInt().coerceIn(min, max)
-                    settingsStore.saveKey(key, tuning)
-                    valueView.text = getString(formatRes, tuning)
+                    val tuning = value.toInt().coerceIn(spec.min, spec.max)
+                    settingsStore.saveKey(spec.key, tuning)
+                    updateWheelTuningValue(spec, tuning)
                 }
             }.show()
         }
