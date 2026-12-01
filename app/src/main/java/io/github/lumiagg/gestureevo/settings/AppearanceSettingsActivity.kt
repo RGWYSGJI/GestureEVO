@@ -24,6 +24,7 @@ import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
 import io.github.lumiagg.gestureevo.settings.ui.showColorPickerDialog
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexAppearance
+import io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.ToastHelper
 import io.github.lumiagg.gestureevo.utils.app.appDisplayName
@@ -80,6 +81,8 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         const val KEY_POINTER_SHAPE = "key_pointer_shape"
         const val KEY_POINTER_SIZE = "key_pointer_size"
         const val KEY_POINTER_TOUCH_AREA_OFFSET_DP = "key_pointer_touch_area_offset_dp"
+        const val KEY_MOUSE_PAD_BUTTON_BACKGROUND_ALPHA = "key_mouse_pad_button_background_alpha"
+        const val KEY_MOUSE_PAD_BUTTON_TEXT_ALPHA = "key_mouse_pad_button_text_alpha"
         const val KEY_POINTER_CLICK_FEEDBACK = "key_pointer_click_feedback"
 
         /** Single source of truth for the pointer shape keys and size range. */
@@ -96,6 +99,8 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         const val POINTER_SIZE_DEFAULT = 30
         const val POINTER_SIZE_MIN = 16
         const val POINTER_SIZE_MAX = 48
+        const val DEFAULT_MOUSE_PAD_BUTTON_BACKGROUND_ALPHA = 15
+        const val DEFAULT_MOUSE_PAD_BUTTON_TEXT_ALPHA = 95
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -206,6 +211,21 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                 }
             }.show()
         }
+
+        setupMousePadButtonAlphaRow(
+            binding.mousePadButtonBackgroundAlphaRow,
+            binding.selectedMousePadButtonBackgroundAlphaText,
+            R.string.appearance_settings_mouse_pad_button_background_alpha,
+            KEY_MOUSE_PAD_BUTTON_BACKGROUND_ALPHA,
+            DEFAULT_MOUSE_PAD_BUTTON_BACKGROUND_ALPHA,
+        )
+        setupMousePadButtonAlphaRow(
+            binding.mousePadButtonTextAlphaRow,
+            binding.selectedMousePadButtonTextAlphaText,
+            R.string.appearance_settings_mouse_pad_button_text_alpha,
+            KEY_MOUSE_PAD_BUTTON_TEXT_ALPHA,
+            DEFAULT_MOUSE_PAD_BUTTON_TEXT_ALPHA,
+        )
 
         binding.pointerClickFeedbackSwitch.isChecked =
             settingsStore.readKey(KEY_POINTER_CLICK_FEEDBACK, true)
@@ -779,6 +799,36 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         outState.putString("pending_icon_override_package", pendingOverridePackage?.pkgName)
         super.onSaveInstanceState(outState)
     }
+
+    private fun setupMousePadButtonAlphaRow(
+        row: SettingsNavRow,
+        valueView: TextView,
+        @StringRes titleRes: Int,
+        key: String,
+        defaultValue: Int,
+    ) {
+        val initial = settingsStore.readKey(key, defaultValue).coerceIn(0, 100)
+        valueView.text = getString(R.string.display_percent, initial)
+        row.setOnClickListener {
+            val current = settingsStore.readKey(key, defaultValue).coerceIn(0, 100)
+            SettingsSliderBottomSheet(
+                activity = this@AppearanceSettingsActivity,
+                titleRes = titleRes,
+                initialValue = current.toFloat(),
+                valueFrom = 0f,
+                valueTo = 100f,
+                stepSize = 1f,
+                formatValue = { value -> getString(R.string.display_percent, value.toInt()) },
+            ) { value ->
+                lifecycleScope.launch {
+                    val percent = value.toInt().coerceIn(0, 100)
+                    settingsStore.saveKey(key, percent)
+                    valueView.text = getString(R.string.display_percent, percent)
+                }
+            }.show()
+        }
+    }
+
     private fun updatePointerTouchAreaOffsetText(offsetDp: Int) {
         binding.selectedPointerTouchAreaOffsetText.text = getString(
             R.string.inspire_settings_pointer_touch_area_offset_dp,

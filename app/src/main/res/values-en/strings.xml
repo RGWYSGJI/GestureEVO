@@ -153,6 +153,10 @@
     <string name="appearance_settings_pointer_shape_small_dot">Small dot</string>
     <string name="appearance_settings_pointer_shape_cross">Crosshair</string>
     <string name="appearance_settings_pointer_shape_arrow">Arrow</string>
+    <string name="appearance_settings_mouse_pad_button_background_alpha">Button background opacity</string>
+    <string name="appearance_settings_mouse_pad_button_background_alpha_summary">Adjust the background opacity of simulated mouse touchpad buttons</string>
+    <string name="appearance_settings_mouse_pad_button_text_alpha">Button text opacity</string>
+    <string name="appearance_settings_mouse_pad_button_text_alpha_summary">Adjust the text opacity of simulated mouse touchpad buttons</string>
     <string name="appearance_settings_pointer_size">Pointer size</string>
     <string name="appearance_settings_pointer_size_summary">Adjust the display size of the pointer icon</string>
     <string name="appearance_settings_pointer_click_feedback">Click feedback</string>

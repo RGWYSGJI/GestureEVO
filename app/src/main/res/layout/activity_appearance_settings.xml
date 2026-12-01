@@ -135,6 +135,32 @@
               android:layout_height="wrap_content"
               android:textColor="?attr/colorPrimary" />
           </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
+          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+            android:id="@+id/mousePadButtonBackgroundAlphaRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:settingsRowTitle="@string/appearance_settings_mouse_pad_button_background_alpha"
+            app:settingsRowSummary="@string/appearance_settings_mouse_pad_button_background_alpha_summary">
+            <TextView
+              android:id="@+id/selectedMousePadButtonBackgroundAlphaText"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:textColor="?attr/colorPrimary" />
+          </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
+          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+            android:id="@+id/mousePadButtonTextAlphaRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:settingsRowTitle="@string/appearance_settings_mouse_pad_button_text_alpha"
+            app:settingsRowSummary="@string/appearance_settings_mouse_pad_button_text_alpha_summary">
+            <TextView
+              android:id="@+id/selectedMousePadButtonTextAlphaText"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:textColor="?attr/colorPrimary" />
+          </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
           <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
             android:id="@+id/pointerClickFeedbackRow"
             android:layout_width="match_parent"

@@ -51,6 +51,8 @@ import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companio
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_ENABLE_POINTER_DRAG_MODE
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_ARROW_SPEED
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_WHEEL_SPEED
+import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_MOUSE_PAD_BUTTON_BACKGROUND_ALPHA
+import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_MOUSE_PAD_BUTTON_TEXT_ALPHA
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_POINTER_TOP_EDGE_PANELS
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_POINTER_TOUCH_AREA_OFFSET_DP
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
@@ -123,6 +125,8 @@ class PointerFloating(
         PointerDragSession(context, context) { onPointerHoldStopped() }
     }
     private var mouseArrowSpeed = 1.0f
+    private var mousePadButtonBackgroundAlpha = 15
+    private var mousePadButtonTextAlpha = 95
     private var mouseWheelSpeed = 1.0f
     private var mouseHoldScrollJob: Job? = null
     private var mouseHoldDirection: MousePadOverlay.Direction? = null
@@ -401,6 +405,16 @@ class PointerFloating(
                 .coerceIn(0.1f, 2.0f)
             mouseWheelSpeed = context.settingsStore.readKey(KEY_MOUSE_WHEEL_SPEED, 1.0f)
                 .coerceIn(0.1f, 3.0f)
+            mousePadButtonBackgroundAlpha =
+                context.settingsStore.readKey(KEY_MOUSE_PAD_BUTTON_BACKGROUND_ALPHA, 15)
+                    .coerceIn(0, 100)
+            mousePadButtonTextAlpha =
+                context.settingsStore.readKey(KEY_MOUSE_PAD_BUTTON_TEXT_ALPHA, 95)
+                    .coerceIn(0, 100)
+            mousePadOverlay.setButtonAlphas(
+                mousePadButtonBackgroundAlpha,
+                mousePadButtonTextAlpha,
+            )
             enterMouseAfterShow = false
             enterMouseMode()
         }

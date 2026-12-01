@@ -1,6 +1,7 @@
 package io.github.lumiagg.gestureevo.pointer
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
@@ -11,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import io.github.lumiagg.gestureevo.utils.dp2px
 
 /**
@@ -50,6 +52,9 @@ class MousePadOverlay(
     }
 
     private val buttons = linkedMapOf<Direction, TextView>()
+    private val actionButtons = mutableListOf<TextView>()
+    private var buttonBackgroundAlpha = DEFAULT_BUTTON_BACKGROUND_ALPHA
+    private var buttonTextAlpha = DEFAULT_BUTTON_TEXT_ALPHA
     private lateinit var wheelView: MouseScrollWheelView
     private lateinit var quickTopButton: TextView
     private lateinit var quickBottomButton: TextView
@@ -211,7 +216,7 @@ class MousePadOverlay(
             text = label
             textSize = if (label.length > 1) 14f else 18f
             gravity = Gravity.CENTER
-            setTextColor(BUTTON_TEXT_COLOR)
+            setTextColor(buttonTextColor())
             isClickable = true
             isFocusable = false
             background = buttonBackground(BUTTON_OFF_COLOR)
@@ -228,6 +233,7 @@ class MousePadOverlay(
                 }
             }
         }
+        actionButtons += button
         val params = if (vertical) {
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -267,6 +273,16 @@ class MousePadOverlay(
     fun setLongPressActive(active: Boolean) {
         longPressButton.text = if (active) "结束" else "长按"
         setButtonColor(longPressButton, if (active) BUTTON_ON_COLOR else BUTTON_OFF_COLOR)
+    }
+
+    /** Applies 0-100 opacity to the resting button background and label text. */
+    fun setButtonAlphas(backgroundPercent: Int, textPercent: Int) {
+        buttonBackgroundAlpha = backgroundPercent.coerceIn(0, 100)
+        buttonTextAlpha = textPercent.coerceIn(0, 100)
+        actionButtons.forEach { button ->
+            button.setTextColor(buttonTextColor())
+            button.background = buttonBackground(BUTTON_OFF_COLOR)
+        }
     }
 
     /** [touchPadOnLeft] is true when the pad itself occupies the left side of the screen. */
@@ -338,11 +354,29 @@ class MousePadOverlay(
         button.background = buttonBackground(color)
     }
 
+    private fun buttonTextColor(): Int = ColorUtils.setAlphaComponent(
+        Color.WHITE,
+        buttonTextAlpha * 255 / 100,
+    )
+
     private fun buttonBackground(color: Int): GradientDrawable = GradientDrawable().apply {
         cornerRadius = 10f.dp2px
-        setColor(color)
         if (color == BUTTON_OFF_COLOR) {
-            setStroke(1f.dp2px.toInt(), BUTTON_BORDER_COLOR)
+            setColor(
+                ColorUtils.setAlphaComponent(
+                    BUTTON_OFF_BASE_COLOR,
+                    buttonBackgroundAlpha * 255 / 100,
+                )
+            )
+            setStroke(
+                1f.dp2px.toInt(),
+                ColorUtils.setAlphaComponent(
+                    BUTTON_BORDER_BASE_COLOR,
+                    buttonBackgroundAlpha * 255 / 100,
+                ),
+            )
+        } else {
+            setColor(color)
         }
     }
 
@@ -355,8 +389,10 @@ class MousePadOverlay(
         // the same 44dp content height as the top quick-top and long-press buttons.
         const val BOTTOM_BAR_HEIGHT_DP = 48f
         const val BUTTON_OFF_COLOR = 0x26000000
-        val BUTTON_BORDER_COLOR = 0x1FFFFFFF
-        val BUTTON_TEXT_COLOR = 0xF2FFFFFF.toInt()
+        const val BUTTON_OFF_BASE_COLOR = 0xFF000000.toInt()
+        const val BUTTON_BORDER_BASE_COLOR = 0xFFFFFFFF.toInt()
+        const val DEFAULT_BUTTON_BACKGROUND_ALPHA = 15
+        const val DEFAULT_BUTTON_TEXT_ALPHA = 95
         val BUTTON_ON_COLOR = 0xB34CAF50.toInt()
         val BUTTON_ARMED_COLOR = 0xB3D32F2F.toInt()
         const val CLOSE_DOUBLE_TAP_MS = 300L
