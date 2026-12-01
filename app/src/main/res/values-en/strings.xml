@@ -435,7 +435,6 @@
     <string name="pin_pool_share_no_recent_app">Current app not recognized</string>
     <string name="pin_pool_share_missing_image">Unable to read image</string>
     <string name="pin_pool_share_failed">Share failed</string>
-    <string name="pin_pool_share_paste">Paste</string>
 
     <!-- Inspire Settings Strings -->
     <string name="inspire_settings_title">Feature Settings</string>

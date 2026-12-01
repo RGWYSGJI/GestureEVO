@@ -3,7 +3,6 @@ package io.github.lumiagg.gestureevo.pin
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.view.View
@@ -11,14 +10,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import io.github.lumiagg.gestureevo.R
-import io.github.lumiagg.gestureevo.gesture.EventBusManager
-import io.github.lumiagg.gestureevo.gesture.SearchEvent
-import io.github.lumiagg.gestureevo.inspire.InspireHelperUtils
-import io.github.lumiagg.gestureevo.inspire.ManagedBitmap
-import io.github.lumiagg.gestureevo.search.InjectionTask
 import io.github.lumiagg.gestureevo.ui.ActionTextMenuItem
 import io.github.lumiagg.gestureevo.ui.ActionTextMenuPopup
-import io.github.lumiagg.gestureevo.utils.ClipboardUtils
 import io.github.lumiagg.gestureevo.utils.CurrentPackageProvider.resolveCurrentPackageName
 import io.github.lumiagg.gestureevo.utils.ToastHelper
 import io.github.lumiagg.gestureevo.utils.dp2px
@@ -32,7 +25,6 @@ internal class PinPoolShareController(
     private val cardBlurEnabled: () -> Boolean,
     private val backgroundBlurEnabled: () -> Boolean,
     private val imageUriProvider: (String) -> Uri?,
-    private val bitmapLoader: (String, Int, Int) -> Bitmap?,
 ) {
     fun showPinActionsMenu(anchorView: View, item: PinPoolItem) {
         activity.lifecycleScope.launch(Dispatchers.Main) {
@@ -47,7 +39,7 @@ internal class PinPoolShareController(
             val shareActivities = withContext(Dispatchers.IO) {
                 queryCurrentAppShareActivities(currentPackage, item)
             }
-            showPinActionsPopup(anchorView, item, currentPackage, shareActivities)
+            showPinActionsPopup(anchorView, item, shareActivities)
         }
     }
 
@@ -86,24 +78,10 @@ internal class PinPoolShareController(
     private fun showPinActionsPopup(
         anchorView: View,
         item: PinPoolItem,
-        currentPackage: String,
         shareActivities: List<ShareActivityItem>
     ) {
-        val targetAppIcon = runCatching {
-            activity.packageManager.getApplicationIcon(currentPackage)
-        }.getOrNull()
-        val pasteIcon = targetAppIcon
-            ?: ContextCompat.getDrawable(activity, R.drawable.content_paste_go_20px)
         val shareFallback = ContextCompat.getDrawable(activity, R.drawable.ic_baseline_share_24)
         val actions = buildList {
-            add(
-                ActionTextMenuItem(
-                    label = activity.getString(R.string.pin_pool_share_paste),
-                    icon = pasteIcon
-                ) {
-                    pasteToCurrentApp(currentPackage, item)
-                }
-            )
             shareActivities.forEach { target ->
                 add(
                     ActionTextMenuItem(
@@ -122,95 +100,6 @@ internal class PinPoolShareController(
             cardBlurEnabled = cardBlurEnabled(),
             backgroundBlurEnabled = backgroundBlurEnabled(),
         ).show(anchorView, actions)
-    }
-
-    private fun pasteToCurrentApp(currentPackage: String, item: PinPoolItem) {
-        when (item.type) {
-            PinType.TEXT -> {
-                val content = item.text?.trim().orEmpty()
-                if (content.isEmpty()) {
-                    ToastHelper.showInUIThread(
-                        activity,
-                        activity.getString(R.string.pin_pool_text_not_found)
-                    )
-                    return
-                }
-                ClipboardUtils.copyText(activity.applicationContext, content)
-                activity.lifecycleScope.launch(Dispatchers.IO) {
-                    EventBusManager.produceSearchEvent(
-                        SearchEvent(
-                            InjectionTask(
-                                query = content,
-                                targetPackage = currentPackage,
-                                targetActivity = "",
-                                inputEnter = false,
-                                usePaste = true
-                            )
-                        )
-                    )
-                }
-                launchCurrentApp(currentPackage)
-            }
-
-            PinType.IMAGE -> {
-                activity.lifecycleScope.launch(Dispatchers.Main) {
-                    val metrics = activity.resources.displayMetrics
-                    val bitmap = withContext(Dispatchers.IO) {
-                        item.imagePath?.let {
-                            bitmapLoader(it, metrics.widthPixels, metrics.heightPixels)
-                        }
-                    }
-                    if (bitmap != null) {
-                        ManagedBitmap.from(bitmap).use {
-                            InspireHelperUtils.copyBitmapToClipboard(
-                                activity,
-                                it,
-                                showToast = false
-                            )
-                        }
-                        activity.lifecycleScope.launch(Dispatchers.IO) {
-                            EventBusManager.produceSearchEvent(
-                                SearchEvent(
-                                    InjectionTask(
-                                        query = "",
-                                        targetPackage = currentPackage,
-                                        targetActivity = "",
-                                        inputEnter = false,
-                                        usePaste = true
-                                    )
-                                )
-                            )
-                        }
-                        launchCurrentApp(currentPackage)
-                    } else {
-                        ToastHelper.showInUIThread(
-                            activity,
-                            activity.getString(R.string.pin_pool_image_read_failed)
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    private fun launchCurrentApp(currentPackage: String) {
-        val intent = activity.packageManager.getLaunchIntentForPackage(currentPackage)?.apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        if (intent != null) {
-            runCatching { activity.startActivity(intent) }
-                .onFailure {
-                    ToastHelper.showInUIThread(
-                        activity,
-                        activity.getString(R.string.pin_pool_share_failed)
-                    )
-                }
-        } else {
-            ToastHelper.showInUIThread(
-                activity,
-                activity.getString(R.string.pin_pool_share_failed)
-            )
-        }
     }
 
     private fun shareToCurrentAppActivity(target: ShareActivityItem, item: PinPoolItem) {

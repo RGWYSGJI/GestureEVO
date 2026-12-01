@@ -466,7 +466,6 @@
     <string name="pin_pool_share_no_recent_app">未识别到当前应用</string>
     <string name="pin_pool_share_missing_image">无法读取图片</string>
     <string name="pin_pool_share_failed">分享失败</string>
-    <string name="pin_pool_share_paste">粘贴</string>
 
     <!-- Inspire Settings Strings -->
     <string name="inspire_settings_title">功能设置</string>

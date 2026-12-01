@@ -632,7 +632,6 @@ class PinPoolFloating : AppCompatActivity() {
             cardBlurEnabled = { pinPoolCardBackgroundBlurEnabled },
             backgroundBlurEnabled = { pinPoolBackgroundBlurEnabled },
             imageUriProvider = { getPinImageUri(it) },
-            bitmapLoader = { path, width, height -> loadScaledBitmap(path, width, height) },
         )
     }
 
