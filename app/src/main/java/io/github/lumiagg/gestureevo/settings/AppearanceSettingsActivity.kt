@@ -118,7 +118,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
             setupListeners()
             setupBlurControls()
             setupSideAppIndexAlphaControls()
-            }
+        }
     }
 
     private fun setupToolbar() {
