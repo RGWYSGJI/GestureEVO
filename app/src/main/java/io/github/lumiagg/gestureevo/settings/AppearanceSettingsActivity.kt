@@ -60,7 +60,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     companion object {
         const val KEY_APP_LANGUAGE = "key_app_language"
         const val KEY_ICON_PACK = "key_icon_pack"
-        const val KEY_ICON_IMAGE_ROUND_PERCENT = "key_global_icon_image_round_percent"
         const val KEY_APP_ICON_OVERRIDES = "key_app_icon_overrides"
         const val KEY_DYNAMIC_COLOR_CUSTOM_SEED = "key_dynamic_color_custom_seed"
         const val KEY_DYNAMIC_COLOR_CUSTOM_SCHEMES = "key_dynamic_color_custom_schemes"
@@ -130,36 +129,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         refreshCustomColorSwatch()
         setupCustomColorRow()
         setupSaveCustomColorRow()
-        val savedPercent = settingsStore.readKey(KEY_ICON_IMAGE_ROUND_PERCENT, 0f)
-            .coerceIn(0f, 1f)
-        updateIconImageRoundPercentText((savedPercent * 100).roundToInt())
-        binding.iconImageRoundPercentRow.setOnClickListener {
-            lifecycleScope.launch {
-                val currentPercent = (
-                    settingsStore.readKey(KEY_ICON_IMAGE_ROUND_PERCENT, 0f)
-                        .coerceIn(0f, 1f) * 100
-                ).roundToInt()
-                SettingsSliderBottomSheet(
-                    activity = this@AppearanceSettingsActivity,
-                    titleRes = R.string.appearance_settings_global_icon_corner,
-                    initialValue = currentPercent.toFloat(),
-                    valueFrom = 0f,
-                    valueTo = 100f,
-                    stepSize = 1f,
-                    formatValue = { value ->
-                        getString(R.string.display_percent, value.roundToInt())
-                    },
-                ) { value ->
-                    lifecycleScope.launch {
-                        val percent = value.roundToInt().coerceIn(0, 100)
-                        val fraction = percent / 100f
-                        settingsStore.saveKey(KEY_ICON_IMAGE_ROUND_PERCENT, fraction)
-                        IconHelper.iconImageRoundPercent = fraction
-                        updateIconImageRoundPercentText(percent)
-                    }
-                }.show()
-            }
-        }
         setupIconPackDropdown()
         setupLanguageDropdown()
         setupPointerAppearanceViews()
@@ -845,11 +814,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                 }.show()
             }
         }
-    }
-
-    private fun updateIconImageRoundPercentText(percent: Int) {
-        binding.selectedIconImageRoundPercentText.text =
-            getString(R.string.display_percent, percent.coerceIn(0, 100))
     }
 
     private fun updatePointerTouchAreaOffsetText(offsetDp: Int) {

@@ -32,7 +32,6 @@ import androidx.core.view.isVisible
 import androidx.core.view.setMargins
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.dp2px
-import io.github.lumiagg.gestureevo.utils.icon.IconHelper
 import kotlin.math.min
 import kotlin.math.sqrt
 
@@ -61,7 +60,6 @@ class RoundImageTextView @JvmOverloads constructor(
 
     private var imagePadding = 0f
 
-    var applyGlobalImageRoundPercent = true
 
     private var isUsingBackplate = false
     private var transparentBackground = false
@@ -307,10 +305,6 @@ class RoundImageTextView @JvmOverloads constructor(
         clearTint()
         imageFilterView.visibility = VISIBLE
         _textView?.visibility = GONE
-
-        if (applyGlobalImageRoundPercent) {
-            setImageRoundPercent(IconHelper.iconImageRoundPercent)
-        }
     }
 
     fun setImageWithBackplate(
@@ -372,10 +366,6 @@ class RoundImageTextView @JvmOverloads constructor(
         }
         imageFilterView.visibility = VISIBLE
         _textView?.visibility = GONE
-
-        if (applyGlobalImageRoundPercent) {
-            setImageRoundPercent(IconHelper.iconImageRoundPercent)
-        }
     }
 
     fun copyImagePresentationFrom(source: RoundImageTextView) {

@@ -12,7 +12,6 @@ import androidx.core.content.ContextCompat
 import androidx.datastore.preferences.core.Preferences
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_APP_ICON_OVERRIDES
-import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_ICON_IMAGE_ROUND_PERCENT
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_ICON_PACK
 import io.github.lumiagg.gestureevo.utils.MoshiUtils
 import io.github.lumiagg.gestureevo.utils.app.applicationInfoOrNull
@@ -34,7 +33,6 @@ object IconHelper {
     )
 
     @Volatile private var configuration = Configuration()
-    @Volatile var iconImageRoundPercent = 0f
     private val configurationMutex = Mutex()
     private val overridesAdapter = MoshiUtils.moshi.adapter<Map<String, String>>(
         Types.newParameterizedType(Map::class.java, String::class.java, String::class.java)
@@ -46,7 +44,6 @@ object IconHelper {
 
     /** Called during Application startup with its already-loaded snapshot, before any views exist. */
     internal fun initializeFromPreferences(context: Context, preferences: Preferences, pkgName: String? = null) {
-        val percentage = preferences.readKey(KEY_ICON_IMAGE_ROUND_PERCENT, 0f)
         val packageName = pkgName ?: preferences.readKey(KEY_ICON_PACK, "")
         val json = preferences.readKey(KEY_APP_ICON_OVERRIDES, "")
         val overrides = if (json.isBlank()) emptyMap() else try {
@@ -55,7 +52,6 @@ object IconHelper {
             Log.w("IconHelper", "Unable to read icon overrides", e)
             emptyMap()
         }
-        iconImageRoundPercent = percentage
         configuration = Configuration(
             packageName.takeIf { it.isNotEmpty() }?.let { IconPackRepository(context).openPack(it) },
             overrides.toMap(),

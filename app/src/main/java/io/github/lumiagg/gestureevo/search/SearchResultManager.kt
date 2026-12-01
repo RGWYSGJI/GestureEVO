@@ -364,7 +364,6 @@ class SearchResultManager(
 
     private fun bindAppResult(itemView: View, model: SearchResult.AppResult) {
         val itemBinding = bindResultText(itemView, model.app.name)
-        itemBinding.icon.applyGlobalImageRoundPercent = true
         bindBuiltInResultIcon(itemBinding.icon, R.drawable.baseline_image_24)
         loadResultImage(itemView, { IconHelper.getIcon(activity, model.app.pkgName) }) { icon ->
             itemBinding.icon.setAppIcon(icon)
@@ -376,7 +375,6 @@ class SearchResultManager(
         bindBuiltInResultIcon(itemBinding.icon, R.drawable.baseline_settings_24)
         val packageName = "com.android.settings"
         loadResultImage(itemView, { IconHelper.getIcon(activity, packageName) }) { icon ->
-            itemBinding.icon.applyGlobalImageRoundPercent = true
             itemBinding.icon.setAppIcon(icon)
         }
     }
@@ -390,7 +388,6 @@ class SearchResultManager(
         bindBuiltInResultIcon(itemBinding.icon, R.drawable.person_24px)
         if (photoUri != null) {
             loadResultImage(itemView, { decodeSampledBitmapFromUri(photoUri.toUri(), 128, 128) }) { bitmap ->
-                itemBinding.icon.applyGlobalImageRoundPercent = true
                 itemBinding.icon.setImage(bitmap)
                 itemBinding.icon.clearTint()
             }
@@ -518,7 +515,6 @@ class SearchResultManager(
     }
 
     private fun bindBuiltInResultIcon(icon: RoundImageTextView, resId: Int) {
-        icon.applyGlobalImageRoundPercent = false
         icon.setImageWithBackplate(resId, iconInset = 6.dp2px.toInt())
     }
 

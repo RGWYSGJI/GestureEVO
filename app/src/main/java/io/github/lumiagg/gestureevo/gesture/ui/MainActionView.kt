@@ -1110,7 +1110,6 @@ class MainActionView : ActionView {
                     startToStart = LayoutParams.PARENT_ID
                     endToEnd = LayoutParams.PARENT_ID
                 }
-                applyGlobalImageRoundPercent = false
                 setCornerRadius(config.iconCornerRadius)
                 setImageRoundPercent(config.iconImageRoundPercent)
                 setTransparentBackground(true)

@@ -112,8 +112,6 @@
     <string name="appearance_settings_icon_override_saved">Saved</string>
     <string name="appearance_settings_icon_override_failed">Save failed</string>
     <string name="appearance_settings_icon_override_cleared">Cleared</string>
-    <string name="appearance_settings_global_icon_corner">Global Icon Corner</string>
-    <string name="appearance_settings_global_icon_corner_summary">Adjust the corner radius of app icons</string>
     <string name="appearance_settings_global_background_blur">Background blur (system dependent)</string>
     <string name="appearance_settings_global_card_background_blur">Card background blur</string>
     <string name="appearance_settings_color_scheme_hint">Choose a scheme</string>
