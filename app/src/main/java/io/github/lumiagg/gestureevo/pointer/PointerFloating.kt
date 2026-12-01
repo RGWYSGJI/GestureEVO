@@ -137,6 +137,7 @@ class PointerFloating(
     private var mouseWheelInertiaSpeedPxPerSec = 0f
     private var mouseWheelScrollRemainderPx = 0f
     private var mouseWheelFallbackJob: Job? = null
+    private var mouseWheelPendingSteps = 0
     private var pointerVisibleRequested = false
     private var topEdgePanelsEnabled = false
 
@@ -359,14 +360,15 @@ class PointerFloating(
         const val MOUSE_QUICK_SCROLL_STEPS = 30
         const val MOUSE_SCROLL_DISTANCE_RATIO = 0.35f
         const val MOUSE_WHEEL_MAX_OFFSET_DP = 56f
-        const val MOUSE_WHEEL_DEAD_ZONE = 0.10f
+        const val MOUSE_WHEEL_DEAD_ZONE = 0.02f
         const val MOUSE_WHEEL_MAX_SPEED_DP_PER_SEC = 500f
-        const val MOUSE_WHEEL_STEP_DISTANCE_DP = 24f
+        const val MOUSE_WHEEL_STEP_DISTANCE_DP = 12f
         const val MOUSE_WHEEL_MAX_STEPS_PER_TICK = 2
         const val MOUSE_WHEEL_INERTIA_DECAY_PER_SEC = 6.0f
         const val MOUSE_WHEEL_MIN_SPEED_DP_PER_SEC = 36f
-        const val MOUSE_WHEEL_SWIPE_DISTANCE_DP = 24f
-        const val MOUSE_WHEEL_SWIPE_DURATION_MS = 120L
+        const val MOUSE_WHEEL_SWIPE_DISTANCE_DP = 12f
+        const val MOUSE_WHEEL_SWIPE_DURATION_MS = 60L
+        const val MOUSE_WHEEL_MAX_PENDING_STEPS = 8
     }
 
     var enable = false
@@ -575,6 +577,7 @@ class PointerFloating(
         cancelMouseScrollJobs()
         mouseWheelFallbackJob?.cancel()
         mouseWheelFallbackJob = null
+        mouseWheelPendingSteps = 0
         mouseWheelDragging = false
         mouseWheelOffsetPx = 0f
         mouseWheelInertiaSpeedPxPerSec = 0f
@@ -683,6 +686,7 @@ class PointerFloating(
             mouseWheelDragging = true
             mouseWheelFallbackJob?.cancel()
             mouseWheelFallbackJob = null
+            mouseWheelPendingSteps = 0
         }
         val maxOffset = MOUSE_WHEEL_MAX_OFFSET_DP.dp2px
         mouseWheelOffsetPx = (mouseWheelOffsetPx + deltaY).coerceIn(-maxOffset, maxOffset)
@@ -772,15 +776,29 @@ class PointerFloating(
         if (!mouseModeActive) return
         // Do not use ACTION_SCROLL_* for the wheel: many apps treat it as a full page even
         // when a fractional amount is supplied, which is exactly the "too fast" behavior.
-        // A short, slow swipe is app-independent and gives the wheel a predictable step.
-        scheduleWheelSwipe(scrollUp)
+        // Queue short swipes instead of dropping them while one is in flight, so a fast
+        // drag keeps its distance without overlapping gesture injections.
+        val next = mouseWheelPendingSteps + if (scrollUp) -1 else 1
+        mouseWheelPendingSteps = next.coerceIn(
+            -MOUSE_WHEEL_MAX_PENDING_STEPS,
+            MOUSE_WHEEL_MAX_PENDING_STEPS,
+        )
+        scheduleWheelSwipe()
     }
 
-    private fun scheduleWheelSwipe(scrollUp: Boolean) {
+    private fun scheduleWheelSwipe() {
         if (mouseWheelFallbackJob?.isActive == true) return
         mouseWheelFallbackJob = context.launch {
             try {
-                swipeWheel(scrollUp)
+                while (
+                    mouseModeActive &&
+                    currentCoroutineContext().isActive &&
+                    mouseWheelPendingSteps != 0
+                ) {
+                    val scrollUp = mouseWheelPendingSteps < 0
+                    mouseWheelPendingSteps += if (scrollUp) 1 else -1
+                    swipeWheel(scrollUp)
+                }
             } finally {
                 mouseWheelFallbackJob = null
             }
