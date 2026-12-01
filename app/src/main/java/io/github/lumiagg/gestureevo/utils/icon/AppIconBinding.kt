@@ -31,13 +31,18 @@ internal fun RoundImageTextView.setAppIcon(
 }
 
 /** Cancel stale row loads; IconHelper owns the shared icon cache. */
-internal fun RoundImageTextView.bindAppIcon(scope: CoroutineScope, packageName: String, iconPath: String = "") {
+internal fun RoundImageTextView.bindAppIcon(
+    scope: CoroutineScope,
+    packageName: String,
+    iconPath: String = "",
+    contentInset: Int = 0,
+) {
     (getTag(R.id.app_icon_binding_job) as? Job)?.cancel()
-    setAppIcon(null)
+    setAppIcon(null, contentInset = contentInset)
     if (packageName.isBlank()) { setTag(R.id.app_icon_binding_job, null); return }
     val job = scope.launch(Dispatchers.Main.immediate) {
         val icon = ioResult { IconHelper.getIconDrawable(context, packageName, iconPath) }.getOrNull()
-        if (icon != null) setAppIcon(icon)
+        if (icon != null) setAppIcon(icon, contentInset = contentInset)
     }
     setTag(R.id.app_icon_binding_job, job)
 }
