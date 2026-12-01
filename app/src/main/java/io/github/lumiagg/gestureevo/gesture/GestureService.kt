@@ -92,7 +92,8 @@ class GestureService : AccessibilityService(), CoroutineScope {
         initReceiver()
         launch(Dispatchers.Main) {
             delay(1000)
-            gestureManager = GestureManager(this@GestureService, this)            observeExternalDropSettings()
+            gestureManager = GestureManager(this@GestureService, this)
+            observeExternalDropSettings()
             DynamicColorUtils.themeRevision.collect {
                 gestureManager?.refreshOverlayThemes()
             }
