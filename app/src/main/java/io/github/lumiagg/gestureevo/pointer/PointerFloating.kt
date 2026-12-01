@@ -51,6 +51,12 @@ import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companio
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_ENABLE_POINTER_DRAG_MODE
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_ARROW_SPEED
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_WHEEL_SPEED
+import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.DEFAULT_MOUSE_WHEEL_DEAD_ZONE_PERCENT
+import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.DEFAULT_MOUSE_WHEEL_STEP_DISTANCE_DP
+import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.DEFAULT_MOUSE_WHEEL_SWIPE_DURATION_MS
+import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT
+import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_WHEEL_STEP_DISTANCE_DP
+import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_MOUSE_WHEEL_SWIPE_DURATION_MS
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_MOUSE_PAD_BUTTON_BACKGROUND_ALPHA
 import io.github.lumiagg.gestureevo.settings.AppearanceSettingsActivity.Companion.KEY_MOUSE_PAD_BUTTON_TEXT_ALPHA
 import io.github.lumiagg.gestureevo.settings.InspireSettingsActivity.Companion.KEY_POINTER_TOP_EDGE_PANELS
@@ -128,6 +134,9 @@ class PointerFloating(
     private var mousePadButtonBackgroundAlpha = 15
     private var mousePadButtonTextAlpha = 95
     private var mouseWheelSpeed = 1.0f
+    private var mouseWheelDeadZonePercent = DEFAULT_MOUSE_WHEEL_DEAD_ZONE_PERCENT
+    private var mouseWheelStepDistanceDp = DEFAULT_MOUSE_WHEEL_STEP_DISTANCE_DP
+    private var mouseWheelSwipeDurationMs = DEFAULT_MOUSE_WHEEL_SWIPE_DURATION_MS
     private var mouseHoldScrollJob: Job? = null
     private var mouseHoldDirection: MousePadOverlay.Direction? = null
     private var mouseQuickScrollJob: Job? = null
@@ -360,14 +369,10 @@ class PointerFloating(
         const val MOUSE_QUICK_SCROLL_STEPS = 30
         const val MOUSE_SCROLL_DISTANCE_RATIO = 0.35f
         const val MOUSE_WHEEL_MAX_OFFSET_DP = 56f
-        const val MOUSE_WHEEL_DEAD_ZONE = 0.02f
         const val MOUSE_WHEEL_MAX_SPEED_DP_PER_SEC = 500f
-        const val MOUSE_WHEEL_STEP_DISTANCE_DP = 12f
         const val MOUSE_WHEEL_MAX_STEPS_PER_TICK = 2
         const val MOUSE_WHEEL_INERTIA_DECAY_PER_SEC = 6.0f
         const val MOUSE_WHEEL_MIN_SPEED_DP_PER_SEC = 36f
-        const val MOUSE_WHEEL_SWIPE_DISTANCE_DP = 12f
-        const val MOUSE_WHEEL_SWIPE_DURATION_MS = 60L
         const val MOUSE_WHEEL_MAX_PENDING_STEPS = 8
     }
 
@@ -407,6 +412,18 @@ class PointerFloating(
                 .coerceIn(0.1f, 2.0f)
             mouseWheelSpeed = context.settingsStore.readKey(KEY_MOUSE_WHEEL_SPEED, 1.0f)
                 .coerceIn(0.1f, 3.0f)
+            mouseWheelDeadZonePercent = context.settingsStore.readKey(
+                KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
+                DEFAULT_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
+            ).coerceIn(0, 20)
+            mouseWheelStepDistanceDp = context.settingsStore.readKey(
+                KEY_MOUSE_WHEEL_STEP_DISTANCE_DP,
+                DEFAULT_MOUSE_WHEEL_STEP_DISTANCE_DP,
+            ).coerceIn(6, 24)
+            mouseWheelSwipeDurationMs = context.settingsStore.readKey(
+                KEY_MOUSE_WHEEL_SWIPE_DURATION_MS,
+                DEFAULT_MOUSE_WHEEL_SWIPE_DURATION_MS,
+            ).coerceIn(40, 200)
             mousePadButtonBackgroundAlpha =
                 context.settingsStore.readKey(KEY_MOUSE_PAD_BUTTON_BACKGROUND_ALPHA, 15)
                     .coerceIn(0, 100)
@@ -745,7 +762,7 @@ class PointerFloating(
                 }
 
                 mouseWheelScrollRemainderPx += speed * dt
-                val stepPx = MOUSE_WHEEL_STEP_DISTANCE_DP.dp2px
+                val stepPx = mouseWheelStepDistanceDp.dp2px
                 var steps = 0
                 while (
                     abs(mouseWheelScrollRemainderPx) >= stepPx &&
@@ -766,8 +783,9 @@ class PointerFloating(
         val maxOffset = MOUSE_WHEEL_MAX_OFFSET_DP.dp2px
         val normalized = (mouseWheelOffsetPx / maxOffset).coerceIn(-1f, 1f)
         val magnitude = abs(normalized)
-        if (magnitude <= MOUSE_WHEEL_DEAD_ZONE) return 0f
-        val strength = (magnitude - MOUSE_WHEEL_DEAD_ZONE) / (1f - MOUSE_WHEEL_DEAD_ZONE)
+        val deadZone = mouseWheelDeadZonePercent / 100f
+        if (magnitude <= deadZone) return 0f
+        val strength = (magnitude - deadZone) / (1f - deadZone)
         val speed = strength * MOUSE_WHEEL_MAX_SPEED_DP_PER_SEC.dp2px * mouseWheelSpeed
         return if (normalized < 0f) -speed else speed
     }
@@ -809,7 +827,7 @@ class PointerFloating(
         val screenWidth = pointerFloatingView.width.coerceAtLeast(1).toFloat()
         val screenHeight = pointerFloatingView.height.coerceAtLeast(1).toFloat()
         val center = pointerManger.pointerCenter()
-        val half = MOUSE_WHEEL_SWIPE_DISTANCE_DP.dp2px / 2f
+        val half = mouseWheelStepDistanceDp.dp2px / 2f
         val startY = if (scrollUp) center.y - half else center.y + half
         val endY = if (scrollUp) center.y + half else center.y - half
         context.performSwipeAsync(
@@ -817,7 +835,7 @@ class PointerFloating(
             startY.coerceIn(1f, screenHeight - 1f),
             center.x.coerceIn(1f, screenWidth - 1f),
             endY.coerceIn(1f, screenHeight - 1f),
-            duration = MOUSE_WHEEL_SWIPE_DURATION_MS,
+            duration = mouseWheelSwipeDurationMs.toLong(),
             useDecelerationCurve = false,
         )
     }

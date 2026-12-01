@@ -573,6 +573,12 @@
     <string name="inspire_settings_mouse_arrow_speed_desc">按住方向键时每次滚动的距离</string>
     <string name="inspire_settings_mouse_wheel_speed">滚轮速度</string>
     <string name="inspire_settings_mouse_wheel_speed_desc">推动滚轮时的滚动速度</string>
+    <string name="inspire_settings_mouse_wheel_dead_zone">滚轮死区</string>
+    <string name="inspire_settings_mouse_wheel_dead_zone_desc">手指移动多少距离后开始滚动；越小越灵敏，越大越防误触</string>
+    <string name="inspire_settings_mouse_wheel_step_distance">滚轮单步距离</string>
+    <string name="inspire_settings_mouse_wheel_step_distance_desc">每次滚动注入的内容距离；越小越细腻，但滚动吞吐会下降</string>
+    <string name="inspire_settings_mouse_wheel_swipe_duration">滚轮单步时长</string>
+    <string name="inspire_settings_mouse_wheel_swipe_duration_desc">完成一次单步滚动的时间；越短越跟手，但过短可能不被应用识别</string>
     <string name="inspire_settings_pin_pool_settings_title">Pin池设置</string>
     <string name="inspire_settings_pin_pool_settings_description">配置 Pin 池的显示方式与本地规则提取</string>
     <string name="inspire_settings_pin_pool_mode_title">Pin池显示模式</string>

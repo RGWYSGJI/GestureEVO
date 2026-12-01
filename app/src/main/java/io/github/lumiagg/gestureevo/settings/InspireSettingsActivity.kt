@@ -76,6 +76,12 @@ class InspireSettingsActivity : AppCompatActivity() {
         const val KEY_POINTER_TOP_EDGE_PANELS = "key_pointer_top_edge_panels"
         const val KEY_MOUSE_ARROW_SPEED = "key_mouse_arrow_speed"
         const val KEY_MOUSE_WHEEL_SPEED = "key_mouse_wheel_speed"
+        const val KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT = "key_mouse_wheel_dead_zone_percent"
+        const val KEY_MOUSE_WHEEL_STEP_DISTANCE_DP = "key_mouse_wheel_step_distance_dp"
+        const val KEY_MOUSE_WHEEL_SWIPE_DURATION_MS = "key_mouse_wheel_swipe_duration_ms"
+        const val DEFAULT_MOUSE_WHEEL_DEAD_ZONE_PERCENT = 2
+        const val DEFAULT_MOUSE_WHEEL_STEP_DISTANCE_DP = 12
+        const val DEFAULT_MOUSE_WHEEL_SWIPE_DURATION_MS = 60
         const val KEY_PIN_POOL_DISPLAY_MODE = "key_pin_pool_display_mode"
         const val KEY_PIN_POOL_LOCAL_RULE_EXTRACTION = "key_pin_pool_local_rule_extraction"
         const val DEFAULT_PIN_POOL_LOCAL_RULE_EXTRACTION = false
@@ -175,6 +181,27 @@ class InspireSettingsActivity : AppCompatActivity() {
         )
         binding.selectedMouseWheelSpeedText.text = formatMouseSpeed(
             settingsStore.readKey(KEY_MOUSE_WHEEL_SPEED, 1.0f).coerceIn(0.1f, 3.0f)
+        )
+        binding.selectedMouseWheelDeadZoneText.text = getString(
+            R.string.display_percent,
+            settingsStore.readKey(
+                KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
+                DEFAULT_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
+            ).coerceIn(0, 20)
+        )
+        binding.selectedMouseWheelStepDistanceText.text = getString(
+            R.string.inspire_settings_pointer_touch_area_offset_dp,
+            settingsStore.readKey(
+                KEY_MOUSE_WHEEL_STEP_DISTANCE_DP,
+                DEFAULT_MOUSE_WHEEL_STEP_DISTANCE_DP,
+            ).coerceIn(6, 24)
+        )
+        binding.selectedMouseWheelSwipeDurationText.text = getString(
+            R.string.action_delay_milliseconds,
+            settingsStore.readKey(
+                KEY_MOUSE_WHEEL_SWIPE_DURATION_MS,
+                DEFAULT_MOUSE_WHEEL_SWIPE_DURATION_MS,
+            ).coerceIn(40, 200)
         )
         binding.pinPoolLocalRuleExtractionSwitch.isChecked = settingsStore.readKey(
             KEY_PIN_POOL_LOCAL_RULE_EXTRACTION,
@@ -340,6 +367,40 @@ class InspireSettingsActivity : AppCompatActivity() {
                 min = 0.1f,
                 max = 3.0f,
                 valueView = binding.selectedMouseWheelSpeedText,
+            )
+        }
+        binding.mouseWheelDeadZoneRow.setOnClickListener {
+            showMouseWheelTuningSheet(
+                key = KEY_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
+                titleRes = R.string.inspire_settings_mouse_wheel_dead_zone,
+                min = 0,
+                max = 20,
+                default = DEFAULT_MOUSE_WHEEL_DEAD_ZONE_PERCENT,
+                valueView = binding.selectedMouseWheelDeadZoneText,
+                formatRes = R.string.display_percent,
+            )
+        }
+        binding.mouseWheelStepDistanceRow.setOnClickListener {
+            showMouseWheelTuningSheet(
+                key = KEY_MOUSE_WHEEL_STEP_DISTANCE_DP,
+                titleRes = R.string.inspire_settings_mouse_wheel_step_distance,
+                min = 6,
+                max = 24,
+                default = DEFAULT_MOUSE_WHEEL_STEP_DISTANCE_DP,
+                valueView = binding.selectedMouseWheelStepDistanceText,
+                formatRes = R.string.inspire_settings_pointer_touch_area_offset_dp,
+            )
+        }
+        binding.mouseWheelSwipeDurationRow.setOnClickListener {
+            showMouseWheelTuningSheet(
+                key = KEY_MOUSE_WHEEL_SWIPE_DURATION_MS,
+                titleRes = R.string.inspire_settings_mouse_wheel_swipe_duration,
+                min = 40,
+                max = 200,
+                default = DEFAULT_MOUSE_WHEEL_SWIPE_DURATION_MS,
+                valueView = binding.selectedMouseWheelSwipeDurationText,
+                formatRes = R.string.action_delay_milliseconds,
+                step = 5f,
             )
         }
 
@@ -644,5 +705,35 @@ class InspireSettingsActivity : AppCompatActivity() {
     }
 
     private fun formatMouseSpeed(speed: Float): String = "%.1fx".format(speed)
+
+    private fun showMouseWheelTuningSheet(
+        key: String,
+        titleRes: Int,
+        min: Int,
+        max: Int,
+        default: Int,
+        valueView: TextView,
+        formatRes: Int,
+        step: Float = 1f,
+    ) {
+        lifecycleScope.launch {
+            val current = settingsStore.readKey(key, default).coerceIn(min, max)
+            SettingsSliderBottomSheet(
+                activity = this@InspireSettingsActivity,
+                titleRes = titleRes,
+                initialValue = current.toFloat(),
+                valueFrom = min.toFloat(),
+                valueTo = max.toFloat(),
+                stepSize = step,
+                formatValue = { value -> getString(formatRes, value.toInt()) },
+            ) { value ->
+                lifecycleScope.launch {
+                    val tuning = value.toInt().coerceIn(min, max)
+                    settingsStore.saveKey(key, tuning)
+                    valueView.text = getString(formatRes, tuning)
+                }
+            }.show()
+        }
+    }
 
 }

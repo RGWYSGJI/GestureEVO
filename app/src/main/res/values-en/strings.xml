@@ -517,6 +517,12 @@
     <string name="inspire_settings_mouse_arrow_speed_desc">Scroll distance per step while holding a direction button</string>
     <string name="inspire_settings_mouse_wheel_speed">Wheel speed</string>
     <string name="inspire_settings_mouse_wheel_speed_desc">Scroll speed when pushing the wheel</string>
+    <string name="inspire_settings_mouse_wheel_dead_zone">Wheel dead zone</string>
+    <string name="inspire_settings_mouse_wheel_dead_zone_desc">Distance the finger must move before scrolling starts; smaller is more sensitive</string>
+    <string name="inspire_settings_mouse_wheel_step_distance">Wheel step distance</string>
+    <string name="inspire_settings_mouse_wheel_step_distance_desc">Distance injected per step; smaller is finer but lowers throughput</string>
+    <string name="inspire_settings_mouse_wheel_swipe_duration">Wheel step duration</string>
+    <string name="inspire_settings_mouse_wheel_swipe_duration_desc">Time for one injected scroll step; shorter is more responsive</string>
     <string name="inspire_settings_pin_pool_settings_title">Pin Pool Settings</string>
     <string name="inspire_settings_pin_pool_mode_title">Pin Pool Display Mode</string>
     <string name="inspire_settings_pin_pool_mode_desc">Choose fullscreen, left sidebar, right sidebar, or follow the trigger side</string>

@@ -506,6 +506,45 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
                     </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
+
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/mouseWheelDeadZoneRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/inspire_settings_mouse_wheel_dead_zone_desc"
+                        app:settingsRowTitle="@string/inspire_settings_mouse_wheel_dead_zone">
+                        <TextView
+                            android:id="@+id/selectedMouseWheelDeadZoneText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
+
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/mouseWheelStepDistanceRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/inspire_settings_mouse_wheel_step_distance_desc"
+                        app:settingsRowTitle="@string/inspire_settings_mouse_wheel_step_distance">
+                        <TextView
+                            android:id="@+id/selectedMouseWheelStepDistanceText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
+
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/mouseWheelSwipeDurationRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/inspire_settings_mouse_wheel_swipe_duration_desc"
+                        app:settingsRowTitle="@string/inspire_settings_mouse_wheel_swipe_duration">
+                        <TextView
+                            android:id="@+id/selectedMouseWheelSwipeDurationText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
                 </LinearLayout>
             </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
             <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
