@@ -54,7 +54,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-        <activity
             android:name=".search.QuickSearchActivity"
             android:exported="true"
             android:launchMode="singleInstance"
