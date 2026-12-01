@@ -12,9 +12,9 @@ class ExternalDropPolicyTest {
     private val imageEngine = SearchEngine().apply { engineType = EngineType.SHARE_IMAGE_TO_APP }
     private val dualEngine = SearchEngine().apply { imageShareEnabled = true }
 
-    @Test fun excludesEvoAndLocalDragsEvenWithSupportedContent() {
+    @Test fun excludesOnlyEvoOriginatedDrags() {
         assertFalse(ExternalDropPolicy.accepts(true, false, listOf("image/png")))
-        assertFalse(ExternalDropPolicy.accepts(false, true, listOf("text/plain")))
+        assertTrue(ExternalDropPolicy.accepts(false, true, listOf("text/plain")))
     }
 
     @Test fun acceptsExternalTextImagesAndUriLists() {
@@ -24,19 +24,19 @@ class ExternalDropPolicyTest {
         assertTrue(ExternalDropPolicy.accepts(false, false, listOf("application/octet-stream", "image/*")))
     }
 
-    @Test fun ignoresUnsupportedOrMissingMimeTypes() {
-        assertFalse(ExternalDropPolicy.accepts(false, false, emptyList()))
-        assertFalse(ExternalDropPolicy.accepts(false, false, listOf("application/pdf", "video/mp4")))
+    @Test fun acceptsExternalDragsWithUnknownOrMissingMimeTypes() {
+        assertTrue(ExternalDropPolicy.accepts(false, false, emptyList()))
+        assertTrue(ExternalDropPolicy.accepts(false, false, listOf("application/pdf", "video/mp4")))
     }
 
-    @Test fun ignoresNullMimeTypesWhenAcceptingDrags() {
-        assertFalse(ExternalDropPolicy.accepts(false, false, listOf(null)))
-        assertFalse(ExternalDropPolicy.accepts(false, false, listOf(null, "application/pdf")))
+    @Test fun acceptsExternalDragsWithNullMimeTypes() {
+        assertTrue(ExternalDropPolicy.accepts(false, false, listOf(null)))
+        assertTrue(ExternalDropPolicy.accepts(false, false, listOf(null, "application/pdf")))
         listOf("text/plain", "text/uri-list", "image/png").forEach {
             assertTrue(ExternalDropPolicy.accepts(false, false, listOf(null, it, null)))
         }
         assertFalse(ExternalDropPolicy.accepts(true, false, listOf(null, "image/png")))
-        assertFalse(ExternalDropPolicy.accepts(false, true, listOf(null, "text/plain")))
+        assertTrue(ExternalDropPolicy.accepts(false, true, listOf(null, "text/plain")))
     }
 
     @Test fun ignoresNullMimeTypesWhenClassifyingContent() {
