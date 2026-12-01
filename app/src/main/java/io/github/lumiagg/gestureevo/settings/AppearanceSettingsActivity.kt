@@ -15,7 +15,6 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.slider.Slider
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.ActivityAppearanceSettingsBinding
 import io.github.lumiagg.gestureevo.db.APPModel
@@ -132,8 +131,35 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         setupCustomColorRow()
         setupSaveCustomColorRow()
         val savedPercent = settingsStore.readKey(KEY_ICON_IMAGE_ROUND_PERCENT, 0f)
-        binding.iconImageRoundPercentSlider.value = savedPercent
-        binding.iconImageRoundPercentValue.text = getString(R.string.display_percent, (savedPercent * 100).toInt())
+            .coerceIn(0f, 1f)
+        updateIconImageRoundPercentText((savedPercent * 100).roundToInt())
+        binding.iconImageRoundPercentRow.setOnClickListener {
+            lifecycleScope.launch {
+                val currentPercent = (
+                    settingsStore.readKey(KEY_ICON_IMAGE_ROUND_PERCENT, 0f)
+                        .coerceIn(0f, 1f) * 100
+                ).roundToInt()
+                SettingsSliderBottomSheet(
+                    activity = this@AppearanceSettingsActivity,
+                    titleRes = R.string.appearance_settings_global_icon_corner,
+                    initialValue = currentPercent.toFloat(),
+                    valueFrom = 0f,
+                    valueTo = 100f,
+                    stepSize = 1f,
+                    formatValue = { value ->
+                        getString(R.string.display_percent, value.roundToInt())
+                    },
+                ) { value ->
+                    lifecycleScope.launch {
+                        val percent = value.roundToInt().coerceIn(0, 100)
+                        val fraction = percent / 100f
+                        settingsStore.saveKey(KEY_ICON_IMAGE_ROUND_PERCENT, fraction)
+                        IconHelper.iconImageRoundPercent = fraction
+                        updateIconImageRoundPercentText(percent)
+                    }
+                }.show()
+            }
+        }
         setupIconPackDropdown()
         setupLanguageDropdown()
         setupPointerAppearanceViews()
@@ -249,22 +275,6 @@ class AppearanceSettingsActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        binding.iconImageRoundPercentSlider.addOnChangeListener { _, value, _ ->
-            binding.iconImageRoundPercentValue.text = getString(R.string.display_percent, (value * 100).toInt())
-        }
-        binding.iconImageRoundPercentSlider.addOnSliderTouchListener(object :
-            Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {}
-
-            override fun onStopTrackingTouch(slider: Slider) {
-                lifecycleScope.launch {
-                    settingsStore.saveKey(KEY_ICON_IMAGE_ROUND_PERCENT, slider.value)
-                    IconHelper.iconImageRoundPercent = slider.value
-                }
-            }
-        })
-
-
         binding.wheelColorBtn.setOnClickListener {
             lifecycleScope.launch {
                 val initialColor = resolveWheelBackgroundColor()
@@ -835,6 +845,11 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                 }.show()
             }
         }
+    }
+
+    private fun updateIconImageRoundPercentText(percent: Int) {
+        binding.selectedIconImageRoundPercentText.text =
+            getString(R.string.display_percent, percent.coerceIn(0, 100))
     }
 
     private fun updatePointerTouchAreaOffsetText(offsetDp: Int) {

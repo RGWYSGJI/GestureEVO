@@ -114,7 +114,7 @@
     <string name="appearance_settings_icon_override_failed">保存失败</string>
     <string name="appearance_settings_icon_override_cleared">已清除</string>
     <string name="appearance_settings_global_icon_corner">全局图标圆角</string>
-    <string name="appearance_settings_global_icon_corner_default">0%</string>
+    <string name="appearance_settings_global_icon_corner_summary">调整桌面图标显示的圆角大小</string>
     <string name="appearance_settings_global_background_blur">背景模糊（限制系统）</string>
     <string name="appearance_settings_global_card_background_blur">卡片背景模糊</string>
     <string name="appearance_settings_color_scheme_hint">选择色彩方案</string>
