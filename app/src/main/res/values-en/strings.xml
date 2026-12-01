@@ -476,7 +476,7 @@
     <string name="inspire_settings_strong_copy">Strong Copy Mode</string>
     <string name="inspire_settings_strong_copy_desc">Automatically copy selected content when leaving Screen Content; copy all content if nothing is selected</string>
     <string name="inspire_settings_translation_app_title">Translation App Selection</string>
-    <string name="inspire_settings_app_selection_title">App Selection</string>
+    <string name="inspire_settings_app_selection_title">Default app settings</string>
     <string name="inspire_settings_current_not_selected">Currently no app selected</string>
     <string name="inspire_settings_select_app">Select App</string>
     <string name="inspire_settings_clear">Clear</string>

@@ -525,7 +525,7 @@
     <string name="inspire_settings_strong_copy">强复制模式</string>
     <string name="inspire_settings_strong_copy_desc">开启后，退出屏幕内容页面时自动复制选中内容；未选中时复制全部内容</string>
     <string name="inspire_settings_translation_app_title">翻译应用选择</string>
-    <string name="inspire_settings_app_selection_title">应用选择</string>
+    <string name="inspire_settings_app_selection_title">默认应用设置</string>
     <string name="inspire_settings_app_selection_description">为翻译、搜索和图片打开等功能选择默认应用</string>
     <string name="inspire_settings_current_not_selected">当前未选择应用</string>
     <string name="inspire_settings_select_app">选择应用</string>
