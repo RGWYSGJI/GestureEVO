@@ -145,7 +145,7 @@
     <string name="appearance_settings_wheel_background_blur">Wheel background blur (limited system support)</string>
     <string name="appearance_settings_wheel_color">Wheel background color</string>
     <string name="appearance_settings_wheel_color_summary">Tap to choose the wheel background color, long press to reset it</string>
-    <string name="appearance_settings_pointer_title">Pointer Settings</string>
+    <string name="appearance_settings_pointer_title">Touchpad settings</string>
     <string name="appearance_settings_pointer_color">Pointer color</string>
     <string name="appearance_settings_pointer_color_summary">Tap to choose the pointer color, long press to reset it</string>
     <string name="appearance_settings_pointer_shape">Pointer shape</string>
