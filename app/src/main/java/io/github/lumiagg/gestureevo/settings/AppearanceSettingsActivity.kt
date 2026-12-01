@@ -25,6 +25,7 @@ import io.github.lumiagg.gestureevo.settings.ui.showColorPickerDialog
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexAppearance
 import io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+import io.github.lumiagg.gestureevo.settings.ui.SettingsSliderBottomSheet
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.ToastHelper
 import io.github.lumiagg.gestureevo.utils.app.appDisplayName
