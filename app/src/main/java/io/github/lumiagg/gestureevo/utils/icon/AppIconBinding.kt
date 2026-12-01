@@ -16,31 +16,14 @@ internal fun RoundImageTextView.setAppIcon(icon: Drawable?, placeholder: Int = R
     else setImage(icon) // setImage clears tint and respects the view's existing shape policy.
 }
 
-private data class IconBindingState(val key: String, val job: Job?)
-
 /** Cancel stale row loads; IconHelper owns the shared icon cache. */
 internal fun RoundImageTextView.bindAppIcon(scope: CoroutineScope, packageName: String, iconPath: String = "") {
-    val key = "$packageName|$iconPath"
-    val state = getTag(R.id.app_icon_binding_job) as? IconBindingState
-    state?.job?.cancel()
-
-    if (state?.key == key && drawable != null) return
-
-    setTag(R.id.app_icon_binding_job, IconBindingState(key, null))
-    if (packageName.isBlank()) {
-        setImageWithBackplate(R.drawable.baseline_image_24, iconInset = 0)
-        return
-    }
-
-    // Keep the placeholder and the real icon at the same visual size.
-    setImageWithBackplate(R.drawable.baseline_image_24, iconInset = 0)
+    (getTag(R.id.app_icon_binding_job) as? Job)?.cancel()
+    setAppIcon(null)
+    if (packageName.isBlank()) { setTag(R.id.app_icon_binding_job, null); return }
     val job = scope.launch(Dispatchers.Main.immediate) {
         val icon = ioResult { IconHelper.getIconDrawable(context, packageName, iconPath) }.getOrNull()
-        if (icon != null && (getTag(R.id.app_icon_binding_job) as? IconBindingState)?.key == key) {
-            setAppIcon(icon)
-        }
+        if (icon != null) setAppIcon(icon)
     }
-    if ((getTag(R.id.app_icon_binding_job) as? IconBindingState)?.key == key) {
-        setTag(R.id.app_icon_binding_job, IconBindingState(key, job))
-    }
+    setTag(R.id.app_icon_binding_job, job)
 }
