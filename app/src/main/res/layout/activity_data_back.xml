@@ -45,6 +45,30 @@
             <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard android:id="@+id/logsCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/settings_card_spacing" app:settingsCardTitle="@string/log_manager_title" app:settingsCardSummary="@string/log_manager_summary" app:settingsCardExpanded="false">
                 <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow android:id="@+id/logsEntryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="12dp" app:settingsRowTitle="@string/log_open_manager" app:settingsRowSummary="@string/log_open_manager_summary" />
             </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
+            <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
+                android:id="@+id/externalActionCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/settings_card_spacing"
+                app:settingsCardExpanded="false"
+                app:settingsCardSummary="@string/settings_external_summary"
+                app:settingsCardTitle="@string/external_action_settings_title">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="12dp">
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/externalActionEntry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowTitle="@string/external_action_settings_title"
+                        app:settingsRowSummary="@string/settings_external_summary" />
+                </LinearLayout>
+            </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
             <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard android:id="@+id/appAliasCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/settings_card_spacing" app:settingsCardTitle="@string/data_app_alias_title" app:settingsCardSummary="@string/data_app_alias_summary" app:settingsCardExpanded="false">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingTop="4dp" android:paddingBottom="12dp">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/data_app_alias_title" android:textSize="16sp" android:textStyle="bold" />

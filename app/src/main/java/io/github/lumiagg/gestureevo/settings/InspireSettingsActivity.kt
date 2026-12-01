@@ -14,7 +14,6 @@ import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_FILL_HEIG
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_FILL_COLUMNS
 import android.os.Bundle
 import android.view.View
-import android.widget.SeekBar
 import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -28,7 +27,7 @@ import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
 import io.github.lumiagg.gestureevo.settings.ui.BlackListSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
-import io.github.lumiagg.gestureevo.settings.ui.PointerTouchAreaOffsetBottomSheet
+import io.github.lumiagg.gestureevo.settings.ui.SettingsSliderBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
 import io.github.lumiagg.gestureevo.settings.ui.SettingsChoiceRow
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
@@ -40,7 +39,6 @@ import io.github.lumiagg.gestureevo.utils.saveKey
 import io.github.lumiagg.gestureevo.utils.settingsStore
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 class InspireSettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityInspireSettingsBinding
@@ -105,9 +103,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         setupToolbar()
         binding.linkDistributionEntry.setOnClickListener {
             startActivity(Intent(this, LinkRuleSettingsActivity::class.java))
-        }
-        binding.externalActionEntry.setOnClickListener {
-            startActivity(Intent(this, ExternalActionSettingsActivity::class.java))
         }
         bindLinkRadarSwitch(binding.pointerLinkRadarSwitch)
 
@@ -174,18 +169,14 @@ class InspireSettingsActivity : AppCompatActivity() {
         binding.pointerTopEdgePanelsSwitch.isChecked =
             settingsStore.readKey(KEY_POINTER_TOP_EDGE_PANELS, false)
 
-        updatePointerTouchAreaOffsetText(settingsStore.readKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, 0))
-
         binding.pointerDragModeSwitch.isChecked =
             settingsStore.readKey(KEY_ENABLE_POINTER_DRAG_MODE, false)
-        val arrowSpeed = settingsStore.readKey(KEY_MOUSE_ARROW_SPEED, 1.0f)
-            .coerceIn(0.1f, 2.0f)
-        binding.mouseArrowSpeedSeek.progress = ((arrowSpeed - 0.1f) * 10f).roundToInt()
-        binding.mouseArrowSpeedValue.text = formatMouseSpeed(arrowSpeed)
-        val wheelSpeed = settingsStore.readKey(KEY_MOUSE_WHEEL_SPEED, 1.0f)
-            .coerceIn(0.1f, 3.0f)
-        binding.mouseWheelSpeedSeek.progress = ((wheelSpeed - 0.1f) * 10f).roundToInt()
-        binding.mouseWheelSpeedValue.text = formatMouseSpeed(wheelSpeed)
+        binding.selectedMouseArrowSpeedText.text = formatMouseSpeed(
+            settingsStore.readKey(KEY_MOUSE_ARROW_SPEED, 1.0f).coerceIn(0.1f, 2.0f)
+        )
+        binding.selectedMouseWheelSpeedText.text = formatMouseSpeed(
+            settingsStore.readKey(KEY_MOUSE_WHEEL_SPEED, 1.0f).coerceIn(0.1f, 3.0f)
+        )
         binding.pinPoolLocalRuleExtractionSwitch.isChecked = settingsStore.readKey(
             KEY_PIN_POOL_LOCAL_RULE_EXTRACTION,
             DEFAULT_PIN_POOL_LOCAL_RULE_EXTRACTION
@@ -332,26 +323,26 @@ class InspireSettingsActivity : AppCompatActivity() {
             selectEvoSearch()
         }
 
-        // Pointer
-        binding.pointerTouchAreaOffsetRow.setOnClickListener {
-            showPointerTouchAreaOffsetBottomSheet()
-        }
-
+        // Touchpad
         saveSwitchOnChange(binding.pointerDragModeSwitch, KEY_ENABLE_POINTER_DRAG_MODE)
-        bindMouseSpeedSlider(
-            binding.mouseArrowSpeedSeek,
-            binding.mouseArrowSpeedValue,
-            KEY_MOUSE_ARROW_SPEED,
-            min = 0.1f,
-            max = 2.0f,
-        )
-        bindMouseSpeedSlider(
-            binding.mouseWheelSpeedSeek,
-            binding.mouseWheelSpeedValue,
-            KEY_MOUSE_WHEEL_SPEED,
-            min = 0.1f,
-            max = 3.0f,
-        )
+        binding.mouseArrowSpeedRow.setOnClickListener {
+            showMouseSpeedSheet(
+                key = KEY_MOUSE_ARROW_SPEED,
+                titleRes = R.string.inspire_settings_mouse_arrow_speed,
+                min = 0.1f,
+                max = 2.0f,
+                valueView = binding.selectedMouseArrowSpeedText,
+            )
+        }
+        binding.mouseWheelSpeedRow.setOnClickListener {
+            showMouseSpeedSheet(
+                key = KEY_MOUSE_WHEEL_SPEED,
+                titleRes = R.string.inspire_settings_mouse_wheel_speed,
+                min = 0.1f,
+                max = 3.0f,
+                valueView = binding.selectedMouseWheelSpeedText,
+            )
+        }
 
         saveSwitchOnChange(binding.screenContentLinkRadarSwitch, KEY_SCREEN_CONTENT_LINK_RADAR)
         saveSwitchOnChange(binding.pointerTopEdgePanelsSwitch, KEY_POINTER_TOP_EDGE_PANELS)
@@ -627,49 +618,30 @@ class InspireSettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun showPointerTouchAreaOffsetBottomSheet() {
+    private fun showMouseSpeedSheet(
+        key: String,
+        titleRes: Int,
+        min: Float,
+        max: Float,
+        valueView: TextView,
+    ) {
         lifecycleScope.launch {
-            PointerTouchAreaOffsetBottomSheet(
+            val current = settingsStore.readKey(key, 1.0f).coerceIn(min, max)
+            SettingsSliderBottomSheet(
                 activity = this@InspireSettingsActivity,
-                initialOffsetDp = settingsStore.readKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, 0),
-            ) { selectedOffsetDp ->
+                titleRes = titleRes,
+                initialValue = current,
+                valueFrom = min,
+                valueTo = max,
+                stepSize = 0.1f,
+                formatValue = ::formatMouseSpeed,
+            ) { value ->
                 lifecycleScope.launch {
-                    settingsStore.saveKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, selectedOffsetDp)
-                    updatePointerTouchAreaOffsetText(selectedOffsetDp)
+                    settingsStore.saveKey(key, value)
+                    valueView.text = formatMouseSpeed(value)
                 }
             }.show()
         }
-    }
-
-    private fun updatePointerTouchAreaOffsetText(offsetDp: Int) {
-        binding.selectedPointerTouchAreaOffsetText.text = getString(
-            R.string.inspire_settings_pointer_touch_area_offset_dp,
-            offsetDp.coerceIn(-150, 150)
-        )
-    }
-
-    private fun bindMouseSpeedSlider(
-        seekBar: SeekBar,
-        valueView: TextView,
-        key: String,
-        min: Float,
-        max: Float,
-    ) {
-        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                valueView.text = formatMouseSpeed((min + progress * 0.1f).coerceAtMost(max))
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                val speed = (min + (seekBar?.progress ?: 0) * 0.1f).coerceIn(min, max)
-                valueView.text = formatMouseSpeed(speed)
-                lifecycleScope.launch {
-                    settingsStore.saveKey(key, speed)
-                }
-            }
-        })
     }
 
     private fun formatMouseSpeed(speed: Float): String = "%.1fx".format(speed)

@@ -53,8 +53,8 @@ object SettingsSearchRegistry {
         entry(
             id = "root_external_action",
             titleResId = R.string.external_action_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.externalActionEntry,
+            targetActivity = DataBackActivity::class.java,
+            targetViewId = R.id.externalActionCard,
             keywords = listOf("外部", "link", "调用", "external")
         ),
         entry(
@@ -704,9 +704,9 @@ object SettingsSearchRegistry {
         entry(
             id = "inspire_pointer_touch_area_offset",
             titleResId = R.string.inspire_settings_pointer_touch_area_offset,
-            pageTitleResId = R.string.inspire_settings_title,
-            targetActivity = InspireSettingsActivity::class.java,
-            targetViewId = R.id.pointer_touch_area_offset_row,
+            pageTitleResId = R.string.appearance_settings_pointer_title,
+            targetActivity = AppearanceSettingsActivity::class.java,
+            targetViewId = R.id.pointerTouchAreaOffsetRow,
             summaryResId = R.string.inspire_settings_pointer_touch_area_offset_desc,
             keywords = listOf("触摸区域偏移", "指针偏移", "上下偏移", "touch area offset")
         ),

@@ -79,6 +79,7 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         const val KEY_POINTER_COLOR = "key_pointer_color"
         const val KEY_POINTER_SHAPE = "key_pointer_shape"
         const val KEY_POINTER_SIZE = "key_pointer_size"
+        const val KEY_POINTER_TOUCH_AREA_OFFSET_DP = "key_pointer_touch_area_offset_dp"
         const val KEY_POINTER_CLICK_FEEDBACK = "key_pointer_click_feedback"
 
         /** Single source of truth for the pointer shape keys and size range. */
@@ -153,6 +154,32 @@ class AppearanceSettingsActivity : AppCompatActivity() {
                     settingsStore.saveKey(KEY_POINTER_SHAPE, keys[position])
                 }
             }
+        }
+
+        val savedOffset = settingsStore.readKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, 0)
+            .coerceIn(-150, 150)
+        updatePointerTouchAreaOffsetText(savedOffset)
+        binding.pointerTouchAreaOffsetRow.setOnClickListener {
+            SettingsSliderBottomSheet(
+                activity = this@AppearanceSettingsActivity,
+                titleRes = R.string.inspire_settings_pointer_touch_area_offset,
+                initialValue = savedOffset.toFloat(),
+                valueFrom = -150f,
+                valueTo = 150f,
+                stepSize = 1f,
+                formatValue = { value ->
+                    getString(
+                        R.string.inspire_settings_pointer_touch_area_offset_dp,
+                        value.toInt(),
+                    )
+                },
+            ) { value ->
+                lifecycleScope.launch {
+                    val offset = value.toInt().coerceIn(-150, 150)
+                    settingsStore.saveKey(KEY_POINTER_TOUCH_AREA_OFFSET_DP, offset)
+                    updatePointerTouchAreaOffsetText(offset)
+                }
+            }.show()
         }
 
         val savedSize = settingsStore.readKey(KEY_POINTER_SIZE, POINTER_SIZE_DEFAULT)
@@ -744,4 +771,11 @@ class AppearanceSettingsActivity : AppCompatActivity() {
         outState.putString("pending_icon_override_package", pendingOverridePackage?.pkgName)
         super.onSaveInstanceState(outState)
     }
+    private fun updatePointerTouchAreaOffsetText(offsetDp: Int) {
+        binding.selectedPointerTouchAreaOffsetText.text = getString(
+            R.string.inspire_settings_pointer_touch_area_offset_dp,
+            offsetDp.coerceIn(-150, 150),
+        )
+    }
+
 }

@@ -158,6 +158,9 @@ class DataBackActivity : AppCompatActivity() {
             showWebDAVRestoreSelectionDialog()
         }
 
+        binding.externalActionEntry.setOnClickListener {
+            startActivity(Intent(this, ExternalActionSettingsActivity::class.java))
+        }
         binding.appAliasButton.setOnClickListener {
             showAppAliasSelector()
         }

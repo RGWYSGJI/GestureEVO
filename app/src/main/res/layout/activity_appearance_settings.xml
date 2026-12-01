@@ -109,6 +109,19 @@
             android:layout_marginTop="8dp"
             app:settingsRowTitle="@string/appearance_settings_icon_override_button"
             app:settingsRowSummary="@string/appearance_settings_icon_override_summary" />
+          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+            android:id="@+id/pointerTouchAreaOffsetRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:settingsRowTitle="@string/inspire_settings_pointer_touch_area_offset"
+            app:settingsRowSummary="@string/inspire_settings_pointer_touch_area_offset_desc">
+            <TextView
+              android:id="@+id/selectedPointerTouchAreaOffsetText"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:textColor="?attr/colorPrimary" />
+          </io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow>
           <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import androidx.annotation.StringRes
 import com.google.android.material.R as MaterialR
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -12,14 +13,25 @@ import com.google.android.material.slider.Slider
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.BottomSheetPointerTouchAreaOffsetBinding
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
+import kotlin.math.roundToInt
 
-class PointerTouchAreaOffsetBottomSheet(
+/**
+ * Shared single-value slider sheet used by pointer size, touch pad speed and
+ * touch-area offset settings.
+ */
+class SettingsSliderBottomSheet(
     private val activity: Activity,
-    private val initialOffsetDp: Int,
-    private val onValueChanged: (Int) -> Unit,
+    @StringRes private val titleRes: Int,
+    initialValue: Float,
+    private val valueFrom: Float,
+    private val valueTo: Float,
+    private val stepSize: Float,
+    private val formatValue: (Float) -> String,
+    private val onValueChanged: (Float) -> Unit,
 ) {
     private lateinit var bottomSheetDialog: BottomSheetDialog
     private lateinit var binding: BottomSheetPointerTouchAreaOffsetBinding
+    private val normalizedInitialValue = normalize(initialValue)
 
     fun show() {
         initBottomSheet()
@@ -29,34 +41,26 @@ class PointerTouchAreaOffsetBottomSheet(
     }
 
     private fun initBottomSheet() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
         binding =
-            BottomSheetPointerTouchAreaOffsetBinding.inflate(LayoutInflater.from(themedContext))
+            BottomSheetPointerTouchAreaOffsetBinding.inflate(LayoutInflater.from(activity))
         bottomSheetDialog =
-            BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+            BottomSheetDialog(activity, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
         bottomSheetDialog.setContentView(binding.root)
-        binding.titleText.setText(R.string.inspire_settings_pointer_touch_area_offset)
+        binding.titleText.setText(titleRes)
 
-        configureSlider()
-    }
+        binding.touchAreaOffsetSlider.apply {
+            valueFrom = this@SettingsSliderBottomSheet.valueFrom
+            valueTo = this@SettingsSliderBottomSheet.valueTo
+            stepSize = this@SettingsSliderBottomSheet.stepSize
+            setLabelFormatter(LabelFormatter { value -> formatValue(value) })
+            addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+                override fun onStartTrackingTouch(slider: Slider) = Unit
 
-    private fun configureSlider() {
-        val slider = binding.touchAreaOffsetSlider
-        slider.setLabelFormatter(
-            LabelFormatter { value ->
-                activity.getString(
-                    R.string.inspire_settings_pointer_touch_area_offset_dp,
-                    value.toInt(),
-                )
-            },
-        )
-        slider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) = Unit
-
-            override fun onStopTrackingTouch(slider: Slider) {
-                onValueChanged(slider.value.toInt())
-            }
-        })
+                override fun onStopTrackingTouch(slider: Slider) {
+                    onValueChanged(slider.value)
+                }
+            })
+        }
     }
 
     private fun setupBottomSheetBehavior() {
@@ -79,6 +83,12 @@ class PointerTouchAreaOffsetBottomSheet(
     }
 
     private fun bindCurrentValue() {
-        binding.touchAreaOffsetSlider.value = initialOffsetDp.coerceIn(-150, 150).toFloat()
+        binding.touchAreaOffsetSlider.value = normalizedInitialValue
+    }
+
+    private fun normalize(value: Float): Float {
+        if (stepSize <= 0f) return value.coerceIn(valueFrom, valueTo)
+        val steps = ((value - valueFrom) / stepSize).roundToInt()
+        return (valueFrom + steps * stepSize).coerceIn(valueFrom, valueTo)
     }
 }
