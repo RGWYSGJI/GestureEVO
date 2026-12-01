@@ -463,7 +463,6 @@
     <string name="notification_permission_disabled_title">通知权限未开启</string>
     <string name="notification_permission_disabled_message">通知权限未开启，相关通知无法正常显示。请前往系统设置开启通知权限。</string>
     <string name="notification_permission_disabled_action">去开启</string>
-    <string name="pin_pool_share_no_recent_app">未识别到当前应用</string>
     <string name="pin_pool_share_missing_image">无法读取图片</string>
     <string name="pin_pool_share_failed">分享失败</string>
 

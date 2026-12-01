@@ -200,7 +200,6 @@ class LongPressDragDetector(
     private val view: View,
     private val onLongPress: () -> Unit = {},
     private val onDragSend: () -> Boolean,
-    private val onLongPressUp: () -> Unit,
 ) : View.OnTouchListener {
     private val slop = ViewConfiguration.get(view.context).scaledTouchSlop
     private val longPressTimeout = ViewConfiguration.getLongPressTimeout().toLong()
@@ -247,7 +246,6 @@ class LongPressDragDetector(
                 view.removeCallbacks(longPressRunnable)
                 view.parent?.requestDisallowInterceptTouchEvent(false)
                 if (longPressed && !dragStarted) {
-                    onLongPressUp()
                     return true
                 }
                 return dragStarted

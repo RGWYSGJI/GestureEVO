@@ -259,7 +259,6 @@ class PinPoolFloating : AppCompatActivity() {
                         view = itemView,
                         onLongPress = { prepareItemDrag(item) },
                         onDragSend = { startItemDragSend(itemView, item) },
-                        onLongPressUp = { shareController.showPinActionsMenu(itemView, item) },
                     )
                 )
             }
@@ -623,16 +622,6 @@ class PinPoolFloating : AppCompatActivity() {
             finish()
             overridePendingTransition(0, 0)
         }
-    }
-
-    private val shareController by lazy {
-        PinPoolShareController(
-            activity = this,
-            rootView = binding.root,
-            cardBlurEnabled = { pinPoolCardBackgroundBlurEnabled },
-            backgroundBlurEnabled = { pinPoolBackgroundBlurEnabled },
-            imageUriProvider = { getPinImageUri(it) },
-        )
     }
 
     private fun getPinImageUri(path: String): Uri? {

@@ -432,7 +432,6 @@
     <string name="notification_permission_disabled_title">Notification permission is off</string>
     <string name="notification_permission_disabled_message">Notification permission is off, so related notifications cannot be shown. Please enable notifications in system settings.</string>
     <string name="notification_permission_disabled_action">Enable</string>
-    <string name="pin_pool_share_no_recent_app">Current app not recognized</string>
     <string name="pin_pool_share_missing_image">Unable to read image</string>
     <string name="pin_pool_share_failed">Share failed</string>
 
