@@ -449,8 +449,7 @@
     <string name="inspire_settings_link_rule_manage_title">Manage link rules</string>
     <string name="inspire_settings_link_rule_manage_summary">View, add, or adjust how links open</string>
     <string name="inspire_settings_link_distribution_title">Link direct settings</string>
-    <string name="inspire_settings_link_distribution_summary">Manage how links are opened directly</string>
-    <string name="inspire_settings_link_distribution_summary_count">%1$d rules · %2$d enabled</string>
+    <string name="inspire_settings_link_distribution_summary">Manage link direct rules</string>
     <string name="inspire_settings_screen_content_title">Screen Content Settings</string>
     <string name="inspire_settings_ocr_priority">Prioritize OCR Recognition</string>
     <string name="inspire_settings_ocr_priority_desc">Choose the preferred text acquisition method, Accessibility or OCR</string>

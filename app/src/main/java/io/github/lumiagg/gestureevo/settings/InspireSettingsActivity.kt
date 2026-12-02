@@ -24,7 +24,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.lumiagg.gestureevo.settings.ui.bindLinkRadarSwitch
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.link.LinkLauncher
-import io.github.lumiagg.gestureevo.link.LinkRuleRepository
 import io.github.lumiagg.gestureevo.databinding.ActivityInspireSettingsBinding
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
@@ -44,9 +43,7 @@ import io.github.lumiagg.gestureevo.utils.readKey
 import io.github.lumiagg.gestureevo.utils.saveKey
 import io.github.lumiagg.gestureevo.utils.settingsStore
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class InspireSettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityInspireSettingsBinding
@@ -143,26 +140,6 @@ class InspireSettingsActivity : AppCompatActivity() {
 //        const val KEY_POINTER_ICON_PATH = "key_pointer_icon_PATH"
     }
 
-
-    override fun onResume() {
-        super.onResume()
-        refreshLinkRuleSummary()
-    }
-
-    private fun refreshLinkRuleSummary() {
-        lifecycleScope.launch {
-            val rules = withContext(Dispatchers.IO) {
-                LinkRuleRepository.loadRules(this@InspireSettingsActivity)
-            }
-            binding.linkDistributionCard.setSummary(
-                getString(
-                    R.string.inspire_settings_link_distribution_summary_count,
-                    rules.size,
-                    rules.count { it.isEnabled },
-                )
-            )
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
