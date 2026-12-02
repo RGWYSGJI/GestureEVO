@@ -1058,7 +1058,6 @@
     <string name="link_settings_extracts_summary">从文本中找出链接的正则</string>
     <string name="link_settings_backup_title">备份</string>
     <string name="link_settings_backup_summary">通过剪贴板导入导出全部规则</string>
-    <string name="link_settings_search_hint">搜索名称、域名或应用</string>
     <string name="link_settings_drag_hint">拖动手柄排序，长按规则多选；优先匹配靠前的规则</string>
     <string name="link_rule_hit_stats">命中 %1$d 次</string>
     <string name="link_rule_never_hit">从未命中</string>
@@ -1309,8 +1308,6 @@
     <string name="link_settings_behavior_title">分发行为</string>
     <string name="link_settings_behavior_summary">链接雷达与目标应用的打开方式</string>
     <string name="link_rules_summary">共 %1$d 条规则 · 已启用 %2$d 条</string>
-    <string name="link_rules_filtered_summary">找到 %1$d 条 · 共 %2$d 条规则</string>
-    <string name="link_rules_no_results">没有找到匹配的规则，试试其他名称、域名或应用</string>
     <string name="link_rule_reorder">拖动调整优先级</string>
     <string name="link_selection_close">退出多选</string>
     <string name="link_selection_all">全选</string>

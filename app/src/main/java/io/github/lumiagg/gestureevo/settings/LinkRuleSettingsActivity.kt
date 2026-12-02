@@ -2,8 +2,6 @@ package io.github.lumiagg.gestureevo.settings
 
 import io.github.lumiagg.gestureevo.utils.ioResult
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import androidx.activity.OnBackPressedCallback
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
@@ -40,8 +38,7 @@ import io.github.lumiagg.gestureevo.utils.ToastHelper
  * Full settings screen for link routing.
  *
  * Rules are listed in match order: the list is the priority, and dragging a row rewrites the
- * stored priority so the new order survives a restart. A search field filters by name, pattern
- * or target app without changing the underlying order.
+ * stored priority so the new order survives a restart.
  */
 class LinkRuleSettingsActivity : AppCompatActivity() {
 
@@ -52,8 +49,6 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
         override fun handleOnBackPressed() = finishSelection()
     }
     private val allRules = mutableListOf<LinkDispatchRule>()
-    private var filteredRules = listOf<LinkDispatchRule>()
-    private var searchQuery = ""
     private val appNameCache = mutableMapOf<String, String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,7 +97,7 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
             onEnterSelection = { rule -> startSelectionWith(rule) },
             onToggleSelection = { rule -> adapter.toggleSelection(rule.id) },
             onStartDrag = { holder ->
-                if (searchQuery.isBlank() && !adapter.selectionMode) touchHelper.startDrag(holder)
+                if (!adapter.selectionMode) touchHelper.startDrag(holder)
             }
         )
         adapter.onSelectionCountChanged = { count ->
@@ -116,15 +111,15 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
         binding.rulesRecyclerView.adapter = adapter
         (binding.rulesRecyclerView.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
 
-        // Dragging is only meaningful on the unfiltered, non-selecting list, otherwise the new
-        // order would be ambiguous.
+        // Dragging is only meaningful on the non-selecting list, otherwise the new order
+        // would be ambiguous.
         touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
         ) {
             override fun isLongPressDragEnabled(): Boolean = false
 
             override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int =
-                if (searchQuery.isBlank() && !adapter.selectionMode) {
+                if (!adapter.selectionMode) {
                     makeMovementFlags(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0)
                 } else 0
 
@@ -151,27 +146,11 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
         binding.closeSelection.setOnClickListener { finishSelection() }
         binding.selectAll.setOnClickListener { adapter.selectAll() }
         binding.deleteSelected.setOnClickListener { confirmBatchDelete(adapter.selectedRules()) }
-
-        binding.searchInput.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-
-            override fun afterTextChanged(s: Editable?) {
-                searchQuery = s?.toString().orEmpty()
-                // Filtering while selecting would hide rows the user marked for deletion.
-                if (adapter.selectionMode) finishSelection()
-                applyFilter()
-            }
-        })
     }
 
     /** Keep multi-selection inside the rule section so the screen layout stays stable. */
     private fun startSelectionWith(firstRule: LinkDispatchRule) {
         VibratorUtils.vibrator(this, false)
-        binding.searchInput.clearFocus()
-        androidx.core.view.WindowCompat.getInsetsController(window, binding.root)
-            .hide(androidx.core.view.WindowInsetsCompat.Type.ime())
         adapter.enterSelection(firstRule.id)
     }
 
@@ -227,33 +206,18 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
                 val name = ioResult { appDisplayNameFromDatabase(this@LinkRuleSettingsActivity, pkg) }.getOrNull().orEmpty()
                 if (name.isNotEmpty()) appNameCache[pkg] = name
             }
-            applyFilter()
+            renderRules()
         }
     }
 
-    private fun applyFilter() {
-        filteredRules = if (searchQuery.isBlank()) {
-            allRules.toList()
-        } else {
-            val query = searchQuery.trim()
-            allRules.filter { rule ->
-                rule.name.contains(query, ignoreCase = true) ||
-                    rule.pattern.contains(query, ignoreCase = true) ||
-                    appNameCache[rule.targetPackage]?.contains(query, ignoreCase = true) == true ||
-                    rule.targetPackage.contains(query, ignoreCase = true)
-            }
-        }
-        adapter.submit(filteredRules, appNameCache, searchQuery.isBlank())
-        binding.rulesSummary.text = if (searchQuery.isBlank()) {
-            getString(R.string.link_rules_summary, allRules.size, allRules.count { it.isEnabled })
-        } else {
-            getString(R.string.link_rules_filtered_summary, filteredRules.size, allRules.size)
-        }
-        binding.rulesEmptyView.setText(
-            if (searchQuery.isBlank()) R.string.link_rule_empty_help else R.string.link_rules_no_results
+    private fun renderRules() {
+        adapter.submit(allRules.toList(), appNameCache, true)
+        binding.rulesSummary.text = getString(
+            R.string.link_rules_summary, allRules.size, allRules.count { it.isEnabled }
         )
+        binding.rulesEmptyView.setText(R.string.link_rule_empty_help)
         binding.rulesEmptyView.visibility =
-            if (filteredRules.isEmpty()) View.VISIBLE else View.GONE
+            if (allRules.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun openEditor(rule: LinkDispatchRule?) {
@@ -270,11 +234,9 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
         // Update the row in place: a full reload re-binds every row and cancels the switch
         // animation, which read as lag.
         replaceInLists(rule)
-        if (searchQuery.isBlank()) {
-            binding.rulesSummary.text = getString(
-                R.string.link_rules_summary, allRules.size, allRules.count { it.isEnabled }
-            )
-        }
+        binding.rulesSummary.text = getString(
+            R.string.link_rules_summary, allRules.size, allRules.count { it.isEnabled }
+        )
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
                 LinkRuleRepository.updateRules(this@LinkRuleSettingsActivity) { current ->
@@ -288,16 +250,11 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
     private fun replaceInLists(rule: LinkDispatchRule) {
         val index = allRules.indexOfFirst { it.id == rule.id }
         if (index >= 0) allRules[index] = rule
-        val visibleIndex = filteredRules.indexOfFirst { it.id == rule.id }
-        if (visibleIndex >= 0) {
-            filteredRules = filteredRules.toMutableList().also { it[visibleIndex] = rule }
-            adapter.updateItem(rule)
-        }
+        adapter.updateItem(rule)
     }
 
     /** Rewrites priority from the current visual order so a drag survives a restart. */
     private fun persistOrder() {
-        if (searchQuery.isNotBlank()) return
         val order = adapter.currentRules().map { it.id }
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {

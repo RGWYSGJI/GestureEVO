@@ -966,7 +966,6 @@
     <string name="link_settings_extracts_summary">Regexes that find links inside text</string>
     <string name="link_settings_backup_title">Backup</string>
     <string name="link_settings_backup_summary">Import and export all rules through the clipboard</string>
-    <string name="link_settings_search_hint">Search name, domain or app</string>
     <string name="link_settings_drag_hint">Drag the handle to reorder; hold a rule to select. First match wins.</string>
     <string name="link_rule_hit_stats">%1$d hits</string>
     <string name="link_rule_never_hit">never hit</string>
@@ -1308,8 +1307,6 @@
     <string name="link_settings_behavior_title">Dispatch behavior</string>
     <string name="link_settings_behavior_summary">Link radar and how target apps open</string>
     <string name="link_rules_summary">%1$d rules · %2$d enabled</string>
-    <string name="link_rules_filtered_summary">%1$d results · %2$d total</string>
-    <string name="link_rules_no_results">No matching rules. Try another name, domain or app.</string>
     <string name="link_rule_reorder">Drag to reorder</string>
     <string name="link_selection_close">Exit selection</string>
     <string name="link_selection_all">Select all</string>

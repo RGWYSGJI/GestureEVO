@@ -68,31 +68,6 @@
             android:layout_marginBottom="4dp"
             android:textAppearance="?attr/textAppearanceLabelMedium"
             android:textColor="?attr/colorPrimary" />
-          <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <com.google.android.material.textfield.TextInputLayout
-              android:id="@+id/searchLayout"
-              style="@style/LinkSettingsInput"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:layout_marginTop="8dp"
-              android:hint="@string/link_settings_search_hint"
-              app:boxCornerRadiusTopStart="16dp"
-              app:boxCornerRadiusTopEnd="16dp"
-              app:boxCornerRadiusBottomStart="16dp"
-              app:boxCornerRadiusBottomEnd="16dp"
-              app:endIconMode="clear_text"
-              app:startIconDrawable="@drawable/search_24px">
-              <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/searchInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="text"
-                android:imeOptions="actionSearch"
-                android:singleLine="true" />
-            </com.google.android.material.textfield.TextInputLayout>
-          </FrameLayout>
           <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rulesRecyclerView"
             android:layout_width="match_parent"
