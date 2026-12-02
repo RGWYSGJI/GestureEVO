@@ -268,8 +268,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/settings_card_spacing"
-                app:settingsCardExpandable="false"
-                app:settingsCardExpanded="true"
+                app:settingsCardExpandable="true"
+                app:settingsCardExpanded="false"
                 app:settingsCardSummary="@string/inspire_settings_link_distribution_summary"
                 app:settingsCardTitle="@string/inspire_settings_link_distribution_title">
                 <LinearLayout
