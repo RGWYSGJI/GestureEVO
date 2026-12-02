@@ -4,7 +4,6 @@ import android.app.ActivityOptions
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Matrix
@@ -192,12 +191,8 @@ class InspireContentActivity : AppCompatActivity() {
         WindowInsetsControllerCompat(window, window.decorView).apply {
             systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.statusBars())
             hide(WindowInsetsCompat.Type.navigationBars())
-            if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                hide(WindowInsetsCompat.Type.statusBars())
-            } else {
-                show(WindowInsetsCompat.Type.statusBars())
-            }
         }
     }
 
@@ -208,12 +203,11 @@ class InspireContentActivity : AppCompatActivity() {
         val initialPaddingBottom = inspireContentRoot.paddingBottom
 
         ViewCompat.setOnApplyWindowInsetsListener(inspireContentRoot) { view, insets ->
-            val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
+            val systemInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val cutoutInsets = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
             view.updatePadding(
                 left = initialPaddingLeft + systemInsets.left,
-                top = initialPaddingTop + systemInsets.top,
+                top = initialPaddingTop + cutoutInsets.top,
                 right = initialPaddingRight + systemInsets.right,
                 bottom = initialPaddingBottom + systemInsets.bottom
             )
