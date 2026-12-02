@@ -73,19 +73,17 @@ class SettingsSectionCard @JvmOverloads constructor(
             minimumHeight = 56f.dp2px.toInt()
             orientation = LinearLayout.HORIZONTAL
             setPadding(16f.dp2px.toInt(), 12f.dp2px.toInt(), 16f.dp2px.toInt(), 12f.dp2px.toInt())
-            isClickable = true
-            isFocusable = true
-            foreground = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground)).let {
-                val drawable = it.getDrawable(0)
-                it.recycle()
-                drawable
+            isClickable = expandable
+            isFocusable = expandable
+            if (expandable) {
+                foreground = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground)).let {
+                    val drawable = it.getDrawable(0)
+                    it.recycle()
+                    drawable
+                }
             }
             setOnClickListener {
-                if (expandable) {
-                    toggleExpanded()
-                } else {
-                    this@SettingsSectionCard.performClick()
-                }
+                if (expandable) toggleExpanded()
             }
         }
 
