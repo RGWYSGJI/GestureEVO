@@ -52,7 +52,7 @@ object LinkLauncher {
             return false
         }
         if (bypassRules) {
-            return launch(context, raw, "", false, side = side)
+            return launch(context, raw, null, side = side)
         }
         return openUrl(context, raw, sourcePackage, sourceText = text, side = side)
     }
@@ -87,30 +87,20 @@ object LinkLauncher {
             )
         )
 
+        val rule = (result as? LinkDispatchResult.Routed)?.rule
         val dispatched = when (result) {
-            is LinkDispatchResult.Routed ->
-                launch(
-                    context,
-                    result.url,
-                    result.rule.targetPackage,
-                    result.rule.excludeFromRecents,
-                    result.rule.component,
-                    side,
-                )
-
-            is LinkDispatchResult.Exempted -> launch(context, result.url, "", false, side = side)
-            is LinkDispatchResult.SystemDefault -> launch(context, result.url, "", false, side = side)
-            LinkDispatchResult.NoRule ->
-                // No rule owns this link, so behave like the built-in browser action.
-                launch(context, rawUrl, "", false, side = side)
-
+            is LinkDispatchResult.Routed -> launch(context, result.url, result.rule, side)
+            is LinkDispatchResult.Exempted -> launch(context, result.url, null, side)
+            is LinkDispatchResult.SystemDefault -> launch(context, result.url, null, side)
+            // No rule owns this link, so behave like the built-in browser action.
+            LinkDispatchResult.NoRule -> launch(context, rawUrl, null, side)
             LinkDispatchResult.Failed -> {
                 ToastHelper.showInUIThread(context, R.string.inspire_link_no_app)
                 false
             }
         }
 
-        if (dispatched) recordRuleHit(context, result)
+        if (dispatched && rule != null) recordHit(context, rule)
         return dispatched
     }
 
@@ -118,8 +108,7 @@ object LinkLauncher {
      * Bumps the matching rule's counters so the settings screen can show which rules actually
      * fire. Failures are ignored: a statistics write must never affect the launch result.
      */
-    private suspend fun recordRuleHit(context: Context, result: LinkDispatchResult) {
-        val rule = (result as? LinkDispatchResult.Routed)?.rule ?: return
+    private suspend fun recordHit(context: Context, rule: LinkDispatchRule) {
         try {
             LinkRuleRepository.updateRules(context) { current ->
                 current.map { if (it.id == rule.id) it.copy(hitCount = it.hitCount + 1,
@@ -135,59 +124,87 @@ object LinkLauncher {
     private suspend fun launch(
         context: Context,
         url: String,
-        targetPackage: String,
-        excludeFromRecents: Boolean,
-        component: String? = null,
+        rule: LinkDispatchRule?,
         side: String? = null,
     ): Boolean = withContext(Dispatchers.Main) {
-        val intent = buildLaunchIntent(url, targetPackage, excludeFromRecents, component)
-            ?: run {
-                ToastHelper.showInUIThread(context, R.string.inspire_link_no_app)
-                return@withContext false
-            }
+        val intent = buildViewIntent(rule, url) ?: run {
+            ToastHelper.showInUIThread(context, R.string.inspire_link_no_app)
+            return@withContext false
+        }
 
         val smallWindow = context.settingsStore.readKey(KEY_LINK_OPEN_IN_SMALL_WINDOW, false)
         val launchSide = side ?: TriggerSide.peek()
         val anchor = if (side == null) TriggerSide.peekLocation()?.let {
             TriggerSide.Point(it.x, it.screenWidth, it.y, it.screenHeight)
         } else null
-        suspend fun open(target: Intent): Boolean {
-            val action = GestureActionLink(
-                actionType = GestureActionType.OTHER_LINK,
-                isFreeform = smallWindow,
-            ).apply {
-                // Serialize the whole Intent: component, extras and task flags must survive.
-                addParams("uri", target.toUri(Intent.URI_INTENT_SCHEME))
-                addParams("pkg", target.`package` ?: target.component?.packageName.orEmpty())
-            }
-            return ActionProxy(context, action.buildLink()).executeLink(anchor = anchor, side = launchSide)
-        }
-        if (open(intent)) return@withContext true
+        launchWithFallback(context, intent, rule, smallWindow, launchSide, anchor)
+    }
+
+    private fun buildViewIntent(rule: LinkDispatchRule?, url: String): Intent? =
+        buildLaunchIntent(
+            url = url,
+            targetPackage = rule?.targetPackage.orEmpty(),
+            excludeFromRecents = rule?.excludeFromRecents ?: false,
+            component = rule?.component,
+        )
+
+    /**
+     * Tries the pinned intent, then the same link without its component, then the system
+     * handler. The order matters: a stale component must not prevent the plain link from
+     * reaching the app that still supports it.
+     */
+    private suspend fun launchWithFallback(
+        context: Context,
+        intent: Intent,
+        rule: LinkDispatchRule?,
+        smallWindow: Boolean,
+        launchSide: String?,
+        anchor: TriggerSide.Point?,
+    ): Boolean {
+        if (openWithActionProxy(context, intent, smallWindow, anchor, launchSide)) return true
         AppLogger.event(
             LogModule.ACTION,
             "link_target_unavailable",
             LogLevel.WARN,
-            fields = mapOf("package" to targetPackage)
+            fields = mapOf("package" to rule?.targetPackage.orEmpty())
         )
 
         // A component-pinned launch that failed may still work through the plain link.
         if (intent.component != null) {
             val unpinned = Intent(intent).apply { this.component = null }
-            if (open(unpinned)) return@withContext true
+            if (openWithActionProxy(context, unpinned, smallWindow, anchor, launchSide)) return true
         }
 
         // Fall back to any app that can handle the link, including the system chooser.
         val fallback = Intent(Intent.ACTION_VIEW).apply {
             data = intent.data
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (excludeFromRecents) addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+            if (rule?.excludeFromRecents == true) {
+                addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+            }
         }
-        if (open(fallback)) {
-            return@withContext true
-        }
+        if (openWithActionProxy(context, fallback, smallWindow, anchor, launchSide)) return true
 
         ToastHelper.showInUIThread(context, R.string.inspire_link_no_app)
-        false
+        return false
+    }
+
+    private suspend fun openWithActionProxy(
+        context: Context,
+        target: Intent,
+        smallWindow: Boolean,
+        anchor: TriggerSide.Point?,
+        launchSide: String?,
+    ): Boolean {
+        val action = GestureActionLink(
+            actionType = GestureActionType.OTHER_LINK,
+            isFreeform = smallWindow,
+        ).apply {
+            // Serialize the whole Intent: component, extras and task flags must survive.
+            addParams("uri", target.toUri(Intent.URI_INTENT_SCHEME))
+            addParams("pkg", target.`package` ?: target.component?.packageName.orEmpty())
+        }
+        return ActionProxy(context, action.buildLink()).executeLink(anchor = anchor, side = launchSide)
     }
 
     /** 分发规则触发时的打开方式：true=小窗，false=全屏（默认）。 */
