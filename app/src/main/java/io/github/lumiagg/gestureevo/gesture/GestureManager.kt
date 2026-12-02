@@ -34,7 +34,7 @@ import io.github.lumiagg.gestureevo.pointer.PointerFloating
 import io.github.lumiagg.gestureevo.screen_search.ScreenSearchFloating
 import io.github.lumiagg.gestureevo.search.AutomatePerformer
 import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_DISABLE_ALL_WHEEL_VIBRATE
-import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_MAIN_SHOW_VIBRATE
+// import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_MAIN_SHOW_VIBRATE
 import io.github.lumiagg.gestureevo.pointer.radar.LinkRadarPreferences
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexFloating
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexWhitelist
