@@ -40,7 +40,7 @@
         android:id="@+id/rulesCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:settingsCardExpanded="false"
+        app:settingsCardExpanded="true"
         app:settingsCardSummary="@string/link_settings_drag_hint"
         app:settingsCardTitle="@string/link_rule_title">
         <LinearLayout
