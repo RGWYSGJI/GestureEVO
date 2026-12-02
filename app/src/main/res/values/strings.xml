@@ -302,8 +302,10 @@
     <string name="acc_action_select_lock_screen">锁屏</string>
     <string name="acc_action_select_power_dialog">电源菜单</string>
     <string name="search_engine_settings_title">搜索</string>
-    <string name="search_engine_settings_display_title">显示设置</string>
-    <string name="search_engine_settings_display_description">分别设置搜索引擎排版</string>
+    <string name="search_engine_settings_engine_layout_title">搜索引擎排版</string>
+    <string name="search_engine_settings_engine_layout_summary">分别设置搜索页、屏幕内容识别和分享与拖放的引擎排列</string>
+    <string name="search_engine_settings_search_page_display_title">搜索页显示</string>
+    <string name="search_engine_settings_search_page_display_summary">仅影响搜索页，不影响屏幕内容识别和分享与拖放</string>
     <string name="search_engine_layout_scope_search">搜索页</string>
     <string name="search_engine_layout_scope_inspire">屏幕内容识别</string>
     <string name="search_engine_layout_scope_drop">分享与拖放</string>

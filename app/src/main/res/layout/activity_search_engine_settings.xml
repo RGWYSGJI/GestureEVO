@@ -59,8 +59,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/settings_card_spacing"
                 app:cardCornerRadius="@dimen/settings_card_corner_radius"
-                app:settingsCardTitle="@string/search_engine_settings_display_title"
-                app:settingsCardSummary="@string/search_engine_settings_display_description"
+                app:settingsCardTitle="@string/search_engine_settings_engine_layout_title"
+                app:settingsCardSummary="@string/search_engine_settings_engine_layout_summary"
                 app:settingsCardExpanded="false"
             >
                 <LinearLayout
@@ -75,7 +75,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
-                        android:text="@string/search_engine_settings_display_title"
+                        android:text="@string/search_engine_settings_engine_layout_title"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -273,6 +273,34 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
                     </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
+                </LinearLayout>
+            </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
+            <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
+                android:id="@+id/searchPageDisplayCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/settings_card_spacing"
+                app:cardCornerRadius="@dimen/settings_card_corner_radius"
+                app:settingsCardTitle="@string/search_engine_settings_search_page_display_title"
+                app:settingsCardSummary="@string/search_engine_settings_search_page_display_summary"
+                app:settingsCardExpanded="false"
+            >
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="12dp"
+                >
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:text="@string/search_engine_settings_search_page_display_title"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
                     <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
