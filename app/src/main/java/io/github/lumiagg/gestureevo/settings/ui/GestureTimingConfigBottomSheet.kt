@@ -34,10 +34,9 @@ class GestureTimingConfigBottomSheet(
     }
 
     private fun initBottomSheet() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
-        binding = BottomSheetGestureTimingConfigBinding.inflate(LayoutInflater.from(themedContext))
+        binding = BottomSheetGestureTimingConfigBinding.inflate(LayoutInflater.from(activity))
         bottomSheetDialog =
-            BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+            createSettingsBottomSheet(activity)
         bottomSheetDialog.setContentView(binding.root)
         bottomSheetDialog.setCanceledOnTouchOutside(false)
 

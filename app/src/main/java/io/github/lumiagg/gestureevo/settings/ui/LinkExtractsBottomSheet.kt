@@ -17,7 +17,6 @@ import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.BottomSheetLinkExtractsBinding
 import io.github.lumiagg.gestureevo.link.LinkExtractPattern
 import io.github.lumiagg.gestureevo.link.LinkRuleRepository
-import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -38,9 +37,8 @@ class LinkExtractsBottomSheet(
     private val patterns = mutableListOf<LinkExtractPattern>()
 
     fun show() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
-        dialog = BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
-        binding = BottomSheetLinkExtractsBinding.inflate(LayoutInflater.from(themedContext))
+        dialog = createSettingsBottomSheet(activity)
+        binding = BottomSheetLinkExtractsBinding.inflate(LayoutInflater.from(activity))
         dialog.setContentView(binding.root)
         dialog.prepareSettingsSheet(binding.root)
 
@@ -104,11 +102,10 @@ class LinkExtractsBottomSheet(
     }
 
     private fun showEditor(original: LinkExtractPattern?) {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
-        val form = LinkSettingsForm(themedContext)
+        val form = LinkSettingsForm(activity)
         val nameField = form.field(R.string.link_extract_name_hint, original?.name.orEmpty())
         val patternField = form.field(R.string.link_extract_pattern_hint, original?.pattern.orEmpty(), multiline = true)
-        val editor = MaterialAlertDialogBuilder(themedContext)
+        val editor = MaterialAlertDialogBuilder(activity)
             .setTitle(if (original == null) R.string.link_extract_add else R.string.link_extract_title)
             .setView(form)
             .setPositiveButton(R.string.link_rule_save, null)

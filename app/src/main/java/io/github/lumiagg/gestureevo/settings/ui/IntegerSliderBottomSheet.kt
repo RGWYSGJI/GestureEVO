@@ -42,11 +42,10 @@ class IntegerSliderBottomSheet(
     }
 
     private fun initBottomSheet() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
         binding =
-            BottomSheetIntegerSliderBinding.inflate(LayoutInflater.from(themedContext))
+            BottomSheetIntegerSliderBinding.inflate(LayoutInflater.from(activity))
         bottomSheetDialog =
-            BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+            createSettingsBottomSheet(activity)
         bottomSheetDialog.setContentView(binding.root)
 
         binding.titleText.setText(titleRes)

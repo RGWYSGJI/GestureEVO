@@ -14,7 +14,6 @@ import io.github.lumiagg.gestureevo.link.LinkDispatchRule
 import io.github.lumiagg.gestureevo.link.LinkMatchType
 import io.github.lumiagg.gestureevo.link.LinkResolveStrategy
 import io.github.lumiagg.gestureevo.link.LinkRuleRepository
-import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.app.appDisplayNameFromDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -41,9 +40,8 @@ class LinkRuleEditBottomSheet(
         original?.resolveStrategy ?: LinkResolveStrategy.NONE
 
     fun show() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
-        dialog = BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
-        binding = BottomSheetEditLinkRuleBinding.inflate(LayoutInflater.from(themedContext))
+        dialog = createSettingsBottomSheet(activity)
+        binding = BottomSheetEditLinkRuleBinding.inflate(LayoutInflater.from(activity))
         dialog.setContentView(binding.root)
         dialog.prepareSettingsSheet(binding.root)
 

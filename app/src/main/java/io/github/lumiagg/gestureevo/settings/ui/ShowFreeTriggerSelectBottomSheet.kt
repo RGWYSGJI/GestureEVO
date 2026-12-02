@@ -34,9 +34,8 @@ fun showFreeTriggerSelectBottomSheet(
     currentSelectedMirror: Boolean = false,
     onSelect: (String, Boolean) -> Unit
 ) {
-    val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
     val bottomSheetDialog =
-        BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+        createSettingsBottomSheet(activity)
 
     bottomSheetDialog.setContentView(R.layout.action_items_tag_select_bottomsheet)
     bottomSheetDialog.findViewById<TextView>(R.id.title)?.text = title

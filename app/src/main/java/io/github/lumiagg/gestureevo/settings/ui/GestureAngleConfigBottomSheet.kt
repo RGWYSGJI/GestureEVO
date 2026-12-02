@@ -187,9 +187,8 @@ class GestureAngleConfigBottomSheet(
     }
 
     private fun initBottomSheet() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
         bottomSheetDialog =
-            BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+            createSettingsBottomSheet(activity)
         bottomSheetDialog.setContentView(R.layout.bottom_sheet_gesture_angle_config)
         bottomSheetDialog.setCanceledOnTouchOutside(false)
 

@@ -26,9 +26,8 @@ fun showPieGroupSelectBottomSheet(
     currentSelectedTag: String,
     onSelect: (String) -> Unit
 ) {
-    val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
     val bottomSheetDialog =
-        BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+        createSettingsBottomSheet(activity)
 
     bottomSheetDialog.setContentView(R.layout.action_items_tag_select_bottomsheet)
 

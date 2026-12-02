@@ -71,9 +71,8 @@ class ActivitySelectBottomSheet(
     }
 
     private fun initBottomSheet() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
         bottomSheetDialog =
-            BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+            createSettingsBottomSheet(activity)
         bottomSheetDialog.setContentView(R.layout.app_select_bottomsheet)
         bottomSheetDialog.findViewById<TextView>(R.id.selectionTitle)?.setText(R.string.se_jump_activity_select_activity)
         bottomSheetDialog.setCanceledOnTouchOutside(false)

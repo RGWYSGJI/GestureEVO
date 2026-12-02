@@ -14,7 +14,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.BottomSheetImportSelectionBinding
 import io.github.lumiagg.gestureevo.databinding.ItemImportSelectionBinding
-import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.icon.bindAppIcon
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -30,11 +29,10 @@ internal fun <T> showImportSelectionBottomSheet(
     onCancelled: () -> Unit = {},
     onImport: (List<T>) -> Unit,
 ) {
-    val context = DynamicColorUtils.dynamicThemedContext(activity)
     val scope = CoroutineScope(activity.lifecycleScope.coroutineContext +
         SupervisorJob(activity.lifecycleScope.coroutineContext[Job]))
-    val binding = BottomSheetImportSelectionBinding.inflate(LayoutInflater.from(context))
-    val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+    val binding = BottomSheetImportSelectionBinding.inflate(LayoutInflater.from(activity))
+    val dialog = createSettingsBottomSheet(activity)
     val selection = ImportSelection(options)
     binding.title.text = title
     binding.description.text = description
@@ -42,7 +40,7 @@ internal fun <T> showImportSelectionBottomSheet(
     binding.emptyView.isVisible = options.isEmpty()
 
     fun updateSummary() {
-        binding.selectionSummary.text = context.resources.getQuantityString(
+        binding.selectionSummary.text = activity.resources.getQuantityString(
             R.plurals.import_selection_count, selection.count, selection.count)
         binding.importButton.isEnabled = selection.count > 0
         binding.selectAllButton.isEnabled = selection.options.isNotEmpty()
@@ -65,7 +63,7 @@ internal fun <T> showImportSelectionBottomSheet(
                 appIcon.bindAppIcon(scope, option.packageName, option.iconPath)
                 selectedCheck.isChecked = selection.isSelected(position)
                 root.isActivated = selection.isSelected(position)
-                ViewCompat.setStateDescription(root, context.getString(
+                ViewCompat.setStateDescription(root, activity.getString(
                     if (selection.isSelected(position)) R.string.import_selection_selected else R.string.import_selection_not_selected))
                 root.setOnClickListener {
                     val selected = selection.toggle(position)
@@ -82,7 +80,7 @@ internal fun <T> showImportSelectionBottomSheet(
             super.onViewRecycled(holder)
         }
     }
-    binding.recyclerView.layoutManager = LinearLayoutManager(context)
+    binding.recyclerView.layoutManager = LinearLayoutManager(activity)
     binding.recyclerView.adapter = adapter
     binding.selectAllButton.setOnClickListener {
         val selected = !selection.allSelected

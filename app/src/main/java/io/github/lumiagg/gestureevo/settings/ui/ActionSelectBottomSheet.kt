@@ -38,9 +38,8 @@ internal fun showActionSelectBottomSheet(
     allowNone: Boolean = true,
     onSelected: (ActionChoice) -> Unit
 ) {
-    val context = DynamicColorUtils.dynamicThemedContext(activity)
-    val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
-    val binding = BottomSheetActionSelectBinding.inflate(android.view.LayoutInflater.from(context))
+    val dialog = createSettingsBottomSheet(activity)
+    val binding = BottomSheetActionSelectBinding.inflate(android.view.LayoutInflater.from(activity))
     dialog.setContentView(binding.root)
     val observer = object : DefaultLifecycleObserver {
         override fun onDestroy(owner: LifecycleOwner) = dialog.dismiss()
@@ -58,7 +57,7 @@ internal fun showActionSelectBottomSheet(
                     it.type.name.contains(query, true) || activity.getString(category).contains(query, true)
             }
             if (visible.isEmpty()) return@forEach
-            binding.actionCategories.addView(TextView(context).apply {
+            binding.actionCategories.addView(TextView(activity).apply {
                 ViewCompat.setAccessibilityHeading(this, true)
                 text = activity.getString(category)
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge)
@@ -68,7 +67,7 @@ internal fun showActionSelectBottomSheet(
             visible.forEach { choice ->
                 count++
                 val selected = choice.matches(current)
-                val row = LinearLayout(context).apply {
+                val row = LinearLayout(activity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                     minimumHeight = dp(64)
@@ -79,24 +78,24 @@ internal fun showActionSelectBottomSheet(
                     isSelected = selected
                     setOnClickListener { dialog.dismiss(); onSelected(choice) }
                 }
-                row.addView(ImageView(context).apply {
+                row.addView(ImageView(activity).apply {
                     setImageResource(choice.iconRes())
                     imageTintList = ColorStateList.valueOf(DynamicColorUtils.primaryColor)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(16) })
-                val text = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-                text.addView(TextView(context).apply {
+                val text = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+                text.addView(TextView(activity).apply {
                     this.text = choice.label(activity)
                     setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
                     setTextColor(DynamicColorUtils.onSurfaceColor)
                 })
-                text.addView(TextView(context).apply {
+                text.addView(TextView(activity).apply {
                     setText(if (choice.parameters == null) R.string.action_requires_config else R.string.action_ready)
                     setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
                     setTextColor(DynamicColorUtils.onSurfaceVariantColor)
                 })
                 row.addView(text, LinearLayout.LayoutParams(0, -2, 1f))
-                if (selected) row.addView(ImageView(context).apply {
+                if (selected) row.addView(ImageView(activity).apply {
                     setImageResource(R.drawable.baseline_check_24)
                     imageTintList = ColorStateList.valueOf(DynamicColorUtils.primaryColor)
                     contentDescription = activity.getString(R.string.action_selected)

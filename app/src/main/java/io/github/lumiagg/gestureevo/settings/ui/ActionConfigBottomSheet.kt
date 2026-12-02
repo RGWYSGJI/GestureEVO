@@ -47,9 +47,8 @@ fun showActionConfigBottomSheet(
     configUpdateCallback: () -> Unit,
     onSliderStateChanged: ((key: String, value: Float, isTouching: Boolean) -> Unit)? = null
 ) {
-    val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
     val bottomSheetDialog =
-        BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+        createSettingsBottomSheet(activity)
     val binding = ActionConfigBottomsheetBinding.inflate(activity.layoutInflater)
     bottomSheetDialog.setContentView(binding.root)
 

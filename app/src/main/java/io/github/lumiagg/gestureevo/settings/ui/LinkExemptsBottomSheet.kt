@@ -19,7 +19,6 @@ import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.BottomSheetLinkExemptsBinding
 import io.github.lumiagg.gestureevo.link.LinkExemptDomain
 import io.github.lumiagg.gestureevo.link.LinkRuleRepository
-import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.app.appDisplayNameFromDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -43,9 +42,8 @@ class LinkExemptsBottomSheet(
     private val appNameCache = mutableMapOf<String, String>()
 
     fun show() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
-        dialog = BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
-        binding = BottomSheetLinkExemptsBinding.inflate(LayoutInflater.from(themedContext))
+        dialog = createSettingsBottomSheet(activity)
+        binding = BottomSheetLinkExemptsBinding.inflate(LayoutInflater.from(activity))
         dialog.setContentView(binding.root)
         dialog.prepareSettingsSheet(binding.root)
 
@@ -113,11 +111,10 @@ class LinkExemptsBottomSheet(
     }
 
     private fun showAddDialog() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
-        val form = LinkSettingsForm(themedContext)
+        val form = LinkSettingsForm(activity)
         val domainField = form.field(R.string.link_rule_exempt_domain_hint)
         domainField.editText?.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-        val editor = MaterialAlertDialogBuilder(themedContext)
+        val editor = MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.link_rule_exempt_add)
             .setView(form)
             .setPositiveButton(R.string.link_rule_save, null)

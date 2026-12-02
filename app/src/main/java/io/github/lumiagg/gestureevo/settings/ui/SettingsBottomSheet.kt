@@ -1,12 +1,18 @@
 package io.github.lumiagg.gestureevo.settings.ui
 
+import android.app.Activity
 import android.view.View
 import android.view.WindowManager
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
+
+/** Creates a settings bottom sheet with the Activity theme so AppCompat/Material attributes resolve. */
+internal fun createSettingsBottomSheet(activity: Activity): BottomSheetDialog =
+    BottomSheetDialog(activity, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
 
 /** Shared settings panels: expanded height, theme surface and navigation-bar clearance. */
 internal fun BottomSheetDialog.prepareSettingsSheet(content: View) {

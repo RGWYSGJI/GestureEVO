@@ -89,9 +89,8 @@ class GestureTypeSelectBottomSheet(
     }
 
     private fun initBottomSheet() {
-        val themedContext = DynamicColorUtils.dynamicThemedContext(activity)
         bottomSheetDialog =
-            BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+            createSettingsBottomSheet(activity)
         bottomSheetDialog.setContentView(R.layout.bottom_sheet_select_gesture_type)
         bottomSheetDialog.setCanceledOnTouchOutside(false)
 
