@@ -30,11 +30,14 @@ object LinkRuleRepository {
         if (json.isEmpty()) return emptyList()
         return MoshiUtils.toModel<List<LinkDispatchRule>>(json).orEmpty()
             .sortedBy { it.priority }
+            .normalizePriorities()
     }
 
     suspend fun updateRules(context: Context, update: (List<LinkDispatchRule>) -> List<LinkDispatchRule>) {
         migrateLegacyDomains(context)
-        context.settingsStore.updateLinkList<LinkDispatchRule>(KEY_RULES) { update(it.sortedBy(LinkDispatchRule::priority)) }
+        context.settingsStore.updateLinkList<LinkDispatchRule>(KEY_RULES) {
+            update(it.sortedBy(LinkDispatchRule::priority)).normalizePriorities()
+        }
     }
 
     suspend fun updateExtractPatterns(context: Context, update: (List<LinkExtractPattern>) -> List<LinkExtractPattern>) {
@@ -59,15 +62,23 @@ object LinkRuleRepository {
         seedBuiltinExtractsIfNeeded(context)
         var result = LinkImportResult(0, 0, 0)
         context.settingsStore.edit { prefs ->
-            val (merged, added) = LinkConfigCodec.merge(prefs.readLinkList(KEY_RULES),
+            val (merged, added) = LinkConfigCodec.merge(
+                prefs.readLinkList<LinkDispatchRule>(KEY_RULES).sortedBy { it.priority },
                 prefs.readLinkList(KEY_EXEMPTS), prefs.readLinkList(KEY_EXTRACTS), incoming)
-            prefs[stringPreferencesKey(KEY_RULES)] = MoshiUtils.toJson(merged.rules)
+            prefs[stringPreferencesKey(KEY_RULES)] = MoshiUtils.toJson(merged.rules.normalizePriorities())
             prefs[stringPreferencesKey(KEY_EXEMPTS)] = MoshiUtils.toJson(merged.exempts)
             prefs[stringPreferencesKey(KEY_EXTRACTS)] = MoshiUtils.toJson(merged.extracts)
             result = added
         }
         return result
     }
+
+    /**
+     * Renumbers priority from list order so every write path persists the same
+     * "list order = priority" invariant. The order itself is never changed.
+     */
+    private fun List<LinkDispatchRule>.normalizePriorities(): List<LinkDispatchRule> =
+        mapIndexed { index, rule -> rule.copy(priority = index) }
 
     private suspend fun migrateLegacyDomains(context: Context) {
         if (context.settingsStore.readKey(KEY_LEGACY_MIGRATED, false)) return
