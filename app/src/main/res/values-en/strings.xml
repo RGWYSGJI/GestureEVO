@@ -956,6 +956,8 @@
     <string name="link_selection_delete_confirm">Delete the %1$d selected rules?</string>
     <string name="link_settings_summary">Rule matching, tools, backup and link radar</string>
     <string name="link_settings_radar_title">Link radar</string>
+    <string name="link_settings_tools_title">Tools</string>
+    <string name="link_settings_tools_summary">Rule templates, domain exemptions and text extraction</string>
     <string name="link_settings_radar_enabled_title">Enable link radar</string>
     <string name="link_settings_radar_enabled_desc">Highlight the nearest link and show an open-with capsule; tap the pointer or release to dispatch via rules</string>
     <string name="link_settings_open_mode_title">Open mode</string>

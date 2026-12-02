@@ -1047,6 +1047,8 @@
     <string name="link_selection_delete_confirm">删除选中的 %1$d 条规则？</string>
     <string name="link_settings_summary">规则匹配、工具、备份与链接雷达</string>
     <string name="link_settings_radar_title">链接雷达</string>
+    <string name="link_settings_tools_title">工具</string>
+    <string name="link_settings_tools_summary">规则模板、域名豁免与文本提取</string>
     <string name="link_settings_radar_enabled_title">启用链接雷达</string>
     <string name="link_settings_radar_enabled_desc">指针靠近屏幕链接时高亮并显示打开气泡，指针点击或松手按规则跳转</string>
     <string name="link_settings_open_mode_title">打开方式</string>
