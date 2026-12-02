@@ -612,7 +612,7 @@ class BigBangView : ViewGroup, NestedScrollingChild {
         target.setAppIcon(
             null,
             R.drawable.ic_baseline_insert_link_24,
-            contentInset = 6.dp2px.toInt(),
+            contentInset = 7.dp2px.toInt(),
         )
         measureFunctionRow()
         val scope = findViewTreeLifecycleOwner()?.lifecycleScope ?: return
@@ -624,7 +624,7 @@ class BigBangView : ViewGroup, NestedScrollingChild {
                 target.setAppIcon(
                     preview?.icon,
                     R.drawable.ic_baseline_insert_link_24,
-                    contentInset = 6.dp2px.toInt(),
+                    contentInset = 7.dp2px.toInt(),
                 )
                 measureFunctionRow()
             } catch (cancelled: CancellationException) {
