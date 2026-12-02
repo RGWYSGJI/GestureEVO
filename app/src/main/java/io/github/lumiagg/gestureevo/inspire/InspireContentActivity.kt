@@ -4,7 +4,6 @@ import android.app.ActivityOptions
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Matrix
@@ -12,6 +11,7 @@ import android.util.Log
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.WindowManager
 import android.view.animation.PathInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -111,6 +111,12 @@ class InspireContentActivity : AppCompatActivity() {
         overridePendingTransition(R.anim.no_anim, R.anim.no_anim)
 
         setContentView(R.layout.activity_inspire_content)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
 
         initViews()
         initAppearanceConfig()
@@ -193,11 +199,7 @@ class InspireContentActivity : AppCompatActivity() {
             systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.navigationBars())
-            if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                hide(WindowInsetsCompat.Type.statusBars())
-            } else {
-                show(WindowInsetsCompat.Type.statusBars())
-            }
+            show(WindowInsetsCompat.Type.statusBars())
         }
     }
 
@@ -207,16 +209,21 @@ class InspireContentActivity : AppCompatActivity() {
         val initialPaddingRight = inspireContentRoot.paddingRight
         val initialPaddingBottom = inspireContentRoot.paddingBottom
 
+        val initialContentPaddingTop = inspireContentView.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(inspireContentRoot) { view, insets ->
-            val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
+            val systemInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val cutoutInsets = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            val insetLeft = maxOf(systemInsets.left, cutoutInsets.left)
+            val insetTop = maxOf(systemInsets.top, cutoutInsets.top)
+            val insetRight = maxOf(systemInsets.right, cutoutInsets.right)
+            val insetBottom = maxOf(systemInsets.bottom, cutoutInsets.bottom)
             view.updatePadding(
-                left = initialPaddingLeft + systemInsets.left,
-                top = initialPaddingTop + systemInsets.top,
-                right = initialPaddingRight + systemInsets.right,
-                bottom = initialPaddingBottom + systemInsets.bottom
+                left = initialPaddingLeft + insetLeft,
+                top = initialPaddingTop,
+                right = initialPaddingRight + insetRight,
+                bottom = initialPaddingBottom + insetBottom
             )
+            inspireContentView.updatePadding(top = initialContentPaddingTop + insetTop)
             insets
         }
         ViewCompat.requestApplyInsets(inspireContentRoot)
