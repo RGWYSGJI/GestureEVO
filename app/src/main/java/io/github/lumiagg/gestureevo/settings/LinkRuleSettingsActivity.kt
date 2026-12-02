@@ -315,7 +315,16 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
                         .mapIndexed { index, rule -> rule.copy(priority = index) }
                 }
             }
-            reload()
+            // The adapter already shows the dragged order. Reloading here would rebind every
+            // row and briefly replace each app icon with its placeholder, which looked like a
+            // flicker while dropping a rule.
+            val reordered = order.mapIndexedNotNull { index, id ->
+                allRules.firstOrNull { it.id == id }?.copy(priority = index)
+            } + allRules.filterNot { it.id in order }
+            allRules.clear()
+            allRules.addAll(reordered)
+            filteredRules = reordered
+            adapter.updatePriorities(reordered)
         }
     }
 
@@ -432,6 +441,14 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
             val moved = items.removeAt(from)
             items.add(to, moved)
             notifyItemMoved(from, to)
+        }
+
+        /** Replaces rule snapshots after a drag without rebinding rows or reloading icons. */
+        fun updatePriorities(rules: List<LinkDispatchRule>) {
+            val byId = rules.associateBy { it.id }
+            for (index in items.indices) {
+                byId[items[index].id]?.let { items[index] = it }
+            }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
