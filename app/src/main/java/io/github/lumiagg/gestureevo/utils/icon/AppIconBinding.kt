@@ -16,9 +16,10 @@ internal fun RoundImageTextView.setAppIcon(
     icon: Drawable?,
     placeholder: Int = R.drawable.baseline_image_24,
     contentInset: Int = 0,
+    placeholderInset: Int? = null,
 ) {
     if (icon == null) {
-        val inset = contentInset.takeIf { it > 0 } ?: 6.dp2px.toInt()
+        val inset = placeholderInset ?: contentInset.takeIf { it > 0 } ?: 6.dp2px.toInt()
         setImageWithBackplate(placeholder, iconInset = inset)
     } else {
         val drawable = if (contentInset > 0) {
@@ -36,9 +37,10 @@ internal fun RoundImageTextView.bindAppIcon(
     packageName: String,
     iconPath: String = "",
     contentInset: Int = 0,
+    placeholderInset: Int? = null,
 ) {
     (getTag(R.id.app_icon_binding_job) as? Job)?.cancel()
-    setAppIcon(null, contentInset = contentInset)
+    setAppIcon(null, contentInset = contentInset, placeholderInset = placeholderInset)
     if (packageName.isBlank()) { setTag(R.id.app_icon_binding_job, null); return }
     val job = scope.launch(Dispatchers.Main.immediate) {
         val icon = ioResult { IconHelper.getIconDrawable(context, packageName, iconPath) }.getOrNull()

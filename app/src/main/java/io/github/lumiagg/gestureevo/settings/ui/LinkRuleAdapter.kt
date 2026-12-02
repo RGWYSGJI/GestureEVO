@@ -166,7 +166,12 @@ internal class LinkRuleAdapter(
             rowBinding.ruleTarget.text = appLabel
             rowBinding.rulePattern.text = rule.pattern
             bindRuleStatus(rule)
-            rowBinding.appIcon.bindAppIcon(iconScope, rule.targetPackage, rule.iconPath.orEmpty())
+            rowBinding.appIcon.bindAppIcon(
+                iconScope,
+                rule.targetPackage,
+                rule.iconPath.orEmpty(),
+                placeholderInset = 0,
+            )
 
             rowBinding.enabledSwitch.contentDescription = context.getString(R.string.link_rule_enable_named, rule.name.ifBlank { rule.pattern })
             bindSelection(rule, selectionMode, selected, canReorder, onClick, onEnterSelection, onToggleSelection)
