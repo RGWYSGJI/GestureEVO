@@ -43,7 +43,9 @@ import io.github.lumiagg.gestureevo.utils.readKey
 import io.github.lumiagg.gestureevo.utils.saveKey
 import io.github.lumiagg.gestureevo.utils.settingsStore
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class InspireSettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityInspireSettingsBinding
@@ -148,7 +150,9 @@ class InspireSettingsActivity : AppCompatActivity() {
 
     private fun refreshLinkRuleSummary() {
         lifecycleScope.launch {
-            val rules = LinkRuleRepository.loadRules(this@InspireSettingsActivity)
+            val rules = withContext(Dispatchers.IO) {
+                LinkRuleRepository.loadRules(this@InspireSettingsActivity)
+            }
             binding.linkDistributionCard.setSummary(
                 getString(
                     R.string.inspire_settings_link_distribution_summary_count,
@@ -168,7 +172,6 @@ class InspireSettingsActivity : AppCompatActivity() {
         binding.linkDistributionCard.setOnClickListener {
             startActivity(Intent(this, LinkRuleSettingsActivity::class.java))
         }
-        refreshLinkRuleSummary()
         bindLinkRadarSwitch(binding.pointerLinkRadarSwitch)
 
         lifecycleScope.launch {
