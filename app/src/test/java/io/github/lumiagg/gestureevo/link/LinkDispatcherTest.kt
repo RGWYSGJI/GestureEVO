@@ -18,12 +18,12 @@ class LinkDispatcherTest {
         val resolver = LinkDispatchRule(pattern = "example.com", resolveShortLink = false,
             resolveStrategy = LinkResolveStrategy.REDISPATCH)
         val app = LinkDispatchRule(pattern = "example.com", targetPackage = "com.example")
-        assertEquals(app, LinkDispatcher.findRule("https://example.com/a", listOf(resolver, app)))
+        assertEquals(app, LinkRuleMatcher.findRule("https://example.com/a", listOf(resolver, app)))
     }
 
     @Test fun oversizedTemplateGroupDoesNotCrashDispatch() {
         val rule = LinkDispatchRule(template = "app://{999999999999999999999999}")
-        assertEquals("app://", LinkDispatcher.applyTemplate("https://example.com", rule))
+        assertEquals("app://", LinkTemplateRenderer.applyTemplate("https://example.com", rule))
     }
 
     private fun rule(
@@ -45,23 +45,23 @@ class LinkDispatcherTest {
     @Test
     fun containsMatchesBareDomainAndSubdomain() {
         val r = rule("example.com")
-        assertTrue(LinkDispatcher.matchRule("https://example.com/path", r))
-        assertTrue(LinkDispatcher.matchRule("https://www.example.com/path", r))
-        assertTrue(LinkDispatcher.matchRule("https://m.example.com/path", r))
+        assertTrue(LinkRuleMatcher.matchRule("https://example.com/path", r))
+        assertTrue(LinkRuleMatcher.matchRule("https://www.example.com/path", r))
+        assertTrue(LinkRuleMatcher.matchRule("https://m.example.com/path", r))
     }
 
     @Test
     fun containsDoesNotMatchUnrelatedDomain() {
         val r = rule("example.com")
-        assertFalse(LinkDispatcher.matchRule("https://notexample.com/path", r))
-        assertFalse(LinkDispatcher.matchRule("https://example.org/path", r))
+        assertFalse(LinkRuleMatcher.matchRule("https://notexample.com/path", r))
+        assertFalse(LinkRuleMatcher.matchRule("https://example.org/path", r))
     }
 
     @Test
     fun containsFallsBackToSubstringForNonDomainPatterns() {
         val r = rule("share?id=")
-        assertTrue(LinkDispatcher.matchRule("https://host/share?id=42", r))
-        assertFalse(LinkDispatcher.matchRule("https://host/other", r))
+        assertTrue(LinkRuleMatcher.matchRule("https://host/share?id=42", r))
+        assertFalse(LinkRuleMatcher.matchRule("https://host/other", r))
     }
 
     @Test
@@ -70,27 +70,27 @@ class LinkDispatcherTest {
             pattern = "https://shop\\.example\\.com/item/(\\d+)",
             matchType = LinkMatchType.REGEX
         )
-        assertTrue(LinkDispatcher.matchRule("https://shop.example.com/item/123", r))
-        assertFalse(LinkDispatcher.matchRule("https://shop.example.com/other/123", r))
+        assertTrue(LinkRuleMatcher.matchRule("https://shop.example.com/item/123", r))
+        assertFalse(LinkRuleMatcher.matchRule("https://shop.example.com/other/123", r))
     }
 
     @Test
     fun exactRequiresWholeUrl() {
         val r = rule("https://example.com/a", LinkMatchType.EXACT)
-        assertTrue(LinkDispatcher.matchRule("https://example.com/a", r))
-        assertTrue(LinkDispatcher.matchRule("HTTPS://EXAMPLE.COM/A", r))
-        assertFalse(LinkDispatcher.matchRule("https://example.com/a?x=1", r))
+        assertTrue(LinkRuleMatcher.matchRule("https://example.com/a", r))
+        assertTrue(LinkRuleMatcher.matchRule("HTTPS://EXAMPLE.COM/A", r))
+        assertFalse(LinkRuleMatcher.matchRule("https://example.com/a?x=1", r))
     }
 
     @Test
     fun blankPatternNeverMatches() {
-        assertFalse(LinkDispatcher.matchRule("https://example.com", rule("")))
+        assertFalse(LinkRuleMatcher.matchRule("https://example.com", rule("")))
     }
 
     @Test
     fun invalidRegexIsIgnoredInsteadOfCrashing() {
         val r = rule("[unclosed", LinkMatchType.REGEX)
-        assertFalse(LinkDispatcher.matchRule("https://example.com", r))
+        assertFalse(LinkRuleMatcher.matchRule("https://example.com", r))
     }
 
     @Test
@@ -102,7 +102,7 @@ class LinkDispatcherTest {
         )
         assertEquals(
             "exampleapp://item/987",
-            LinkDispatcher.applyTemplate("https://item.example.com/987", r)
+            LinkTemplateRenderer.applyTemplate("https://item.example.com/987", r)
         )
     }
 
@@ -110,22 +110,22 @@ class LinkDispatcherTest {
     fun templateWithoutMatchReturnsOriginalUrl() {
         val r = rule("nomatch/(\\d+)", LinkMatchType.REGEX, template = "app://$1")
         val url = "https://example.com/x"
-        assertEquals(url, LinkDispatcher.applyTemplate(url, r))
+        assertEquals(url, LinkTemplateRenderer.applyTemplate(url, r))
     }
 
     @Test
     fun blankTemplateLeavesUrlUntouched() {
         val url = "https://example.com/a"
-        assertEquals(url, LinkDispatcher.applyTemplate(url, rule("example.com")))
-        assertEquals(url, LinkDispatcher.applyTemplate(url, rule("example.com", template = "  ")))
+        assertEquals(url, LinkTemplateRenderer.applyTemplate(url, rule("example.com")))
+        assertEquals(url, LinkTemplateRenderer.applyTemplate(url, rule("example.com", template = "  ")))
     }
 
     @Test
     fun exemptMatchesDomainAndSubdomainOnly() {
         val exempts = listOf(LinkExemptDomain(domain = "bank.com"))
-        assertEquals("bank.com", LinkDispatcher.isExempt("https://bank.com/x", "", exempts))
-        assertEquals("bank.com", LinkDispatcher.isExempt("https://secure.bank.com/x", "", exempts))
-        assertNull(LinkDispatcher.isExempt("https://mybank.com/x", "", exempts))
+        assertEquals("bank.com", LinkRuleMatcher.isExempt("https://bank.com/x", "", exempts))
+        assertEquals("bank.com", LinkRuleMatcher.isExempt("https://secure.bank.com/x", "", exempts))
+        assertNull(LinkRuleMatcher.isExempt("https://mybank.com/x", "", exempts))
     }
 
     @Test
@@ -135,24 +135,24 @@ class LinkDispatcherTest {
         )
         assertEquals(
             "bank.com",
-            LinkDispatcher.isExempt("https://bank.com/x", "com.bank.app", exempts)
+            LinkRuleMatcher.isExempt("https://bank.com/x", "com.bank.app", exempts)
         )
         assertNull(
-            LinkDispatcher.isExempt("https://bank.com/x", "com.other.app", exempts)
+            LinkRuleMatcher.isExempt("https://bank.com/x", "com.other.app", exempts)
         )
     }
 
     @Test
     fun disabledExemptIsIgnored() {
         val exempts = listOf(LinkExemptDomain(domain = "bank.com", isEnabled = false))
-        assertNull(LinkDispatcher.isExempt("https://bank.com/x", "", exempts))
+        assertNull(LinkRuleMatcher.isExempt("https://bank.com/x", "", exempts))
     }
 
     @Test
     fun firstEnabledRuleWinsByPriority() {
         val catchAll = rule("com", pkg = "com.catch", priority = 10)
         val specific = rule("shop.example.com", pkg = "com.shop", priority = 0)
-        val found = LinkDispatcher.findRule(
+        val found = LinkRuleMatcher.findRule(
             "https://shop.example.com/item",
             listOf(catchAll, specific)
         )
@@ -163,7 +163,7 @@ class LinkDispatcherTest {
     fun disabledRuleIsSkipped() {
         val disabled = rule("example.com", pkg = "com.a", enabled = false, priority = 0)
         val fallback = rule("example.com", pkg = "com.b", priority = 1)
-        val found = LinkDispatcher.findRule(
+        val found = LinkRuleMatcher.findRule(
             "https://example.com/x",
             listOf(disabled, fallback)
         )
@@ -173,6 +173,6 @@ class LinkDispatcherTest {
     @Test
     fun ruleWithoutTargetAppIsSkipped() {
         val empty = rule("example.com", pkg = "", priority = 0)
-        assertNull(LinkDispatcher.findRule("https://example.com/x", listOf(empty)))
+        assertNull(LinkRuleMatcher.findRule("https://example.com/x", listOf(empty)))
     }
 }

@@ -36,7 +36,7 @@ class LinkRoutingRegressionTest {
         }
         try {
             val base = "http://127.0.0.1:${server.localPort}"
-            assertEquals("$base/final", LinkDispatcher.followRedirects("$base/short", LinkDispatcher::headRedirect))
+            assertEquals("$base/final", ShortLinkResolver.followRedirects("$base/short", ShortLinkResolver::headRedirect))
             assertEquals(listOf("HEAD /short HTTP/1.1", "HEAD /final HTTP/1.1"), requests.get(5, TimeUnit.SECONDS))
         } finally {
             server.close()
@@ -46,11 +46,11 @@ class LinkRoutingRegressionTest {
 
     @Test
     fun redirectLoopsFailuresAndOverlongChainsAreRejected() = runBlocking {
-        assertNull(LinkDispatcher.followRedirects("a") { if (it == "a") "b" else "a" })
-        assertNull(LinkDispatcher.followRedirects("a") { null })
-        assertNull(LinkDispatcher.followRedirects("0") { (it.toInt() + 1).toString() })
-        assertNull(LinkDispatcher.followRedirects("a") { it })
-        assertEquals("5", LinkDispatcher.followRedirects("0") {
+        assertNull(ShortLinkResolver.followRedirects("a") { if (it == "a") "b" else "a" })
+        assertNull(ShortLinkResolver.followRedirects("a") { null })
+        assertNull(ShortLinkResolver.followRedirects("0") { (it.toInt() + 1).toString() })
+        assertNull(ShortLinkResolver.followRedirects("a") { it })
+        assertEquals("5", ShortLinkResolver.followRedirects("0") {
             if (it == "5") it else (it.toInt() + 1).toString()
         })
     }
@@ -117,7 +117,7 @@ class LinkRoutingRegressionTest {
         )
         assertEquals(
             "app://item/42?original=https://example.com/item/42?q=\$1&extra=value\$1",
-            LinkDispatcher.applyTemplate("https://example.com/item/42?q=\$1", rule, listOf("value\$1"))
+            LinkTemplateRenderer.applyTemplate("https://example.com/item/42?q=\$1", rule, listOf("value\$1"))
         )
     }
 
@@ -126,7 +126,7 @@ class LinkRoutingRegressionTest {
         val rule = LinkDispatchRule(
             pattern = "(\\\$2)/(value)", matchType = LinkMatchType.REGEX, template = "app://\$1/\$2"
         )
-        assertEquals("app://\$2/value", LinkDispatcher.applyTemplate("\$2/value", rule))
+        assertEquals("app://\$2/value", LinkTemplateRenderer.applyTemplate("\$2/value", rule))
     }
 
     @Test
@@ -140,7 +140,7 @@ class LinkRoutingRegressionTest {
         val migrated = LinkRuleRepository.mergeLegacyDomains(listOf(existing), legacy)
         assertEquals(3, migrated.size)
         assertEquals(existing, migrated.first())
-        assertEquals("com.child", LinkDispatcher.findRule("https://shop.example.com/x", migrated)?.targetPackage)
+        assertEquals("com.child", LinkRuleMatcher.findRule("https://shop.example.com/x", migrated)?.targetPackage)
         assertEquals(migrated, LinkRuleRepository.mergeLegacyDomains(migrated, legacy))
     }
 }
