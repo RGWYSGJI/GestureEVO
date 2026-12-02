@@ -315,16 +315,7 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
                         .mapIndexed { index, rule -> rule.copy(priority = index) }
                 }
             }
-            // The adapter already shows the dragged order. Reloading here would rebind every
-            // row and briefly replace each app icon with its placeholder, which looked like a
-            // flicker while dropping a rule.
-            val reordered = order.mapIndexedNotNull { index, id ->
-                allRules.firstOrNull { it.id == id }?.copy(priority = index)
-            } + allRules.filterNot { it.id in order }
-            allRules.clear()
-            allRules.addAll(reordered)
-            filteredRules = reordered
-            adapter.updatePriorities(reordered)
+            reload()
         }
     }
 
@@ -432,7 +423,7 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
             val index = items.indexOfFirst { it.id == rule.id }
             if (index >= 0) {
                 items[index] = rule
-                notifyItemChanged(index, ToggleChanged)
+                notifyItemChanged(index)
             }
         }
 
@@ -441,14 +432,6 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
             val moved = items.removeAt(from)
             items.add(to, moved)
             notifyItemMoved(from, to)
-        }
-
-        /** Replaces rule snapshots after a drag without rebinding rows or reloading icons. */
-        fun updatePriorities(rules: List<LinkDispatchRule>) {
-            val byId = rules.associateBy { it.id }
-            for (index in items.indices) {
-                byId[items[index].id]?.let { items[index] = it }
-            }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
@@ -475,30 +458,20 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
         }
 
         private object SelectionChanged
-        private object ToggleChanged
 
         override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
-            if (payloads.isNotEmpty()) {
-                val rule = items[position]
-                if (payloads.any { it === ToggleChanged }) {
-                    holder.bindToggle(rule, onToggle)
-                    return
-                }
-                if (payloads.all { it === SelectionChanged }) {
-                    holder.bindSelection(rule, selectionMode, rule.id in selectedIds,
-                        canReorder, onClick, onEnterSelection, onToggleSelection)
-                    return
-                }
+            if (payloads.isNotEmpty() && payloads.all { it === SelectionChanged }) {
+                holder.bindSelection(items[position], selectionMode, items[position].id in selectedIds,
+                    canReorder, onClick, onEnterSelection, onToggleSelection)
+            } else {
+                onBindViewHolder(holder, position)
             }
-            onBindViewHolder(holder, position)
         }
 
         override fun getItemCount(): Int = items.size
 
         class Holder(private val rowBinding: ItemLinkRuleBinding) :
             RecyclerView.ViewHolder(rowBinding.root) {
-
-            private var boundIconKey: String? = null
 
             @SuppressLint("ClickableViewAccessibility")
             fun bind(
@@ -522,41 +495,6 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
                 } else appNames[rule.targetPackage] ?: rule.targetPackage
                 rowBinding.ruleTarget.text = appLabel
                 rowBinding.rulePattern.text = rule.pattern
-                bindRuleStatus(rule, onToggle)
-                val iconKey = rule.targetPackage + "|" + rule.iconPath.orEmpty()
-                if (boundIconKey != iconKey) {
-                    boundIconKey = iconKey
-                    rowBinding.appIcon.bindAppIcon(
-                        iconScope,
-                        rule.targetPackage,
-                        rule.iconPath.orEmpty(),
-                        contentInset = 6.dp2px.toInt(),
-                    )
-                }
-
-                bindSelection(rule, selectionMode, selected, canReorder, onClick, onEnterSelection, onToggleSelection)
-                rowBinding.dragHandle.setOnTouchListener { _, event ->
-                    if (event.actionMasked == MotionEvent.ACTION_DOWN && canReorder && !selectionMode) {
-                        onStartDrag(this)
-                    }
-                    false
-                }
-
-                // Rows opt out of the system long-press haptic: entering selection vibrates
-                // exactly once from startSelectionWith() instead of a system buzz plus a
-                // drag-start buzz.
-                rowBinding.root.isHapticFeedbackEnabled = false
-            }
-
-            fun bindToggle(rule: LinkDispatchRule, onToggle: (LinkDispatchRule, Boolean) -> Unit) {
-                bindRuleStatus(rule, onToggle)
-            }
-
-            private fun bindRuleStatus(
-                rule: LinkDispatchRule,
-                onToggle: (LinkDispatchRule, Boolean) -> Unit,
-            ) {
-                val context = rowBinding.root.context
                 val hitLabel = if (rule.hitCount > 0) {
                     context.getString(R.string.link_rule_hit_stats, rule.hitCount)
                 } else {
@@ -571,10 +509,21 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
                 rowBinding.ruleDetail.text = "$matchLabel · $status"
                 rowBinding.ruleIdentity.alpha = if (rule.isEnabled) 1f else 0.65f
                 rowBinding.rulePattern.alpha = if (rule.isEnabled) 1f else 0.65f
-                rowBinding.enabledSwitch.contentDescription = context.getString(
-                    R.string.link_rule_enable_named,
-                    rule.name.ifBlank { rule.pattern },
-                )
+                rowBinding.appIcon.bindAppIcon(iconScope, rule.targetPackage, rule.iconPath.orEmpty())
+
+                rowBinding.enabledSwitch.contentDescription = context.getString(R.string.link_rule_enable_named, rule.name.ifBlank { rule.pattern })
+                bindSelection(rule, selectionMode, selected, canReorder, onClick, onEnterSelection, onToggleSelection)
+                rowBinding.dragHandle.setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN && canReorder && !selectionMode) {
+                        onStartDrag(this)
+                    }
+                    false
+                }
+
+                // Rows opt out of the system long-press haptic: entering selection vibrates
+                // exactly once from startSelectionWith() instead of a system buzz plus a
+                // drag-start buzz.
+                rowBinding.root.isHapticFeedbackEnabled = false
                 rowBinding.enabledSwitch.setOnCheckedChangeListener(null)
                 rowBinding.enabledSwitch.isChecked = rule.isEnabled
                 rowBinding.enabledSwitch.setOnCheckedChangeListener { _, checked ->
