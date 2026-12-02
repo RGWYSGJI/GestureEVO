@@ -9,7 +9,7 @@ class BigBangConfig {
     val itemPaddingBottom = 0
     val mActionBarTopHeight = 22f.dp2px.toInt()
     val mActionBarBottomHeight = 52f.dp2px.toInt()
-    val bottomSpaceHeight = 15f.dp2px.toInt()
+    val bottomSpaceHeight = 10f.dp2px.toInt()
     val showSection = true
 
     var mLineSpace = 3f.dp2px.toInt()
