@@ -10,7 +10,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.BottomSheetImportSelectionBinding
 import io.github.lumiagg.gestureevo.databinding.ItemImportSelectionBinding

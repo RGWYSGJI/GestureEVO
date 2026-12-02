@@ -14,7 +14,6 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.BottomSheetActionSelectBinding
 import io.github.lumiagg.gestureevo.gesture.config.GestureActionType
