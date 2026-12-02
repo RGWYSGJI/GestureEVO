@@ -184,7 +184,6 @@ class InspireSettingsActivity : AppCompatActivity() {
                 settingsStore.saveKey(LinkLauncher.KEY_LINK_OPEN_IN_SMALL_WINDOW, isChecked)
             }
         }
-        bindLinkRadarSwitch(binding.pointerLinkRadarSwitch)
 
         lifecycleScope.launch {
             initializeViews()
