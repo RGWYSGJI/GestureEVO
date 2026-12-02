@@ -137,9 +137,9 @@ class QuickSearchActivity : AppCompatActivity() {
         get() = showBlur
     val searchCardBlurEnabled: Boolean
         get() = cardBackgroundBlurEnabled
-    internal fun onSearchViewportChanged() {
+    internal fun onSearchViewportChanged(imeOverlapInset: Int? = null) {
         if (::resultManager.isInitialized) {
-            resultManager.onAvailableSpaceChanged()
+            resultManager.onAvailableSpaceChanged(imeOverlapInset)
         }
     }
     private var keepBackgroundBlurOnEnter = false
