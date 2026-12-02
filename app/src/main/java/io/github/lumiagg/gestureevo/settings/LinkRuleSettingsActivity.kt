@@ -16,18 +16,13 @@ import io.github.lumiagg.gestureevo.databinding.ActivityLinkRuleSettingsBinding
 import io.github.lumiagg.gestureevo.link.LinkConfigTransfer
 import io.github.lumiagg.gestureevo.link.LinkDispatchRule
 import io.github.lumiagg.gestureevo.link.LinkRuleRepository
-import io.github.lumiagg.gestureevo.link.LinkLauncher
 import io.github.lumiagg.gestureevo.utils.dp2px
-import io.github.lumiagg.gestureevo.utils.readKey
-import io.github.lumiagg.gestureevo.utils.saveKey
-import io.github.lumiagg.gestureevo.utils.settingsStore
 import io.github.lumiagg.gestureevo.utils.VibratorUtils
 import io.github.lumiagg.gestureevo.settings.ui.LinkRuleAdapter
 import io.github.lumiagg.gestureevo.settings.ui.LinkExemptsBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.LinkExtractsBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.LinkTemplateImportBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.LinkRuleEditBottomSheet
-import io.github.lumiagg.gestureevo.settings.ui.bindLinkRadarSwitch
 import io.github.lumiagg.gestureevo.utils.app.appDisplayNameFromDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -77,27 +72,11 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
 
         setupRulesList()
         setupEntries()
-        setupRadarSwitch()
     }
 
     override fun onResume() {
         super.onResume()
         reload()
-    }
-
-    /** 链接雷达开关：雷达运行时读取同一 key。 */
-    private fun setupRadarSwitch() {
-        bindLinkRadarSwitch(binding.radarSwitch)
-        lifecycleScope.launch {
-            binding.smallWindowSwitch.isChecked = settingsStore.readKey(
-                LinkLauncher.KEY_LINK_OPEN_IN_SMALL_WINDOW, false
-            )
-        }
-        binding.smallWindowSwitch.setOnCheckedChangeListener { _, isChecked ->
-            lifecycleScope.launch {
-                settingsStore.saveKey(LinkLauncher.KEY_LINK_OPEN_IN_SMALL_WINDOW, isChecked)
-            }
-        }
     }
 
     private fun setupRulesList() {

@@ -268,12 +268,50 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/settings_card_spacing"
-                android:clickable="true"
-                android:focusable="true"
                 app:settingsCardExpandable="false"
-                app:settingsCardExpanded="false"
+                app:settingsCardExpanded="true"
                 app:settingsCardSummary="@string/inspire_settings_link_distribution_summary"
-                app:settingsCardTitle="@string/inspire_settings_link_distribution_title" />
+                app:settingsCardTitle="@string/inspire_settings_link_distribution_title">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="12dp">
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/link_settings_radar_enabled_desc"
+                        app:settingsRowTitle="@string/link_settings_radar_enabled_title">
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/linkRadarSwitch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="false" />
+                    </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/link_settings_small_window_desc"
+                        app:settingsRowTitle="@string/link_settings_small_window_title">
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/linkSmallWindowSwitch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="false" />
+                    </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
+                    <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
+                        android:id="@+id/linkRuleManageRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:settingsRowSummary="@string/inspire_settings_link_rule_manage_summary"
+                        app:settingsRowTitle="@string/inspire_settings_link_rule_manage_title" />
+                </LinearLayout>
+            </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
             <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
                 android:id="@+id/appSelectionCard"
                 android:layout_width="match_parent"

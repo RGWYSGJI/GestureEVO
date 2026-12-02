@@ -1055,12 +1055,8 @@
     <string name="link_settings_small_window_desc">分发规则触发时用 GEVO 小窗打开链接目标，关闭则全屏打开</string>
     <string name="link_settings_radar_desc">指针靠近屏幕上的链接时高亮并显示打开气泡，点击气泡按规则跳转</string>
     <string name="link_settings_title">链接直达设置</string>
-    <string name="link_settings_tools_title">工具</string>
-    <string name="link_settings_tools_summary">规则模板、域名豁免与链接提取</string>
     <string name="link_settings_templates_summary">一键添加常用站点的深链规则</string>
     <string name="link_settings_extracts_summary">从文本中找出链接的正则</string>
-    <string name="link_settings_backup_title">备份</string>
-    <string name="link_settings_backup_summary">通过剪贴板导入导出全部规则</string>
     <string name="link_settings_drag_hint">拖动手柄排序，长按规则多选；优先匹配靠前的规则</string>
     <string name="link_rule_hit_stats">命中 %1$d 次</string>
     <string name="link_rule_never_hit">从未命中</string>
@@ -1308,8 +1304,6 @@
     <string name="app_select_save_failed">应用设置保存失败，请重试</string>
     <string name="app_select_load_failed">无法加载应用列表，请重试</string>
     <string name="app_select_bulk_actions">批量操作（当前列表）</string>
-    <string name="link_settings_behavior_title">分发行为</string>
-    <string name="link_settings_behavior_summary">链接雷达与目标应用的打开方式</string>
     <string name="link_rules_summary">共 %1$d 条规则 · 已启用 %2$d 条</string>
     <string name="link_rule_reorder">拖动调整优先级</string>
     <string name="link_selection_close">退出多选</string>

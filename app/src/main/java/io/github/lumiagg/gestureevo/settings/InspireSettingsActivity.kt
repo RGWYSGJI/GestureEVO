@@ -23,6 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.lumiagg.gestureevo.settings.ui.bindLinkRadarSwitch
 import io.github.lumiagg.gestureevo.R
+import io.github.lumiagg.gestureevo.link.LinkLauncher
 import io.github.lumiagg.gestureevo.link.LinkRuleRepository
 import io.github.lumiagg.gestureevo.databinding.ActivityInspireSettingsBinding
 import io.github.lumiagg.gestureevo.db.APPModel
@@ -169,8 +170,19 @@ class InspireSettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupToolbar()
-        binding.linkDistributionCard.setOnClickListener {
+        binding.linkRuleManageRow.setOnClickListener {
             startActivity(Intent(this, LinkRuleSettingsActivity::class.java))
+        }
+        bindLinkRadarSwitch(binding.linkRadarSwitch)
+        lifecycleScope.launch {
+            binding.linkSmallWindowSwitch.isChecked = settingsStore.readKey(
+                LinkLauncher.KEY_LINK_OPEN_IN_SMALL_WINDOW, false
+            )
+        }
+        binding.linkSmallWindowSwitch.setOnCheckedChangeListener { _, isChecked ->
+            lifecycleScope.launch {
+                settingsStore.saveKey(LinkLauncher.KEY_LINK_OPEN_IN_SMALL_WINDOW, isChecked)
+            }
         }
         bindLinkRadarSwitch(binding.pointerLinkRadarSwitch)
 
