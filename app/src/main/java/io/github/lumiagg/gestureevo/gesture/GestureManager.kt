@@ -34,6 +34,7 @@ import io.github.lumiagg.gestureevo.pointer.PointerFloating
 import io.github.lumiagg.gestureevo.screen_search.ScreenSearchFloating
 import io.github.lumiagg.gestureevo.search.AutomatePerformer
 import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_DISABLE_ALL_WHEEL_VIBRATE
+import io.github.lumiagg.gestureevo.settings.ActionViewSettingsActivity.Companion.KEY_MAIN_SHOW_VIBRATE
 import io.github.lumiagg.gestureevo.pointer.radar.LinkRadarPreferences
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexFloating
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexWhitelist
@@ -369,8 +370,9 @@ class GestureManager(
                     val triggerConfig = triggerView.triggerConfig
                     val actionType = action?.firstStageAction ?: GestureActionType.SHOW_ACTION_VIEW
 
-                    // Wheel show vibration is handled by GestureMainFloating. Action triggers only
-                    // need the global disable switch.
+                    // Disabled: its result was unused. Wheel show vibration is handled by
+                    // GestureMainFloating; action triggers only need the global disable switch.
+                    // context.settingsStore.readKey(KEY_MAIN_SHOW_VIBRATE, true)
                     val disableAllWheelVibrate =
                         context.settingsStore.readKey(KEY_DISABLE_ALL_WHEEL_VIBRATE, false)
                     val isShowActionView = actionType == GestureActionType.SHOW_ACTION_VIEW
