@@ -61,13 +61,11 @@ internal class QuickSearchMotionController(
     private val handlesWindowInsets = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
     private val imeType = WindowInsetsCompat.Type.ime()
     private val safeAreaTypes =
-        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or imeType
     private var imeAnimation: WindowInsetsAnimationCompat? = null
-    private var animatedImeBottomInset: Int? = null
-    private var imeBottomInset = 0
-    private var systemBarBottomInset = 0
-    private var displayedImeBottomInset = 0
+    private var animatedBottomInset: Int? = null
     private val settleImeMotion = Runnable { finishImeMotion() }
+    private var layoutBottomInset = 0
     private val initialRootPaddingLeft = binding.root.paddingLeft
     private val initialRootPaddingTop = binding.root.paddingTop
     private val initialRootPaddingRight = binding.root.paddingRight
@@ -101,7 +99,7 @@ internal class QuickSearchMotionController(
                     if (animation.typeMask and imeType != 0) {
                         binding.root.removeCallbacks(settleImeMotion)
                         imeAnimation = animation
-                        animatedImeBottomInset = displayedImeBottomInset
+                        animatedBottomInset = null
                     }
                 }
 
@@ -121,7 +119,7 @@ internal class QuickSearchMotionController(
                     runningAnimations: MutableList<WindowInsetsAnimationCompat>
                 ): WindowInsetsCompat {
                     if (runningAnimations.any { it === imeAnimation }) {
-                        animatedImeBottomInset = insets.getInsets(imeType).bottom
+                        animatedBottomInset = insets.getInsets(safeAreaTypes).bottom
                         applyCardMotion()
                     }
                     return insets
@@ -184,9 +182,9 @@ internal class QuickSearchMotionController(
 
     fun finishImeMotion() {
         binding.root.removeCallbacks(settleImeMotion)
-        if (imeAnimation == null && animatedImeBottomInset == null) return
+        if (imeAnimation == null && animatedBottomInset == null) return
         imeAnimation = null
-        animatedImeBottomInset = null
+        animatedBottomInset = null
         applyCardMotion()
         refreshViewport()
     }
@@ -237,25 +235,19 @@ internal class QuickSearchMotionController(
         // Layout and result measurement use the final viewport. Only the docked card
         // is translated on IME animation frames.
         val safeArea = insets.getInsets(safeAreaTypes)
-        val newImeBottomInset = insets.getInsets(imeType).bottom
-        val imeChanged = newImeBottomInset != imeBottomInset
-        imeBottomInset = newImeBottomInset
-        systemBarBottomInset = safeArea.bottom
-        val imeOverlap = (imeBottomInset - systemBarBottomInset).coerceAtLeast(0)
+        layoutBottomInset = safeArea.bottom
         val left = initialRootPaddingLeft + safeArea.left
         val top = initialRootPaddingTop + safeArea.top
         val right = initialRootPaddingRight + safeArea.right
         val bottom = initialRootPaddingBottom + safeArea.bottom
-        val paddingChanged =
+        if (
             binding.root.paddingLeft != left ||
-                binding.root.paddingTop != top ||
-                binding.root.paddingRight != right ||
-                binding.root.paddingBottom != bottom
-        if (paddingChanged) {
+            binding.root.paddingTop != top ||
+            binding.root.paddingRight != right ||
+            binding.root.paddingBottom != bottom
+        ) {
             binding.root.setPadding(left, top, right, bottom)
-        }
-        if (paddingChanged || imeChanged) {
-            activity.onSearchViewportChanged(imeOverlap)
+            activity.onSearchViewportChanged()
         }
         applyCardMotion()
     }
@@ -314,11 +306,9 @@ internal class QuickSearchMotionController(
     private fun applyCardMotion() {
         val topProgress = segment(visibilityProgress, motionTimeline.topCardRange)
         val bottomProgress = segment(visibilityProgress, motionTimeline.bottomCardRange)
-        val imeOffsetPx = animatedImeBottomInset ?: imeBottomInset
-        displayedImeBottomInset = imeOffsetPx
-        val imeOffset = -((imeOffsetPx - systemBarBottomInset).coerceAtLeast(0)).toFloat()
-        // Negative translation lifts the docked card by the IME area that extends
-        // beyond the system bar inset. During entry, only the IME moves it.
+        val imeOffset = animatedBottomInset?.let { layoutBottomInset - it }?.toFloat() ?: 0f
+        // During entry, only the IME moves the docked card. An additional positive
+        // translation would push the card past the keyboard boundary.
         binding.topSearchCard.alpha =
             motionStrategy.transformAlphaProgress(topProgress, isEnteringVisibilityAnimation)
         if (bottomInputLayoutEnabled) {

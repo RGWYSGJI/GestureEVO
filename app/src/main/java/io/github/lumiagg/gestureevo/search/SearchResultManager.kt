@@ -589,8 +589,7 @@ class SearchResultManager(
         binding.bottomEngineCard.addOnLayoutChangeListener(availableSpaceLayoutListener)
     }
 
-    internal fun onAvailableSpaceChanged(imeOverlapInset: Int? = null) {
-        if (imeOverlapInset != null) this.imeOverlapInset = imeOverlapInset
+    internal fun onAvailableSpaceChanged() {
         val contentHeight = maxFlexibleContentHeight() ?: return
         val engineCard = binding.bottomEngineCard
         if (engineCard.isVisible) {
@@ -650,8 +649,6 @@ class SearchResultManager(
         return (binding.bottomEngineCard.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
     }
 
-    private var imeOverlapInset = 0
-
     private fun maxFlexibleContentHeight(): Int? {
         val parent = binding.searchContainer
         if (parent.height <= 0) return null
@@ -671,8 +668,7 @@ class SearchResultManager(
         val staticTopCardHeight = inputHeight + dragBarHeight + card.paddingTop + card.paddingBottom
         val topMargin = margins?.topMargin ?: 0
         val bottomMargin = margins?.bottomMargin ?: 0
-        val viewportHeight = parent.height - parent.paddingTop - parent.paddingBottom -
-            imeOverlapInset
+        val viewportHeight = parent.height - parent.paddingTop - parent.paddingBottom
         return (viewportHeight - topMargin - bottomMargin - staticTopCardHeight)
             .coerceAtLeast(0)
     }
