@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_link_templates"
+        android:title="@string/link_rule_import_templates"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_link_exempts"
+        android:title="@string/link_rule_exempt_title"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_link_extracts"
+        android:title="@string/link_extract_title"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_link_export"
+        android:title="@string/link_rule_export"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_link_import"
+        android:title="@string/link_rule_import"
+        app:showAsAction="never" />
+</menu>

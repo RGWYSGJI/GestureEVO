@@ -90,44 +90,6 @@
         </LinearLayout>
       </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
       <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
-        android:id="@+id/toolsCard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/settings_card_spacing"
-        app:settingsCardExpanded="false"
-        app:settingsCardSummary="@string/link_settings_tools_summary"
-        app:settingsCardTitle="@string/link_settings_tools_title">
-        <LinearLayout
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:orientation="vertical"
-          android:paddingHorizontal="12dp"
-          android:paddingTop="4dp"
-          android:paddingBottom="12dp">
-          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
-            android:id="@+id/templatesRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:settingsRowSummary="@string/link_settings_templates_summary"
-            app:settingsRowTitle="@string/link_rule_import_templates" />
-          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
-            android:id="@+id/exemptsRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:settingsRowSummary="@string/link_rule_exempt_summary"
-            app:settingsRowTitle="@string/link_rule_exempt_title" />
-          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
-            android:id="@+id/extractsRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:settingsRowSummary="@string/link_settings_extracts_summary"
-            app:settingsRowTitle="@string/link_extract_title" />
-        </LinearLayout>
-      </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
-      <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
         android:id="@+id/radarCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -166,35 +128,6 @@
               android:layout_height="wrap_content"
               android:checked="false" />
           </io.github.lumiagg.gestureevo.settings.ui.SettingsSwitchRow>
-        </LinearLayout>
-      </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
-      <io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard
-        android:id="@+id/backupCard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/settings_card_spacing"
-        app:settingsCardExpanded="false"
-        app:settingsCardSummary="@string/link_settings_backup_summary"
-        app:settingsCardTitle="@string/link_settings_backup_title">
-        <LinearLayout
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:orientation="vertical"
-          android:paddingHorizontal="12dp"
-          android:paddingTop="4dp"
-          android:paddingBottom="12dp">
-          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
-            android:id="@+id/exportRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:settingsRowTitle="@string/link_rule_export" />
-          <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
-            android:id="@+id/importRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:settingsRowTitle="@string/link_rule_import" />
         </LinearLayout>
       </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
     </LinearLayout>

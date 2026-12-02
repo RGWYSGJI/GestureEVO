@@ -23,6 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.lumiagg.gestureevo.settings.ui.bindLinkRadarSwitch
 import io.github.lumiagg.gestureevo.R
+import io.github.lumiagg.gestureevo.link.LinkRuleRepository
 import io.github.lumiagg.gestureevo.databinding.ActivityInspireSettingsBinding
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.db.getAPPDao
@@ -140,15 +141,34 @@ class InspireSettingsActivity : AppCompatActivity() {
     }
 
 
+    override fun onResume() {
+        super.onResume()
+        refreshLinkRuleSummary()
+    }
+
+    private fun refreshLinkRuleSummary() {
+        lifecycleScope.launch {
+            val rules = LinkRuleRepository.loadRules(this@InspireSettingsActivity)
+            binding.linkDistributionCard.setSummary(
+                getString(
+                    R.string.inspire_settings_link_distribution_summary_count,
+                    rules.size,
+                    rules.count { it.isEnabled },
+                )
+            )
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityInspireSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         setupToolbar()
-        binding.linkDistributionEntry.setOnClickListener {
+        binding.linkDistributionCard.setOnClickListener {
             startActivity(Intent(this, LinkRuleSettingsActivity::class.java))
         }
+        refreshLinkRuleSummary()
         bindLinkRadarSwitch(binding.pointerLinkRadarSwitch)
 
         lifecycleScope.launch {

@@ -479,6 +479,7 @@
     <string name="inspire_settings_link_rule_manage_summary">查看、添加或调整链接的打开方式</string>
     <string name="inspire_settings_link_distribution_title">链接直达设置</string>
     <string name="inspire_settings_link_distribution_summary">管理链接的打开方式与直达规则</string>
+    <string name="inspire_settings_link_distribution_summary_count">%1$d 条规则 · 已启用 %2$d 条</string>
     <string name="inspire_settings_screen_content_title">屏幕内容设置</string>
     <string name="inspire_settings_screen_content_description">管理屏幕内容识别、复制和截图相关选项</string>
     <string name="inspire_settings_ocr_priority">优先使用OCR识别</string>

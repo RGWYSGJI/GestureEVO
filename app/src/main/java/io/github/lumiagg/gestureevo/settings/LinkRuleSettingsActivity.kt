@@ -60,6 +60,19 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener {
             if (adapter.selectionMode) finishSelection() else finish()
         }
+        binding.toolbar.inflateMenu(R.menu.link_rule_settings_menu)
+        binding.toolbar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_link_templates ->
+                    LinkTemplateImportBottomSheet(this, lifecycleScope) { reload() }.show()
+                R.id.action_link_exempts -> LinkExemptsBottomSheet(this, lifecycleScope).show()
+                R.id.action_link_extracts -> LinkExtractsBottomSheet(this, lifecycleScope).show()
+                R.id.action_link_export -> exportConfig()
+                R.id.action_link_import -> importConfig()
+                else -> return@setOnMenuItemClickListener false
+            }
+            true
+        }
         onBackPressedDispatcher.addCallback(this, selectionBackCallback)
 
         setupRulesList()
@@ -181,17 +194,6 @@ class LinkRuleSettingsActivity : AppCompatActivity() {
 
     private fun setupEntries() {
         binding.addRuleRow.setOnClickListener { openEditor(null) }
-        binding.templatesRow.setOnClickListener {
-            LinkTemplateImportBottomSheet(this, lifecycleScope) { reload() }.show()
-        }
-        binding.exemptsRow.setOnClickListener {
-            LinkExemptsBottomSheet(this, lifecycleScope).show()
-        }
-        binding.extractsRow.setOnClickListener {
-            LinkExtractsBottomSheet(this, lifecycleScope).show()
-        }
-        binding.exportRow.setOnClickListener { exportConfig() }
-        binding.importRow.setOnClickListener { importConfig() }
     }
 
     private fun reload() {
