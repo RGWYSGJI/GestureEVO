@@ -270,6 +270,7 @@
                 android:layout_marginTop="@dimen/settings_card_spacing"
                 android:clickable="true"
                 android:focusable="true"
+                app:settingsCardExpandable="false"
                 app:settingsCardExpanded="false"
                 app:settingsCardSummary="@string/inspire_settings_link_distribution_summary"
                 app:settingsCardTitle="@string/inspire_settings_link_distribution_title" />
