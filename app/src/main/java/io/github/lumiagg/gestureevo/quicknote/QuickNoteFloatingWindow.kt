@@ -93,6 +93,8 @@ class QuickNoteFloatingWindow(
         }
         params = layoutParams
         applyState(note, updateLayout = false)
+        // Add the delete target first so the note card stays above it while dragging.
+        ensureDeleteTarget()
         addViewSafely(view, layoutParams)
         applyState(note, updateLayout = true)
     }
@@ -304,7 +306,14 @@ class QuickNoteFloatingWindow(
         target.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140L).start()
     }
 
+    private fun hideDeleteTarget() {
+        val target = deleteTarget ?: return
+        target.animate().cancel()
+        target.animate().alpha(0f).setDuration(100L).start()
+    }
+
     private fun detachDeleteTarget() {
+        hideDeleteTarget()
         deleteTarget?.let { detachViewSafely(it) }
         deleteTarget = null
         deleteTargetParams = null
@@ -442,9 +451,7 @@ class QuickNoteFloatingWindow(
                         onClosed()
                         return true
                     }
-                    deleteTarget?.animate()?.alpha(0f)?.setDuration(100L)?.withEndAction {
-                        detachDeleteTarget()
-                    }?.start()
+                    hideDeleteTarget()
                     Log.d(TAG, "up moved=$moved docked=$docked textDrag=$textDragStarted")
                     if (!moved && isUp) {
                         if (docked) {
