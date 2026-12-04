@@ -7,7 +7,6 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -385,8 +384,8 @@ class PinPoolFloating : AppCompatActivity() {
         } else {
             val margin = 16.dp2px.toInt()
             binding.root.setBackgroundColor(Color.TRANSPARENT)
-            cardLayoutParams.width = (metrics.widthPixels * 0.5f).toInt()
-            cardLayoutParams.height = FrameLayout.LayoutParams.MATCH_PARENT
+            cardLayoutParams.width = (metrics.widthPixels * 0.4f).toInt()
+            cardLayoutParams.height = (metrics.heightPixels * 0.6f).toInt()
             val horizontalGravity = if (displayMode == PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR) {
                 Gravity.START
             } else {
@@ -397,10 +396,6 @@ class PinPoolFloating : AppCompatActivity() {
             binding.cardContainer.radius = 20.dp2px
             applySystemBarColors(Color.TRANSPARENT)
 
-            if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                cardLayoutParams.height = (metrics.heightPixels * 0.7f).toInt()
-                cardLayoutParams.gravity = horizontalGravity or Gravity.BOTTOM
-            }
         }
         binding.cardContainer.layoutParams = cardLayoutParams
         // Configure blur after the display mode has supplied its final corners.
