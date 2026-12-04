@@ -13,8 +13,17 @@ object QuickNoteStore {
     private const val TEXT = "text"
     private const val X = "x"
     private const val Y = "y"
+    private const val DOCKED = "docked"
+    private const val DOCKED_TO_START = "dockedToStart"
 
-    data class Note(val id: String, val text: String, val x: Int, val y: Int)
+    data class Note(
+        val id: String,
+        val text: String,
+        val x: Int,
+        val y: Int,
+        val docked: Boolean = false,
+        val dockedToStart: Boolean = true,
+    )
 
     fun newId(): String =
         System.currentTimeMillis().toString(36) + "-" + System.nanoTime().toString(36)
@@ -32,6 +41,8 @@ object QuickNoteStore {
                 text = text,
                 x = json.optInt(X, 0),
                 y = json.optInt(Y, 0),
+                docked = json.optBoolean(DOCKED, false),
+                dockedToStart = json.optBoolean(DOCKED_TO_START, true),
             )
         }.getOrNull() ?: return emptyList()
         persist(context, listOf(note))
@@ -46,11 +57,23 @@ object QuickNoteStore {
         persist(context, notes)
     }
 
-    fun updatePosition(context: Context, id: String, x: Int, y: Int) {
+    fun updateState(
+        context: Context,
+        id: String,
+        x: Int,
+        y: Int,
+        docked: Boolean,
+        dockedToStart: Boolean,
+    ) {
         val notes = loadNotes(context).toMutableList()
         val index = notes.indexOfFirst { it.id == id }
         if (index < 0) return
-        notes[index] = notes[index].copy(x = x, y = y)
+        notes[index] = notes[index].copy(
+            x = x,
+            y = y,
+            docked = docked,
+            dockedToStart = dockedToStart,
+        )
         persist(context, notes)
     }
 
@@ -71,6 +94,8 @@ object QuickNoteStore {
                         text = text,
                         x = json.optInt(X, 0),
                         y = json.optInt(Y, 0),
+                        docked = json.optBoolean(DOCKED, false),
+                        dockedToStart = json.optBoolean(DOCKED_TO_START, true),
                     )
                 )
             }
@@ -86,6 +111,8 @@ object QuickNoteStore {
                     .put(TEXT, note.text)
                     .put(X, note.x)
                     .put(Y, note.y)
+                    .put(DOCKED, note.docked)
+                    .put(DOCKED_TO_START, note.dockedToStart)
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

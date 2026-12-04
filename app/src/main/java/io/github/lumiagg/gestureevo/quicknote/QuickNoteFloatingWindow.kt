@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
 class QuickNoteFloatingWindow(
     private val appContext: Context,
     scope: CoroutineScope,
-    private val onMoved: (Int, Int) -> Unit,
+    private val onStateChanged: (Int, Int, Boolean, Boolean) -> Unit,
     private val onClosed: () -> Unit,
 ) : BaseFloatingWindow(appContext, scope, TAG) {
 
@@ -33,7 +33,6 @@ class QuickNoteFloatingWindow(
     private var fullText = ""
     private var docked = false
     private var dockedToStart = true
-    private var restoredWidth = 0
     private var deleteTarget: TextView? = null
     private var deleteTargetParams: WindowManager.LayoutParams? = null
     private val screenWidth = appContext.resources.displayMetrics.widthPixels
@@ -43,18 +42,11 @@ class QuickNoteFloatingWindow(
         fullText = note.text
         val existing = card
         if (existing != null) {
-            content?.text = note.text
-            params?.let {
-                it.x = note.x
-                it.y = note.y
-                updateViewLayoutSafely(existing, it)
-            }
+            content?.text = if (note.docked) "记" else note.text
+            applyState(note, updateLayout = true)
             return
         }
         val view = buildCard(note)
-        val hasPosition = note.x != 0 || note.y != 0
-        val initialX = if (hasPosition) note.x else 24.dp(appContext)
-        val initialY = if (hasPosition) note.y else 160.dp(appContext)
         val layoutParams = WindowManager.LayoutParams().apply {
             configureAccessibilityOverlay(
                 flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -65,13 +57,59 @@ class QuickNoteFloatingWindow(
                 height = WindowManager.LayoutParams.WRAP_CONTENT,
                 gravity = Gravity.TOP or Gravity.START,
                 format = PixelFormat.TRANSLUCENT,
-                x = initialX,
-                y = initialY,
+                x = note.x,
+                y = note.y,
                 title = "QuickNote",
             )
         }
         params = layoutParams
         addViewSafely(view, layoutParams)
+        applyState(note, updateLayout = true)
+    }
+
+    private fun applyState(note: QuickNoteStore.Note, updateLayout: Boolean) {
+        val p = params ?: return
+        val view = card ?: return
+        docked = note.docked
+        dockedToStart = note.dockedToStart
+        if (docked) {
+            p.width = DOCK_WIDTH_DP.dp(appContext)
+            p.height = DOCK_HEIGHT_DP.dp(appContext)
+            p.x = if (dockedToStart) -p.width / 2 else screenWidth - p.width / 2
+            p.y = note.y.coerceIn(0, (screenHeight - p.height).coerceAtLeast(0))
+        } else {
+            p.width = CARD_WIDTH_DP.dp(appContext)
+            p.height = WindowManager.LayoutParams.WRAP_CONTENT
+            p.x = note.x.coerceIn(0, (screenWidth - p.width).coerceAtLeast(0))
+            p.y = note.y.coerceIn(0, (screenHeight - 120.dp(appContext)).coerceAtLeast(0))
+        }
+        applyAppearance()
+        if (updateLayout) updateViewLayoutSafely(view, p)
+    }
+
+    private fun applyAppearance() {
+        val view = card ?: return
+        if (docked) {
+            view.setCardCornerRadius(20f.dp(appContext).toFloat())
+            view.setCardBackgroundColor(DynamicColorUtils.primaryColor)
+            content?.apply {
+                text = "记"
+                setTextColor(DynamicColorUtils.onPrimaryColor)
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, 0)
+            }
+        } else {
+            view.setCardCornerRadius(15f.dp(appContext).toFloat())
+            view.setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
+            content?.apply {
+                text = fullText
+                setTextColor(DynamicColorUtils.onSurfaceColor)
+                textSize = 16f
+                gravity = Gravity.TOP or Gravity.START
+                setPadding(16.dp(appContext), 16.dp(appContext), 16.dp(appContext), 16.dp(appContext))
+            }
+        }
     }
 
     fun hide() {
@@ -169,9 +207,6 @@ class QuickNoteFloatingWindow(
     private fun snapToEdge(toStart: Boolean) {
         val p = params ?: return
         val view = card ?: return
-        if (!docked) {
-            restoredWidth = p.width
-        }
         docked = true
         dockedToStart = toStart
         val width = DOCK_WIDTH_DP.dp(appContext)
@@ -181,40 +216,24 @@ class QuickNoteFloatingWindow(
         p.height = height
         p.x = if (toStart) -width / 2 else screenWidth - width / 2
         p.y = (centerY - height / 2).coerceIn(0, (screenHeight - height).coerceAtLeast(0))
-        view.setCardCornerRadius(20f.dp(appContext).toFloat())
-        view.setCardBackgroundColor(DynamicColorUtils.primaryColor)
-        content?.apply {
-            text = "记"
-            setTextColor(DynamicColorUtils.onPrimaryColor)
-            textSize = 14f
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, 0)
-        }
+        applyAppearance()
         updateViewLayoutSafely(view, p)
-        onMoved(if (toStart) 0 else screenWidth - width, p.y)
+        onStateChanged(if (toStart) 0 else screenWidth - width, p.y, true, toStart)
     }
 
     private fun expandFromEdge() {
         val p = params ?: return
         val view = card ?: return
-        val width = if (restoredWidth > 0) restoredWidth else CARD_WIDTH_DP.dp(appContext)
+        val width = CARD_WIDTH_DP.dp(appContext)
         val centerY = p.y + p.height / 2
         docked = false
         p.width = width
         p.height = WindowManager.LayoutParams.WRAP_CONTENT
         p.x = if (dockedToStart) 24.dp(appContext) else (screenWidth - width - 24.dp(appContext)).coerceAtLeast(0)
         p.y = (centerY - 40.dp(appContext)).coerceIn(0, (screenHeight - 80.dp(appContext)).coerceAtLeast(0))
-        view.setCardCornerRadius(15f.dp(appContext).toFloat())
-        view.setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
-        content?.apply {
-            text = fullText
-            setTextColor(DynamicColorUtils.onSurfaceColor)
-            textSize = 16f
-            gravity = Gravity.TOP or Gravity.START
-            setPadding(16.dp(appContext), 16.dp(appContext), 16.dp(appContext), 16.dp(appContext))
-        }
+        applyAppearance()
         updateViewLayoutSafely(view, p)
-        onMoved(p.x, p.y)
+        onStateChanged(p.x, p.y, false, dockedToStart)
     }
 
     private fun checkEdgeSnap() {
@@ -307,7 +326,7 @@ class QuickNoteFloatingWindow(
                             }
                         } else {
                             checkEdgeSnap()
-                            params?.let { onMoved(it.x, it.y) }
+                            params?.let { onStateChanged(it.x, it.y, false, dockedToStart) }
                         }
                     }
                     longPressFired = false

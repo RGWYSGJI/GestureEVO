@@ -29,9 +29,19 @@ class QuickNoteOverlayController(
             it.show(note)
             return
         }
+        val density = context.resources.displayMetrics.density
+        val screenWidth = context.resources.displayMetrics.widthPixels
+        val screenHeight = context.resources.displayMetrics.heightPixels
         val index = windows.size
-        val placed = if (note.x == 0 && note.y == 0) {
-            note.copy(x = 24 + index * 24, y = 160 + index * 24)
+        val placed = if (!note.docked && note.x == 0 && note.y == 0) {
+            val step = (24 * density).toInt().coerceAtLeast(1)
+            val maxX = (screenWidth - 280 * density).toInt().coerceAtLeast(0)
+            val maxY = (screenHeight - 120 * density).toInt().coerceAtLeast(0)
+            val columns = ((maxX - 24 * density).toInt() / step).coerceAtLeast(1)
+            note.copy(
+                x = ((24 * density).toInt() + (index % columns) * step).coerceAtMost(maxX),
+                y = ((160 * density).toInt() + (index / columns) * step).coerceAtMost(maxY),
+            )
         } else {
             note
         }
@@ -39,7 +49,16 @@ class QuickNoteOverlayController(
         val window = QuickNoteFloatingWindow(
             appContext = context,
             scope = scope,
-            onMoved = { x, y -> QuickNoteStore.updatePosition(context, placed.id, x, y) },
+            onStateChanged = { x, y, docked, dockedToStart ->
+                QuickNoteStore.updateState(
+                    context = context,
+                    id = placed.id,
+                    x = x,
+                    y = y,
+                    docked = docked,
+                    dockedToStart = dockedToStart,
+                )
+            },
             onClosed = {
                 QuickNoteStore.remove(context, placed.id)
                 windows.remove(placed.id)
