@@ -47,7 +47,6 @@ class QuickNoteFloatingWindow(
         fullText = note.text
         val existing = card
         if (existing != null) {
-            content?.text = if (note.docked) "记" else note.text
             applyState(note, updateLayout = true)
             return
         }

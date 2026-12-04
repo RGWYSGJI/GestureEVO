@@ -1336,5 +1336,4 @@
     <string name="quick_note_title">随手记</string>
     <string name="quick_note_hint">待输入内容</string>
     <string name="quick_note_empty">请输入内容</string>
-    <string name="quick_note_close">关闭随手记</string>
 </resources>
