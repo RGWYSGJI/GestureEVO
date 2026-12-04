@@ -85,7 +85,7 @@ fun showInspireEditBottomSheet(
     heightFraction: Float = 0.9f,
     onCancel: (() -> Unit)? = null,
     onConfirm: (String) -> Unit,
-) {
+): BottomSheetDialog {
     val dialog =
         BottomSheetDialog(context, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
     dialog.window?.setSoftInputMode(
@@ -138,4 +138,5 @@ fun showInspireEditBottomSheet(
     }
 
     dialog.show()
+    return dialog
 }

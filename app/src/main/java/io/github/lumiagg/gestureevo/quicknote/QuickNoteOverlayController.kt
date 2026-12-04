@@ -70,6 +70,9 @@ class QuickNoteOverlayController(
                 QuickNoteStore.remove(context, placed.id)
                 windows.remove(placed.id)
             },
+            onAlphaChanged = { value ->
+                QuickNoteStore.updateAlpha(context, placed.id, value)
+            },
         )
         windows[placed.id] = window
         window.show(placed)

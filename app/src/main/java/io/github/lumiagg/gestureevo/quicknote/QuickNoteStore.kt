@@ -16,6 +16,7 @@ object QuickNoteStore {
     private const val DOCKED = "docked"
     private const val DOCKED_TO_START = "dockedToStart"
     private const val DOCKED_Y_RATIO = "dockedYRatio"
+    private const val ALPHA = "alpha"
 
     data class Note(
         val id: String,
@@ -25,6 +26,7 @@ object QuickNoteStore {
         val docked: Boolean = false,
         val dockedToStart: Boolean = true,
         val dockedYRatio: Float = 0.5f,
+        val alpha: Float = 1f,
     )
 
     fun newId(): String =
@@ -82,6 +84,14 @@ object QuickNoteStore {
         persist(context, notes)
     }
 
+    fun updateAlpha(context: Context, id: String, alpha: Float) {
+        val notes = loadNotes(context).toMutableList()
+        val index = notes.indexOfFirst { it.id == id }
+        if (index < 0) return
+        notes[index] = notes[index].copy(alpha = alpha.coerceIn(0.1f, 1f))
+        persist(context, notes)
+    }
+
     fun remove(context: Context, id: String) {
         persist(context, loadNotes(context).filterNot { it.id == id })
     }
@@ -102,6 +112,7 @@ object QuickNoteStore {
                         docked = json.optBoolean(DOCKED, false),
                         dockedToStart = json.optBoolean(DOCKED_TO_START, true),
                         dockedYRatio = json.optDouble(DOCKED_Y_RATIO, 0.5).toFloat(),
+                        alpha = json.optDouble(ALPHA, 1.0).toFloat().coerceIn(0.1f, 1f),
                     )
                 )
             }
@@ -120,6 +131,7 @@ object QuickNoteStore {
                     .put(DOCKED, note.docked)
                     .put(DOCKED_TO_START, note.dockedToStart)
                     .put(DOCKED_Y_RATIO, note.dockedYRatio)
+                    .put(ALPHA, note.alpha.toDouble())
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

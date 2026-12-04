@@ -2,7 +2,6 @@ package io.github.lumiagg.gestureevo.quicknote
 
 import android.content.Context
 import android.graphics.PixelFormat
-import android.util.Log
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -13,6 +12,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.slider.Slider
 import io.github.lumiagg.gestureevo.databinding.PinFloatingControlPanelBinding
 import io.github.lumiagg.gestureevo.databinding.PinFloatingViewBinding
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
@@ -30,6 +30,7 @@ class QuickNoteFloatingWindow(
     scope: CoroutineScope,
     private val onStateChanged: (Int, Int, Boolean, Boolean, Float) -> Unit,
     private val onClosed: () -> Unit,
+    private val onAlphaChanged: (Float) -> Unit = {},
 ) : BaseFloatingWindow(appContext, scope, TAG) {
 
     private var card: MaterialCardView? = null
@@ -42,6 +43,7 @@ class QuickNoteFloatingWindow(
     private var deleteTargetParams: WindowManager.LayoutParams? = null
     private var controlPanel: View? = null
     private var dockedYRatio = 0.5f
+    private var noteAlpha = 1f
     private var textDragStarted = false
     private var downRawX = 0f
     private var downRawY = 0f
@@ -49,7 +51,6 @@ class QuickNoteFloatingWindow(
     private val longPressRunnable = Runnable {
         textDragStarted = true
         val started = startTextDrag()
-        Log.d(TAG, "longPress startTextDrag=$started")
         if (!started) {
             textDragStarted = false
             return@Runnable
@@ -76,6 +77,7 @@ class QuickNoteFloatingWindow(
             return
         }
         val view = buildCard(note)
+        card = view
         val layoutParams = WindowManager.LayoutParams().apply {
             configureAccessibilityOverlay(
                 flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -105,6 +107,7 @@ class QuickNoteFloatingWindow(
         docked = note.docked
         dockedToStart = note.dockedToStart
         dockedYRatio = note.dockedYRatio
+        noteAlpha = note.alpha.coerceIn(0.1f, 1f)
         if (docked) {
             p.width = DOCK_WIDTH_DP.dp(appContext)
             p.height = DOCK_HEIGHT_DP.dp(appContext)
@@ -124,6 +127,7 @@ class QuickNoteFloatingWindow(
     private fun applyAppearance() {
         val view = card ?: return
         if (docked) {
+            view.alpha = 1f
             view.radius = 20.dp(appContext).toFloat()
             view.setCardBackgroundColor(
                 (DynamicColorUtils.primaryColor and 0x00FFFFFF) or 0xB4000000.toInt()
@@ -133,6 +137,7 @@ class QuickNoteFloatingWindow(
                 setPadding(0, 0, 0, 0)
             }
         } else {
+            view.alpha = noteAlpha
             view.radius = 15.dp(appContext).toFloat()
             view.setCardBackgroundColor(cardSurfaceColor)
             content?.apply {
@@ -153,6 +158,7 @@ class QuickNoteFloatingWindow(
         params = null
         content = null
         docked = false
+        noteAlpha = 1f
     }
 
     private fun buildCard(note: QuickNoteStore.Note): MaterialCardView {
@@ -205,7 +211,6 @@ class QuickNoteFloatingWindow(
     }
 
     private fun toggleControlPanel() {
-        Log.d(TAG, "toggleControlPanel existing=${controlPanel != null} card=${card != null}")
         if (controlPanel != null) {
             hideControlPanel()
             return
@@ -216,8 +221,18 @@ class QuickNoteFloatingWindow(
         binding.rotateButton.visibility = View.GONE
         binding.transparencySlider.value = currentCard.alpha.coerceIn(0.1f, 1f)
         binding.transparencySlider.addOnChangeListener { _, value, _ ->
+            noteAlpha = value
             currentCard.alpha = value
         }
+        binding.transparencySlider.addOnSliderTouchListener(
+            object : Slider.OnSliderTouchListener {
+                override fun onStartTrackingTouch(slider: Slider) = Unit
+                override fun onStopTrackingTouch(slider: Slider) {
+                    noteAlpha = slider.value
+                    onAlphaChanged(noteAlpha)
+                }
+            }
+        )
         binding.copyButton.setOnClickListener {
             ClipboardUtils.copyText(appContext, fullText)
             hideControlPanel()
@@ -421,7 +436,6 @@ class QuickNoteFloatingWindow(
                     val dy = event.rawY - downRawY
                     if (!moved && dx * dx + dy * dy > touchSlop * touchSlop * 4f) {
                         moved = true
-                        Log.d(TAG, "drag move dx=$dx dy=$dy")
                         hideControlPanel()
                         if (!docked) showDeleteTarget()
                     }
@@ -452,7 +466,6 @@ class QuickNoteFloatingWindow(
                         return true
                     }
                     hideDeleteTarget()
-                    Log.d(TAG, "up moved=$moved docked=$docked textDrag=$textDragStarted")
                     if (!moved && isUp) {
                         if (docked) {
                             expandFromEdge()
