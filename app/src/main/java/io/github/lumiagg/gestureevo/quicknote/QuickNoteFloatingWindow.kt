@@ -2,6 +2,7 @@ package io.github.lumiagg.gestureevo.quicknote
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.util.Log
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -46,7 +47,9 @@ class QuickNoteFloatingWindow(
     private val touchSlop = ViewConfiguration.get(appContext).scaledTouchSlop
     private val longPressRunnable = Runnable {
         textDragStarted = true
-        if (!startTextDrag()) {
+        val started = startTextDrag()
+        Log.d(TAG, "longPress startTextDrag=$started")
+        if (!started) {
             textDragStarted = false
             return@Runnable
         }
@@ -171,7 +174,7 @@ class QuickNoteFloatingWindow(
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - downRawX
                     val dy = event.rawY - downRawY
-                    if (!docked && !textDragStarted && dx * dx + dy * dy > touchSlop * touchSlop) {
+                    if (!docked && !textDragStarted && dx * dx + dy * dy > touchSlop * touchSlop * 4f) {
                         v.removeCallbacks(longPressRunnable)
                     }
                     if (textDragStarted) true else dragHandler.onTouch(v, event)
@@ -190,6 +193,7 @@ class QuickNoteFloatingWindow(
     }
 
     private fun toggleControlPanel() {
+        Log.d(TAG, "toggleControlPanel existing=${controlPanel != null} card=${card != null}")
         if (controlPanel != null) {
             hideControlPanel()
             return
@@ -396,8 +400,9 @@ class QuickNoteFloatingWindow(
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - downRawX
                     val dy = event.rawY - downRawY
-                    if (!moved && dx * dx + dy * dy > touchSlop * touchSlop) {
+                    if (!moved && dx * dx + dy * dy > touchSlop * touchSlop * 4f) {
                         moved = true
+                        Log.d(TAG, "drag move dx=$dx dy=$dy")
                         hideControlPanel()
                         if (!docked) showDeleteTarget()
                     }
@@ -430,6 +435,7 @@ class QuickNoteFloatingWindow(
                     deleteTarget?.animate()?.alpha(0f)?.setDuration(100L)?.withEndAction {
                         detachDeleteTarget()
                     }?.start()
+                    Log.d(TAG, "up moved=$moved docked=$docked textDrag=$textDragStarted")
                     if (!moved && isUp) {
                         if (docked) {
                             expandFromEdge()
