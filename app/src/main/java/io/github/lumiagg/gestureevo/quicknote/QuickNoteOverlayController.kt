@@ -37,7 +37,7 @@ class QuickNoteOverlayController(
         val screenWidth = context.resources.displayMetrics.widthPixels
         val screenHeight = context.resources.displayMetrics.heightPixels
         val index = windows.size
-        val placed = if (!note.docked && note.x == 0 && note.y == 0) {
+        val placed = if (!note.docked && note.x < 0 && note.y < 0) {
             val step = (24 * density).toInt().coerceAtLeast(1)
             val maxX = (screenWidth - 280 * density).toInt().coerceAtLeast(0)
             val maxY = (screenHeight - 120 * density).toInt().coerceAtLeast(0)

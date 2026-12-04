@@ -39,8 +39,8 @@ class QuickNoteActivity : AppCompatActivity() {
                 val note = QuickNoteStore.Note(
                     id = QuickNoteStore.newId(),
                     text = text,
-                    x = 0,
-                    y = 0,
+                    x = -1,
+                    y = -1,
                 )
                 QuickNoteStore.saveNote(this, note)
                 lifecycleScope.launch {
