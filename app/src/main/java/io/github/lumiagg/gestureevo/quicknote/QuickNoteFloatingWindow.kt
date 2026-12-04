@@ -112,14 +112,13 @@ class QuickNoteFloatingWindow(
             LinearLayout.LayoutParams.WRAP_CONTENT,
         ))
         card.addView(root)
-        card.setOnTouchListener(DragHandler(note.x, note.y))
+        card.setOnTouchListener(DragHandler())
         return card
     }
 
-    private inner class DragHandler(
-        private var startX: Int,
-        private var startY: Int,
-    ) : View.OnTouchListener {
+    private inner class DragHandler : View.OnTouchListener {
+        private var startX = 0
+        private var startY = 0
         private var downRawX = 0f
         private var downRawY = 0f
 
@@ -128,6 +127,10 @@ class QuickNoteFloatingWindow(
                 MotionEvent.ACTION_DOWN -> {
                     downRawX = event.rawX
                     downRawY = event.rawY
+                    params?.let {
+                        startX = it.x
+                        startY = it.y
+                    }
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
