@@ -600,6 +600,7 @@ class GestureManager(
             cancelPointerLinkInteraction()
             Log.d(TAG, "Screen orientation changed")
             PictureFloating.onOrientationChanged()
+            quickNoteOverlayController.onOrientationChanged()
             lifecycleScope.launch {
                 freeTriggerFloating.reloadTriggers()
                 delay(100)

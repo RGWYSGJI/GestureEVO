@@ -19,6 +19,10 @@ class QuickNoteOverlayController(
         QuickNoteStore.loadNotes(context).forEach(::show)
     }
 
+    fun onOrientationChanged() {
+        windows.values.forEach { it.onOrientationChanged() }
+    }
+
     fun hide() {
         windows.values.forEach { it.hide() }
         windows.clear()

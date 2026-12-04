@@ -39,8 +39,9 @@ class QuickNoteFloatingWindow(
     private var deleteTarget: TextView? = null
     private var deleteTargetParams: WindowManager.LayoutParams? = null
     private var controlPanel: View? = null
-    private val screenWidth = appContext.resources.displayMetrics.widthPixels
-    private val screenHeight = appContext.resources.displayMetrics.heightPixels
+    private var dockedYRatio = 0.5f
+    private val screenWidth get() = appContext.resources.displayMetrics.widthPixels
+    private val screenHeight get() = appContext.resources.displayMetrics.heightPixels
 
     fun show(note: QuickNoteStore.Note) {
         fullText = note.text
@@ -282,14 +283,33 @@ class QuickNoteFloatingWindow(
         val width = DOCK_WIDTH_DP.dp(appContext)
         val height = DOCK_HEIGHT_DP.dp(appContext)
         val centerY = p.y + view.height / 2
+        dockedYRatio = (centerY.toFloat() / screenHeight.coerceAtLeast(1)).coerceIn(0.05f, 0.95f)
         p.width = width
         p.height = height
         p.x = if (toStart) -width / 2 else screenWidth - width / 2
-        p.y = (centerY - height / 2).coerceIn(0, (screenHeight - height).coerceAtLeast(0))
+        p.y = (dockedYRatio * screenHeight - height / 2).toInt()
+            .coerceIn(0, (screenHeight - height).coerceAtLeast(0))
         hideControlPanel()
         applyAppearance()
         updateViewLayoutSafely(view, p)
         onStateChanged(if (toStart) 0 else screenWidth - width, p.y, true, toStart)
+    }
+
+    fun onOrientationChanged() {
+        val p = params ?: return
+        val view = card ?: return
+        if (docked) {
+            p.width = DOCK_WIDTH_DP.dp(appContext)
+            p.height = DOCK_HEIGHT_DP.dp(appContext)
+            p.x = if (dockedToStart) -p.width / 2 else screenWidth - p.width / 2
+            p.y = (dockedYRatio * screenHeight - p.height / 2).toInt()
+                .coerceIn(0, (screenHeight - p.height).coerceAtLeast(0))
+        } else {
+            p.x = p.x.coerceIn(0, (screenWidth - p.width).coerceAtLeast(0))
+            p.y = p.y.coerceIn(0, (screenHeight - p.height).coerceAtLeast(0))
+        }
+        hideControlPanel()
+        updateViewLayoutSafely(view, p)
     }
 
     private fun expandFromEdge() {
