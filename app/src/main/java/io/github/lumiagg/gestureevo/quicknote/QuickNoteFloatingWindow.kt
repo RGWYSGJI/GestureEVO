@@ -7,12 +7,14 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.material.card.MaterialCardView
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
+import io.github.lumiagg.gestureevo.pin.PinDragSend
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import kotlinx.coroutines.CoroutineScope
 
@@ -121,30 +123,52 @@ class QuickNoteFloatingWindow(
         private var startY = 0
         private var downRawX = 0f
         private var downRawY = 0f
+        private var longPressFired = false
+        private val touchSlop = ViewConfiguration.get(appContext).scaledTouchSlop
+
+        private val startTextDrag = Runnable {
+            val text = content?.text?.toString()?.trim().orEmpty()
+            val target = card
+            if (text.isEmpty() || target == null || !target.isAttachedToWindow) return@Runnable
+            longPressFired = true
+            PinDragSend.start(target, PinDragSend.clipForText(text))
+        }
 
         override fun onTouch(v: View, event: MotionEvent): Boolean {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downRawX = event.rawX
                     downRawY = event.rawY
+                    longPressFired = false
                     params?.let {
                         startX = it.x
                         startY = it.y
                     }
+                    v.postDelayed(startTextDrag, LONG_PRESS_DRAG_MS)
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    if (longPressFired) return true
+                    val dx = event.rawX - downRawX
+                    val dy = event.rawY - downRawY
+                    if (dx * dx + dy * dy > touchSlop * touchSlop) {
+                        v.removeCallbacks(startTextDrag)
+                    }
                     val p = params ?: return true
-                    p.x = (startX + event.rawX - downRawX).toInt()
-                    p.y = (startY + event.rawY - downRawY).toInt()
+                    p.x = (startX + dx).toInt()
+                    p.y = (startY + dy).toInt()
                     updateViewLayoutSafely(v, p)
                     return true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    val p = params ?: return true
-                    startX = p.x
-                    startY = p.y
-                    onMoved(p.x, p.y)
+                    v.removeCallbacks(startTextDrag)
+                    if (!longPressFired) {
+                        val p = params ?: return true
+                        startX = p.x
+                        startY = p.y
+                        onMoved(p.x, p.y)
+                    }
+                    longPressFired = false
                     return true
                 }
             }
@@ -154,6 +178,7 @@ class QuickNoteFloatingWindow(
 
     companion object {
         private const val TAG = "QuickNote"
+        private const val LONG_PRESS_DRAG_MS = 500L
     }
 }
 
