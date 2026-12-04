@@ -67,6 +67,7 @@ class QuickNoteFloatingWindow(
             )
         }
         params = layoutParams
+        applyState(note, updateLayout = false)
         addViewSafely(view, layoutParams)
         applyState(note, updateLayout = true)
     }

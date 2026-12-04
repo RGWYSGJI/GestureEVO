@@ -112,6 +112,7 @@ fun showInspireEditBottomSheet(
         }
     )
     dialog.setContentView(contentView)
+    dialog.setOnCancelListener { onCancel?.invoke() }
 
     dialog.setOnShowListener { shownDialog ->
         val bottomSheet = (shownDialog as BottomSheetDialog)
