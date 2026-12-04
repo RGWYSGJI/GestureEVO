@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 class QuickNoteFloatingWindow(
     private val appContext: Context,
     scope: CoroutineScope,
-    private val onStateChanged: (Int, Int, Boolean, Boolean) -> Unit,
+    private val onStateChanged: (Int, Int, Boolean, Boolean, Float) -> Unit,
     private val onClosed: () -> Unit,
 ) : BaseFloatingWindow(appContext, scope, TAG) {
 
@@ -77,11 +77,13 @@ class QuickNoteFloatingWindow(
         val view = card ?: return
         docked = note.docked
         dockedToStart = note.dockedToStart
+        dockedYRatio = note.dockedYRatio
         if (docked) {
             p.width = DOCK_WIDTH_DP.dp(appContext)
             p.height = DOCK_HEIGHT_DP.dp(appContext)
             p.x = if (dockedToStart) -p.width / 2 else screenWidth - p.width / 2
-            p.y = note.y.coerceIn(0, (screenHeight - p.height).coerceAtLeast(0))
+            p.y = (dockedYRatio * screenHeight - p.height / 2).toInt()
+                .coerceIn(0, (screenHeight - p.height).coerceAtLeast(0))
         } else {
             p.width = CARD_WIDTH_DP.dp(appContext)
             p.height = WindowManager.LayoutParams.WRAP_CONTENT
@@ -292,7 +294,7 @@ class QuickNoteFloatingWindow(
         hideControlPanel()
         applyAppearance()
         updateViewLayoutSafely(view, p)
-        onStateChanged(if (toStart) 0 else screenWidth - width, p.y, true, toStart)
+        onStateChanged(if (toStart) 0 else screenWidth - width, p.y, true, toStart, dockedYRatio)
     }
 
     fun onOrientationChanged() {
@@ -323,7 +325,7 @@ class QuickNoteFloatingWindow(
         p.y = ((screenHeight - 80.dp(appContext)) / 2).coerceAtLeast(0)
         applyAppearance()
         updateViewLayoutSafely(view, p)
-        onStateChanged(p.x, p.y, false, dockedToStart)
+        onStateChanged(p.x, p.y, false, dockedToStart, dockedYRatio)
     }
 
     private fun checkEdgeSnap() {
@@ -369,7 +371,11 @@ class QuickNoteFloatingWindow(
                     if (docked) {
                         when {
                             abs(dx) > 72.dp(appContext) -> expandFromEdge()
-                            else -> p.y = (startY + dy).toInt()
+                            else -> {
+                                p.y = (startY + dy).toInt()
+                                dockedYRatio = ((p.y + p.height / 2f) / screenHeight.coerceAtLeast(1))
+                                    .coerceIn(0.05f, 0.95f)
+                            }
                         }
                     } else {
                         p.x = (startX + dx).toInt()
@@ -409,7 +415,7 @@ class QuickNoteFloatingWindow(
                         } else {
                             checkEdgeSnap()
                             if (!docked) {
-                                params?.let { onStateChanged(it.x, it.y, false, dockedToStart) }
+                                params?.let { onStateChanged(it.x, it.y, false, dockedToStart, dockedYRatio) }
                             }
                         }
                     }

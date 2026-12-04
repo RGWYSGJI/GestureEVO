@@ -55,7 +55,7 @@ class QuickNoteOverlayController(
         val window = QuickNoteFloatingWindow(
             appContext = context,
             scope = scope,
-            onStateChanged = { x, y, docked, dockedToStart ->
+            onStateChanged = { x, y, docked, dockedToStart, dockedYRatio ->
                 QuickNoteStore.updateState(
                     context = context,
                     id = placed.id,
@@ -63,6 +63,7 @@ class QuickNoteOverlayController(
                     y = y,
                     docked = docked,
                     dockedToStart = dockedToStart,
+                    dockedYRatio = dockedYRatio,
                 )
             },
             onClosed = {

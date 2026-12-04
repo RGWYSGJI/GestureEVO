@@ -15,6 +15,7 @@ object QuickNoteStore {
     private const val Y = "y"
     private const val DOCKED = "docked"
     private const val DOCKED_TO_START = "dockedToStart"
+    private const val DOCKED_Y_RATIO = "dockedYRatio"
 
     data class Note(
         val id: String,
@@ -23,6 +24,7 @@ object QuickNoteStore {
         val y: Int,
         val docked: Boolean = false,
         val dockedToStart: Boolean = true,
+        val dockedYRatio: Float = 0.5f,
     )
 
     fun newId(): String =
@@ -43,6 +45,7 @@ object QuickNoteStore {
                 y = json.optInt(Y, 0),
                 docked = json.optBoolean(DOCKED, false),
                 dockedToStart = json.optBoolean(DOCKED_TO_START, true),
+                dockedYRatio = json.optDouble(DOCKED_Y_RATIO, 0.5).toFloat(),
             )
         }.getOrNull() ?: return emptyList()
         persist(context, listOf(note))
@@ -64,6 +67,7 @@ object QuickNoteStore {
         y: Int,
         docked: Boolean,
         dockedToStart: Boolean,
+        dockedYRatio: Float,
     ) {
         val notes = loadNotes(context).toMutableList()
         val index = notes.indexOfFirst { it.id == id }
@@ -73,6 +77,7 @@ object QuickNoteStore {
             y = y,
             docked = docked,
             dockedToStart = dockedToStart,
+            dockedYRatio = dockedYRatio,
         )
         persist(context, notes)
     }
@@ -96,6 +101,7 @@ object QuickNoteStore {
                         y = json.optInt(Y, 0),
                         docked = json.optBoolean(DOCKED, false),
                         dockedToStart = json.optBoolean(DOCKED_TO_START, true),
+                        dockedYRatio = json.optDouble(DOCKED_Y_RATIO, 0.5).toFloat(),
                     )
                 )
             }
@@ -113,6 +119,7 @@ object QuickNoteStore {
                     .put(Y, note.y)
                     .put(DOCKED, note.docked)
                     .put(DOCKED_TO_START, note.dockedToStart)
+                    .put(DOCKED_Y_RATIO, note.dockedYRatio)
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
