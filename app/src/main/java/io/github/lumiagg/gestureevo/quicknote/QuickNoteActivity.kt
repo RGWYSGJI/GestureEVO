@@ -24,7 +24,7 @@ class QuickNoteActivity : AppCompatActivity() {
             hint = getString(R.string.quick_note_hint),
             scopeText = null,
             defaultText = "",
-            showCancelButton = false,
+            showCancelButton = true,
             heightFraction = 0.7f,
             confirmValidator = { input ->
                 val empty = input.trim().isEmpty()
