@@ -1,13 +1,13 @@
 package io.github.lumiagg.gestureevo.quicknote
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.LayoutInflater
 import android.view.WindowManager
 import android.widget.TextView
 import com.google.android.material.card.MaterialCardView
@@ -17,6 +17,7 @@ import io.github.lumiagg.gestureevo.pin.PinDragSend
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Single quick-note overlay backed by an accessibility overlay window. */
 class QuickNoteFloatingWindow(
@@ -29,10 +30,17 @@ class QuickNoteFloatingWindow(
     private var card: MaterialCardView? = null
     private var params: WindowManager.LayoutParams? = null
     private var content: TextView? = null
+    private var fullText = ""
+    private var docked = false
+    private var dockedToStart = true
+    private var restoredWidth = 0
+    private var deleteTarget: TextView? = null
+    private var deleteTargetParams: WindowManager.LayoutParams? = null
     private val screenWidth = appContext.resources.displayMetrics.widthPixels
     private val screenHeight = appContext.resources.displayMetrics.heightPixels
 
     fun show(note: QuickNoteStore.Note) {
+        fullText = note.text
         val existing = card
         if (existing != null) {
             content?.text = note.text
@@ -53,7 +61,7 @@ class QuickNoteFloatingWindow(
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                     WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-                width = (280f.dp(appContext)).toInt(),
+                width = CARD_WIDTH_DP.dp(appContext),
                 height = WindowManager.LayoutParams.WRAP_CONTENT,
                 gravity = Gravity.TOP or Gravity.START,
                 format = PixelFormat.TRANSLUCENT,
@@ -62,16 +70,17 @@ class QuickNoteFloatingWindow(
                 title = "QuickNote",
             )
         }
-        card = view
         params = layoutParams
         addViewSafely(view, layoutParams)
     }
 
     fun hide() {
+        detachDeleteTarget()
         card?.let { detachViewSafely(it) }
         card = null
         params = null
         content = null
+        docked = false
     }
 
     private fun buildCard(note: QuickNoteStore.Note): MaterialCardView {
@@ -89,19 +98,146 @@ class QuickNoteFloatingWindow(
         }
     }
 
+    private fun ensureDeleteTarget(): TextView? {
+        val existing = deleteTarget
+        if (existing != null) return existing
+        val target = TextView(appContext).apply {
+            text = appContext.getString(io.github.lumiagg.gestureevo.R.string.pin_pool_action_delete)
+            setTextColor(0xFFFFFFFF.toInt())
+            textSize = 13f
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadii = floatArrayOf(18f.dp(appContext).toFloat(), 18f.dp(appContext).toFloat(),
+                    18f.dp(appContext).toFloat(), 18f.dp(appContext).toFloat(), 0f, 0f, 0f, 0f)
+                setColor(0xFFE5484D.toInt())
+                setStroke(2.dp(appContext), 0xFFFFDAD6.toInt())
+            }
+            alpha = 0f
+            scaleX = 0.9f
+            scaleY = 0.9f
+        }
+        val lp = WindowManager.LayoutParams().apply {
+            configureAccessibilityOverlay(
+                flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                width = DELETE_WIDTH_DP.dp(appContext),
+                height = DELETE_HEIGHT_DP.dp(appContext),
+                gravity = Gravity.TOP or Gravity.START,
+                format = PixelFormat.TRANSLUCENT,
+                x = (screenWidth - DELETE_WIDTH_DP.dp(appContext)) / 2,
+                y = screenHeight - DELETE_HEIGHT_DP.dp(appContext) - 24.dp(appContext),
+                title = "QuickNoteDelete",
+            )
+        }
+        deleteTarget = target
+        deleteTargetParams = lp
+        addViewSafely(target, lp)
+        return target
+    }
+
+    private fun showDeleteTarget() {
+        val target = ensureDeleteTarget() ?: return
+        target.animate().cancel()
+        target.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140L).start()
+    }
+
+    private fun detachDeleteTarget() {
+        deleteTarget?.let { detachViewSafely(it) }
+        deleteTarget = null
+        deleteTargetParams = null
+    }
+
+    private fun setDeleteTargetActive(active: Boolean) {
+        val target = deleteTarget ?: return
+        target.animate().cancel()
+        target.animate().scaleX(if (active) 1.06f else 1f)
+            .scaleY(if (active) 1.06f else 1f)
+            .alpha(1f)
+            .setDuration(100L)
+            .start()
+    }
+
+    private fun isOverDeleteTarget(rawX: Float, rawY: Float): Boolean {
+        val top = (deleteTargetParams?.y ?: (screenHeight - DELETE_HEIGHT_DP.dp(appContext) - 24.dp(appContext))).toFloat()
+        return rawY >= top - 24.dp(appContext) &&
+            abs(rawX - screenWidth / 2f) <= (DELETE_WIDTH_DP.dp(appContext) / 2f + 24.dp(appContext))
+    }
+
+    private fun snapToEdge(toStart: Boolean) {
+        val p = params ?: return
+        val view = card ?: return
+        if (!docked) {
+            restoredWidth = p.width
+        }
+        docked = true
+        dockedToStart = toStart
+        val width = DOCK_WIDTH_DP.dp(appContext)
+        val height = DOCK_HEIGHT_DP.dp(appContext)
+        val centerY = p.y + view.height / 2
+        p.width = width
+        p.height = height
+        p.x = if (toStart) -width / 2 else screenWidth - width / 2
+        p.y = (centerY - height / 2).coerceIn(0, (screenHeight - height).coerceAtLeast(0))
+        view.setCardCornerRadius(20f.dp(appContext).toFloat())
+        view.setCardBackgroundColor(DynamicColorUtils.primaryColor)
+        content?.apply {
+            text = "记"
+            setTextColor(DynamicColorUtils.onPrimaryColor)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 0)
+        }
+        updateViewLayoutSafely(view, p)
+        onMoved(if (toStart) 0 else screenWidth - width, p.y)
+    }
+
+    private fun expandFromEdge() {
+        val p = params ?: return
+        val view = card ?: return
+        val width = if (restoredWidth > 0) restoredWidth else CARD_WIDTH_DP.dp(appContext)
+        val centerY = p.y + p.height / 2
+        docked = false
+        p.width = width
+        p.height = WindowManager.LayoutParams.WRAP_CONTENT
+        p.x = if (dockedToStart) 24.dp(appContext) else (screenWidth - width - 24.dp(appContext)).coerceAtLeast(0)
+        p.y = (centerY - 40.dp(appContext)).coerceIn(0, (screenHeight - 80.dp(appContext)).coerceAtLeast(0))
+        view.setCardCornerRadius(15f.dp(appContext).toFloat())
+        view.setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
+        content?.apply {
+            text = fullText
+            setTextColor(DynamicColorUtils.onSurfaceColor)
+            textSize = 16f
+            gravity = Gravity.TOP or Gravity.START
+            setPadding(16.dp(appContext), 16.dp(appContext), 16.dp(appContext), 16.dp(appContext))
+        }
+        updateViewLayoutSafely(view, p)
+        onMoved(p.x, p.y)
+    }
+
+    private fun checkEdgeSnap() {
+        val p = params ?: return
+        val view = card ?: return
+        val right = p.x + view.width
+        when {
+            p.x <= 24.dp(appContext) -> snapToEdge(true)
+            right >= screenWidth - 24.dp(appContext) -> snapToEdge(false)
+        }
+    }
+
     private inner class DragHandler : View.OnTouchListener {
         private var startX = 0
         private var startY = 0
         private var downRawX = 0f
         private var downRawY = 0f
+        private var moved = false
         private var longPressFired = false
         private val touchSlop = ViewConfiguration.get(appContext).scaledTouchSlop
 
-        private fun isOverDeleteTarget(rawX: Float, rawY: Float): Boolean =
-            rawY >= screenHeight - 72.dp(appContext) &&
-                abs(rawX - screenWidth / 2f) <= 90.dp(appContext)
-
         private val startTextDrag = Runnable {
+            if (docked) return@Runnable
             val text = content?.text?.toString()?.trim().orEmpty()
             val target = card
             if (text.isEmpty() || target == null || !target.isAttachedToWindow) return@Runnable
@@ -114,43 +250,68 @@ class QuickNoteFloatingWindow(
                 MotionEvent.ACTION_DOWN -> {
                     downRawX = event.rawX
                     downRawY = event.rawY
+                    moved = false
                     longPressFired = false
                     params?.let {
                         startX = it.x
                         startY = it.y
                     }
-                    v.postDelayed(startTextDrag, LONG_PRESS_DRAG_MS)
+                    if (!docked) v.postDelayed(startTextDrag, LONG_PRESS_DRAG_MS)
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     if (longPressFired) return true
                     val dx = event.rawX - downRawX
                     val dy = event.rawY - downRawY
-                    if (dx * dx + dy * dy > touchSlop * touchSlop) {
+                    if (!moved && dx * dx + dy * dy > touchSlop * touchSlop) {
+                        moved = true
                         v.removeCallbacks(startTextDrag)
+                        if (!docked) showDeleteTarget()
                     }
+                    if (!moved) return true
                     val p = params ?: return true
-                    p.x = (startX + dx).toInt()
-                    p.y = (startY + dy).toInt()
+                    if (docked) {
+                        p.y = (startY + dy).toInt()
+                    } else {
+                        p.x = (startX + dx).toInt()
+                        p.y = (startY + dy).toInt()
+                    }
                     updateViewLayoutSafely(v, p)
+                    if (!docked) setDeleteTargetActive(isOverDeleteTarget(event.rawX, event.rawY))
                     return true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.removeCallbacks(startTextDrag)
-                    if (!longPressFired && event.actionMasked == MotionEvent.ACTION_UP &&
-                        isOverDeleteTarget(event.rawX, event.rawY)
-                    ) {
+                    val isUp = event.actionMasked == MotionEvent.ACTION_UP
+                    if (!longPressFired && isUp && !docked && isOverDeleteTarget(event.rawX, event.rawY)) {
                         hide()
                         onClosed()
                         return true
                     }
-                    if (!longPressFired) {
-                        val p = params ?: return true
-                        startX = p.x
-                        startY = p.y
-                        onMoved(p.x, p.y)
+                    deleteTarget?.animate()?.alpha(0f)?.setDuration(100L)?.withEndAction {
+                        detachDeleteTarget()
+                    }?.start()
+                    if (!longPressFired && !moved && docked && isUp) {
+                        expandFromEdge()
+                        longPressFired = false
+                        return true
+                    }
+                    if (!longPressFired && moved) {
+                        if (docked) {
+                            val p = params ?: return true
+                            val centerX = p.x + p.width / 2f
+                            if (centerX > 72.dp(appContext) && centerX < screenWidth - 72.dp(appContext)) {
+                                expandFromEdge()
+                            } else {
+                                snapToEdge(centerX < screenWidth / 2f)
+                            }
+                        } else {
+                            checkEdgeSnap()
+                            params?.let { onMoved(it.x, it.y) }
+                        }
                     }
                     longPressFired = false
+                    moved = false
                     return true
                 }
             }
@@ -161,10 +322,13 @@ class QuickNoteFloatingWindow(
     companion object {
         private const val TAG = "QuickNote"
         private const val LONG_PRESS_DRAG_MS = 500L
+        private const val CARD_WIDTH_DP = 280
+        private const val DOCK_WIDTH_DP = 40
+        private const val DOCK_HEIGHT_DP = 76
+        private const val DELETE_WIDTH_DP = 180
+        private const val DELETE_HEIGHT_DP = 72
     }
 }
 
-private fun Float.dp(appContext: Context): Int =
-    (this * appContext.resources.displayMetrics.density + 0.5f).toInt()
-
-private fun Int.dp(appContext: Context): Int = toFloat().dp(appContext)
+private fun Int.dp(context: Context): Int =
+    (this * context.resources.displayMetrics.density + 0.5f).roundToInt()
