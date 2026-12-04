@@ -95,12 +95,11 @@ class QuickNoteFloatingWindow(
         val view = card ?: return
         if (docked) {
             view.radius = 20.dp(appContext).toFloat()
-            view.setCardBackgroundColor(DynamicColorUtils.primaryColor)
+            view.setCardBackgroundColor(
+                (DynamicColorUtils.primaryColor and 0x00FFFFFF) or 0xB4000000.toInt()
+            )
             content?.apply {
-                text = "记"
-                setTextColor(android.graphics.Color.WHITE)
-                textSize = 14f
-                gravity = Gravity.CENTER
+                text = ""
                 setPadding(0, 0, 0, 0)
             }
         } else {
@@ -287,6 +286,7 @@ class QuickNoteFloatingWindow(
         p.height = height
         p.x = if (toStart) -width / 2 else screenWidth - width / 2
         p.y = (centerY - height / 2).coerceIn(0, (screenHeight - height).coerceAtLeast(0))
+        hideControlPanel()
         applyAppearance()
         updateViewLayoutSafely(view, p)
         onStateChanged(if (toStart) 0 else screenWidth - width, p.y, true, toStart)
@@ -296,12 +296,11 @@ class QuickNoteFloatingWindow(
         val p = params ?: return
         val view = card ?: return
         val width = CARD_WIDTH_DP.dp(appContext)
-        val centerY = p.y + p.height / 2
         docked = false
         p.width = width
         p.height = WindowManager.LayoutParams.WRAP_CONTENT
-        p.x = if (dockedToStart) 24.dp(appContext) else (screenWidth - width - 24.dp(appContext)).coerceAtLeast(0)
-        p.y = (centerY - 40.dp(appContext)).coerceIn(0, (screenHeight - 80.dp(appContext)).coerceAtLeast(0))
+        p.x = ((screenWidth - width) / 2).coerceAtLeast(0)
+        p.y = ((screenHeight - 80.dp(appContext)) / 2).coerceAtLeast(0)
         applyAppearance()
         updateViewLayoutSafely(view, p)
         onStateChanged(p.x, p.y, false, dockedToStart)
@@ -348,7 +347,10 @@ class QuickNoteFloatingWindow(
                     if (!moved) return true
                     val p = params ?: return true
                     if (docked) {
-                        p.y = (startY + dy).toInt()
+                        when {
+                            abs(dx) > 72.dp(appContext) -> expandFromEdge()
+                            else -> p.y = (startY + dy).toInt()
+                        }
                     } else {
                         p.x = (startX + dx).toInt()
                         p.y = (startY + dy).toInt()
