@@ -90,17 +90,17 @@ class QuickNoteFloatingWindow(
     private fun applyAppearance() {
         val view = card ?: return
         if (docked) {
-            view.setCardCornerRadius(20f.dp(appContext).toFloat())
+            view.setCardCornerRadius(20.dp(appContext).toFloat())
             view.setCardBackgroundColor(DynamicColorUtils.primaryColor)
             content?.apply {
                 text = "记"
-                setTextColor(DynamicColorUtils.onPrimaryColor)
+                setTextColor(android.graphics.Color.WHITE)
                 textSize = 14f
                 gravity = Gravity.CENTER
                 setPadding(0, 0, 0, 0)
             }
         } else {
-            view.setCardCornerRadius(15f.dp(appContext).toFloat())
+            view.setCardCornerRadius(15.dp(appContext).toFloat())
             view.setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
             content?.apply {
                 text = fullText
@@ -146,8 +146,8 @@ class QuickNoteFloatingWindow(
             gravity = Gravity.CENTER
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadii = floatArrayOf(18f.dp(appContext).toFloat(), 18f.dp(appContext).toFloat(),
-                    18f.dp(appContext).toFloat(), 18f.dp(appContext).toFloat(), 0f, 0f, 0f, 0f)
+                cornerRadii = floatArrayOf(18.dp(appContext).toFloat(), 18.dp(appContext).toFloat(),
+                    18.dp(appContext).toFloat(), 18.dp(appContext).toFloat(), 0f, 0f, 0f, 0f)
                 setColor(0xFFE5484D.toInt())
                 setStroke(2.dp(appContext), 0xFFFFDAD6.toInt())
             }
