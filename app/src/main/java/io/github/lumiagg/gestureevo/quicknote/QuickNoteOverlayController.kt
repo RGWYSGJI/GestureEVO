@@ -45,7 +45,9 @@ class QuickNoteOverlayController(
         } else {
             note
         }
-        QuickNoteStore.saveNote(context, placed)
+        if (placed != note) {
+            QuickNoteStore.saveNote(context, placed)
+        }
         val window = QuickNoteFloatingWindow(
             appContext = context,
             scope = scope,
