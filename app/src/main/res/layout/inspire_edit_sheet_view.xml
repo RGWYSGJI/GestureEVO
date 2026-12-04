@@ -70,9 +70,10 @@
             android:layout_height="wrap_content"
             android:gravity="top|start"
             android:inputType="textMultiLine|textCapSentences"
-            android:maxLines="10"
-            android:minLines="5"
-            android:scrollHorizontally="false" />
+            android:maxLines="6"
+            android:minLines="3"
+            android:scrollHorizontally="false"
+            android:scrollbars="vertical" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
