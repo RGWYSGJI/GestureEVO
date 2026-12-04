@@ -11,10 +11,12 @@ import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.TextView
 import com.google.android.material.card.MaterialCardView
+import io.github.lumiagg.gestureevo.databinding.PinFloatingControlPanelBinding
 import io.github.lumiagg.gestureevo.databinding.PinFloatingViewBinding
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
 import io.github.lumiagg.gestureevo.pin.LongPressDragDetector
 import io.github.lumiagg.gestureevo.pin.PinDragSend
+import io.github.lumiagg.gestureevo.utils.ClipboardUtils
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
@@ -36,6 +38,7 @@ class QuickNoteFloatingWindow(
     private var dockedToStart = true
     private var deleteTarget: TextView? = null
     private var deleteTargetParams: WindowManager.LayoutParams? = null
+    private var controlPanel: View? = null
     private val screenWidth = appContext.resources.displayMetrics.widthPixels
     private val screenHeight = appContext.resources.displayMetrics.heightPixels
 
@@ -114,6 +117,7 @@ class QuickNoteFloatingWindow(
     }
 
     fun hide() {
+        hideControlPanel()
         detachDeleteTarget()
         card?.let { detachViewSafely(it) }
         card = null
@@ -146,6 +150,54 @@ class QuickNoteFloatingWindow(
             }
         }
         return root
+    }
+
+    private fun toggleControlPanel() {
+        if (controlPanel != null) {
+            hideControlPanel()
+            return
+        }
+        val currentCard = card ?: return
+        val currentParams = params ?: return
+        val binding = PinFloatingControlPanelBinding.inflate(LayoutInflater.from(appContext))
+        binding.rotateButton.visibility = View.GONE
+        binding.transparencySlider.value = currentCard.alpha.coerceIn(0.1f, 1f)
+        binding.transparencySlider.addOnChangeListener { _, value, _ ->
+            currentCard.alpha = value
+        }
+        binding.copyButton.setOnClickListener {
+            ClipboardUtils.copyText(appContext, fullText)
+            hideControlPanel()
+        }
+        binding.deleteButton.setOnClickListener {
+            hideControlPanel()
+            hide()
+            onClosed()
+        }
+        val panel = binding.root
+        val panelParams = WindowManager.LayoutParams().apply {
+            configureAccessibilityOverlay(
+                flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                    WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                width = WindowManager.LayoutParams.WRAP_CONTENT,
+                height = WindowManager.LayoutParams.WRAP_CONTENT,
+                gravity = Gravity.TOP or Gravity.START,
+                format = PixelFormat.TRANSLUCENT,
+                x = currentParams.x.coerceIn(0, (screenWidth - 280.dp(appContext)).coerceAtLeast(0)),
+                y = (currentParams.y + currentCard.height + 4.dp(appContext))
+                    .coerceAtMost((screenHeight - 120.dp(appContext)).coerceAtLeast(0)),
+                title = "QuickNoteControls",
+            )
+        }
+        controlPanel = panel
+        addViewSafely(panel, panelParams)
+    }
+
+    private fun hideControlPanel() {
+        controlPanel?.let { detachViewSafely(it) }
+        controlPanel = null
     }
 
     private fun startTextDrag(): Boolean {
@@ -290,6 +342,7 @@ class QuickNoteFloatingWindow(
                     val dy = event.rawY - downRawY
                     if (!moved && dx * dx + dy * dy > touchSlop * touchSlop) {
                         moved = true
+                        hideControlPanel()
                         if (!docked) showDeleteTarget()
                     }
                     if (!moved) return true
@@ -314,8 +367,12 @@ class QuickNoteFloatingWindow(
                     deleteTarget?.animate()?.alpha(0f)?.setDuration(100L)?.withEndAction {
                         detachDeleteTarget()
                     }?.start()
-                    if (!moved && docked && isUp) {
-                        expandFromEdge()
+                    if (!moved && isUp) {
+                        if (docked) {
+                            expandFromEdge()
+                        } else {
+                            toggleControlPanel()
+                        }
                         return true
                     }
                     if (moved) {
