@@ -13,9 +13,9 @@ import android.widget.TextView
 import com.google.android.material.card.MaterialCardView
 import io.github.lumiagg.gestureevo.databinding.PinFloatingViewBinding
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
+import io.github.lumiagg.gestureevo.pin.LongPressDragDetector
 import io.github.lumiagg.gestureevo.pin.PinDragSend
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
-import io.github.lumiagg.gestureevo.utils.VibratorUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -131,10 +131,28 @@ class QuickNoteFloatingWindow(
             setTextColor(DynamicColorUtils.onSurfaceColor)
         }
         content = cardBinding.textView
-        return cardBinding.root.apply {
-            setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
-            setOnTouchListener(DragHandler())
+        val root = cardBinding.root
+        root.setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
+        val dragHandler = DragHandler()
+        val textDragDetector = LongPressDragDetector(
+            view = root,
+            onDragSend = { startTextDrag() },
+        )
+        root.setOnTouchListener { v, event ->
+            if (!docked && textDragDetector.onTouch(v, event)) {
+                true
+            } else {
+                dragHandler.onTouch(v, event)
+            }
         }
+        return root
+    }
+
+    private fun startTextDrag(): Boolean {
+        val target = card ?: return false
+        val text = fullText.trim()
+        if (text.isEmpty() || !target.isAttachedToWindow) return false
+        return PinDragSend.start(target, PinDragSend.clipForText(text))
     }
 
     private fun ensureDeleteTarget(): TextView? {
@@ -253,15 +271,7 @@ class QuickNoteFloatingWindow(
         private var downRawX = 0f
         private var downRawY = 0f
         private var moved = false
-        private var longPressFired = false
-        private var textDragStarted = false
         private val touchSlop = ViewConfiguration.get(appContext).scaledTouchSlop
-
-        private val armTextDrag = Runnable {
-            if (docked) return@Runnable
-            longPressFired = true
-            VibratorUtils.vibrator(appContext, true)
-        }
 
         override fun onTouch(v: View, event: MotionEvent): Boolean {
             when (event.actionMasked) {
@@ -269,13 +279,10 @@ class QuickNoteFloatingWindow(
                     downRawX = event.rawX
                     downRawY = event.rawY
                     moved = false
-                    longPressFired = false
-                    textDragStarted = false
                     params?.let {
                         startX = it.x
                         startY = it.y
                     }
-                    if (!docked) v.postDelayed(armTextDrag, LONG_PRESS_DRAG_MS)
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -283,22 +290,9 @@ class QuickNoteFloatingWindow(
                     val dy = event.rawY - downRawY
                     if (!moved && dx * dx + dy * dy > touchSlop * touchSlop) {
                         moved = true
-                        if (!longPressFired) v.removeCallbacks(armTextDrag)
                         if (!docked) showDeleteTarget()
                     }
                     if (!moved) return true
-                    if (longPressFired && !textDragStarted) {
-                        textDragStarted = true
-                        val target = card
-                        val text = fullText.trim()
-                        if (target != null && text.isNotEmpty() && target.isAttachedToWindow &&
-                            PinDragSend.start(target, PinDragSend.clipForText(text))
-                        ) {
-                            return true
-                        }
-                        longPressFired = false
-                    }
-                    if (longPressFired) return true
                     val p = params ?: return true
                     if (docked) {
                         p.y = (startY + dy).toInt()
@@ -311,9 +305,8 @@ class QuickNoteFloatingWindow(
                     return true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    v.removeCallbacks(armTextDrag)
                     val isUp = event.actionMasked == MotionEvent.ACTION_UP
-                    if (!longPressFired && isUp && !docked && isOverDeleteTarget(event.rawX, event.rawY)) {
+                    if (isUp && !docked && isOverDeleteTarget(event.rawX, event.rawY)) {
                         hide()
                         onClosed()
                         return true
@@ -321,12 +314,11 @@ class QuickNoteFloatingWindow(
                     deleteTarget?.animate()?.alpha(0f)?.setDuration(100L)?.withEndAction {
                         detachDeleteTarget()
                     }?.start()
-                    if (!longPressFired && !moved && docked && isUp) {
+                    if (!moved && docked && isUp) {
                         expandFromEdge()
-                        longPressFired = false
                         return true
                     }
-                    if (!longPressFired && moved) {
+                    if (moved) {
                         if (docked) {
                             val p = params ?: return true
                             val centerX = p.x + p.width / 2f
@@ -342,8 +334,6 @@ class QuickNoteFloatingWindow(
                             }
                         }
                     }
-                    longPressFired = false
-                    moved = false
                     return true
                 }
             }
@@ -353,7 +343,6 @@ class QuickNoteFloatingWindow(
 
     companion object {
         private const val TAG = "QuickNote"
-        private const val LONG_PRESS_DRAG_MS = 500L
         private const val CARD_WIDTH_DP = 280
         private const val DOCK_WIDTH_DP = 40
         private const val DOCK_HEIGHT_DP = 76
