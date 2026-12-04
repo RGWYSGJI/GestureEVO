@@ -12,6 +12,7 @@ import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.TextView
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
 import io.github.lumiagg.gestureevo.databinding.PinFloatingControlPanelBinding
 import io.github.lumiagg.gestureevo.databinding.PinFloatingViewBinding
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
@@ -57,6 +58,15 @@ class QuickNoteFloatingWindow(
     }
     private val screenWidth get() = appContext.resources.displayMetrics.widthPixels
     private val screenHeight get() = appContext.resources.displayMetrics.heightPixels
+    private val cardSurfaceColor: Int
+        get() {
+            val surface = MaterialColors.getColor(
+                DynamicColorUtils.dynamicThemedContext(appContext),
+                com.google.android.material.R.attr.colorSurface,
+                0,
+            )
+            return if (surface != 0) surface else DynamicColorUtils.surfaceContainerHighColor
+        }
 
     fun show(note: QuickNoteStore.Note) {
         fullText = note.text
@@ -122,7 +132,7 @@ class QuickNoteFloatingWindow(
             }
         } else {
             view.radius = 15.dp(appContext).toFloat()
-            view.setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
+            view.setCardBackgroundColor(cardSurfaceColor)
             content?.apply {
                 text = fullText
                 setTextColor(DynamicColorUtils.onSurfaceColor)
@@ -153,7 +163,7 @@ class QuickNoteFloatingWindow(
         }
         content = cardBinding.textView
         val root = cardBinding.root
-        root.setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
+        root.setCardBackgroundColor(cardSurfaceColor)
         val dragHandler = DragHandler()
         root.setOnTouchListener { v, event ->
             when (event.actionMasked) {
