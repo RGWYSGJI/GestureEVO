@@ -326,7 +326,9 @@ class QuickNoteFloatingWindow(
                             }
                         } else {
                             checkEdgeSnap()
-                            params?.let { onStateChanged(it.x, it.y, false, dockedToStart) }
+                            if (!docked) {
+                                params?.let { onStateChanged(it.x, it.y, false, dockedToStart) }
+                            }
                         }
                     }
                     longPressFired = false
