@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.InputType
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
@@ -29,14 +30,16 @@ class InspireEditSheetView @JvmOverloads constructor(
     fun bind(
         title: String,
         hint: String,
-        scopeText: String,
+        scopeText: String?,
         defaultText: String,
         onCancel: () -> Unit,
         onConfirm: (String) -> Unit,
     ) = with(binding) {
         this.title.text = title
         textInputLayout.hint = hint
-        scopeValue.text = scopeText
+        scopeLabel.visibility = if (scopeText == null) View.GONE else View.VISIBLE
+        scopeValue.visibility = if (scopeText == null) View.GONE else View.VISIBLE
+        scopeValue.text = scopeText.orEmpty()
         inputField.apply {
             inputType =
                 InputType.TYPE_CLASS_TEXT or
@@ -68,27 +71,30 @@ fun showInspireEditBottomSheet(
     context: Context,
     title: String,
     hint: String,
-    scopeText: String,
+    scopeText: String?,
     defaultText: String,
     disableDragToDismiss: Boolean = true,
+    onCancel: (() -> Unit)? = null,
     onConfirm: (String) -> Unit,
 ) {
-    val themedContext = DynamicColorUtils.dynamicThemedContext(context)
     val dialog =
-        BottomSheetDialog(themedContext, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
+        BottomSheetDialog(context, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
     dialog.window?.setSoftInputMode(
         WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
             WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
     )
     dialog.setCanceledOnTouchOutside(!disableDragToDismiss)
 
-    val contentView = InspireEditSheetView(themedContext)
+    val contentView = InspireEditSheetView(context)
     contentView.bind(
         title = title,
         hint = hint,
         scopeText = scopeText,
         defaultText = defaultText,
-        onCancel = { dialog.dismiss() },
+        onCancel = {
+            dialog.dismiss()
+            onCancel?.invoke()
+        },
         onConfirm = {
             onConfirm(it)
             dialog.dismiss()

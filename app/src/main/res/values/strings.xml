@@ -1332,4 +1332,9 @@
     <string name="screen_content_radar_choose">轻点选择链接</string>
     <string name="screen_content_radar_choose_app">轻点选择打开应用</string>
     <string name="screen_content_radar_open">轻点打开链接</string>
+    <string name="gesture_action_quick_note">随手记</string>
+    <string name="quick_note_title">随手记</string>
+    <string name="quick_note_hint">待输入内容</string>
+    <string name="quick_note_empty">请输入内容</string>
+    <string name="quick_note_close">关闭随手记</string>
 </resources>

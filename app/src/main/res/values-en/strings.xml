@@ -1331,4 +1331,9 @@ Create a rule or import templates to get started</string>
     <string name="screen_content_radar_choose">Tap to choose a link</string>
     <string name="screen_content_radar_choose_app">Tap to choose an app</string>
     <string name="screen_content_radar_open">Tap to open link</string>
+    <string name="gesture_action_quick_note">Quick note</string>
+    <string name="quick_note_title">Quick note</string>
+    <string name="quick_note_hint">Enter text</string>
+    <string name="quick_note_empty">Please enter some text</string>
+    <string name="quick_note_close">Close quick note</string>
 </resources>

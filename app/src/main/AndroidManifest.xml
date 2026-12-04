@@ -54,6 +54,13 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".quicknote.QuickNoteActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.GestureEVO.transparent"
+            android:windowSoftInputMode="adjustResize|stateVisible" />
+
+        <activity
             android:name=".search.QuickSearchActivity"
             android:exported="true"
             android:launchMode="singleInstance"

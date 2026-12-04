@@ -46,6 +46,7 @@ import io.github.lumiagg.gestureevo.gesture.config.FreeTriggerDataManager
 import io.github.lumiagg.gestureevo.gesture.config.FreeTriggerConfig
 import io.github.lumiagg.gestureevo.gesture.config.GestureActionType
 import io.github.lumiagg.gestureevo.gesture.ui.ActionView
+import io.github.lumiagg.gestureevo.quicknote.QuickNoteActivity
 import io.github.lumiagg.gestureevo.search.QuickSearchActivity
 import io.github.lumiagg.gestureevo.utils.RecentAppsRecorder.isLauncherPackage
 import io.github.lumiagg.gestureevo.utils.Rom.RomFreeFormCode
@@ -174,6 +175,14 @@ class ActionProxy(private val context: Context, linkString: String) {
 
             GestureActionType.OPEN_SHELL -> {
                 launchShell(shell ?: return)
+            }
+
+            GestureActionType.QUICK_NOTE -> {
+                context.startActivity(
+                    Intent(context, QuickNoteActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                )
             }
 
             GestureActionType.SEARCH -> {

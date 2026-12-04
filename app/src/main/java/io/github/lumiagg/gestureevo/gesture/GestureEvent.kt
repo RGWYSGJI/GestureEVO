@@ -52,6 +52,8 @@ data class AccessibilityActionEvent(
 
 data class SearchEvent(val task: InjectionTask)
 
+data class QuickNoteEvent(val text: String, val x: Int, val y: Int)
+
 data class PinPoolEvent(val show: Boolean, val side: String? = null)
 
 data class ScreenSearchEvent(val show: Boolean = true, val side: String? = null)
@@ -65,6 +67,7 @@ object EventBusManager {
     val searchEventBus = MutableSharedFlow<SearchEvent>()
     val pinPoolEventBus = MutableSharedFlow<PinPoolEvent>()
     val screenSearchEventBus = MutableSharedFlow<ScreenSearchEvent>()
+    val quickNoteEventBus = MutableSharedFlow<QuickNoteEvent>()
     internal val sideAppIndexEventBus = MutableSharedFlow<String>()
 
     fun produceActionViewEvent(lifecycleScope: CoroutineScope, event: ActionViewEvent) =
@@ -96,6 +99,9 @@ object EventBusManager {
 
     suspend fun produceScreenSearchEvent(event: ScreenSearchEvent) =
         screenSearchEventBus.emitOnIo(event)
+
+    suspend fun produceQuickNoteEvent(event: QuickNoteEvent) =
+        quickNoteEventBus.emitOnIo(event)
 
     private suspend fun <T> MutableSharedFlow<T>.emitOnIo(event: T) =
         withContext(Dispatchers.IO) { emit(event) }
