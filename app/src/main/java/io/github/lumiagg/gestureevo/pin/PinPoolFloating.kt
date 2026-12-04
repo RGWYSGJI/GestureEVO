@@ -391,7 +391,7 @@ class PinPoolFloating : AppCompatActivity() {
             } else {
                 Gravity.END
             }
-            cardLayoutParams.gravity = horizontalGravity or Gravity.CENTER_VERTICAL
+            cardLayoutParams.gravity = horizontalGravity or Gravity.BOTTOM
             cardLayoutParams.setMargins(margin, margin, margin, margin)
             binding.cardContainer.radius = 20.dp2px
             applySystemBarColors(Color.TRANSPARENT)
