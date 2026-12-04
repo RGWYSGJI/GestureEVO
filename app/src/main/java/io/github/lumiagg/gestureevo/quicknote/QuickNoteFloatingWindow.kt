@@ -14,10 +14,10 @@ import com.google.android.material.card.MaterialCardView
 import io.github.lumiagg.gestureevo.databinding.PinFloatingControlPanelBinding
 import io.github.lumiagg.gestureevo.databinding.PinFloatingViewBinding
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
-import io.github.lumiagg.gestureevo.pin.LongPressDragDetector
 import io.github.lumiagg.gestureevo.pin.PinDragSend
 import io.github.lumiagg.gestureevo.utils.ClipboardUtils
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
+import io.github.lumiagg.gestureevo.utils.VibratorUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -40,6 +40,18 @@ class QuickNoteFloatingWindow(
     private var deleteTargetParams: WindowManager.LayoutParams? = null
     private var controlPanel: View? = null
     private var dockedYRatio = 0.5f
+    private var textDragStarted = false
+    private var downRawX = 0f
+    private var downRawY = 0f
+    private val touchSlop = ViewConfiguration.get(appContext).scaledTouchSlop
+    private val longPressRunnable = Runnable {
+        textDragStarted = true
+        if (!startTextDrag()) {
+            textDragStarted = false
+            return@Runnable
+        }
+        VibratorUtils.vibrator(appContext, true)
+    }
     private val screenWidth get() = appContext.resources.displayMetrics.widthPixels
     private val screenHeight get() = appContext.resources.displayMetrics.heightPixels
 
@@ -140,15 +152,38 @@ class QuickNoteFloatingWindow(
         val root = cardBinding.root
         root.setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
         val dragHandler = DragHandler()
-        val textDragDetector = LongPressDragDetector(
-            view = root,
-            onDragSend = { startTextDrag() },
-        )
         root.setOnTouchListener { v, event ->
-            if (!docked && textDragDetector.onTouch(v, event)) {
-                true
-            } else {
-                dragHandler.onTouch(v, event)
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    textDragStarted = false
+                    downRawX = event.rawX
+                    downRawY = event.rawY
+                    if (!docked) {
+                        v.removeCallbacks(longPressRunnable)
+                        v.postDelayed(
+                            longPressRunnable,
+                            ViewConfiguration.getLongPressTimeout().toLong(),
+                        )
+                    }
+                    dragHandler.onTouch(v, event)
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downRawX
+                    val dy = event.rawY - downRawY
+                    if (!docked && !textDragStarted && dx * dx + dy * dy > touchSlop * touchSlop) {
+                        v.removeCallbacks(longPressRunnable)
+                    }
+                    if (textDragStarted) true else dragHandler.onTouch(v, event)
+                }
+
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.removeCallbacks(longPressRunnable)
+                    textDragStarted = false
+                    dragHandler.onTouch(v, event)
+                }
+
+                else -> dragHandler.onTouch(v, event)
             }
         }
         return root
