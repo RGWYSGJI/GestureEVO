@@ -6,7 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 /** Owns the single quick-note overlay and keeps its persisted text/position in sync. */
 class QuickNoteOverlayController(
     private val context: Context,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) {
     private var window: QuickNoteFloatingWindow? = null
 
@@ -27,7 +27,7 @@ class QuickNoteOverlayController(
 
     private fun show(note: QuickNoteStore.Note) {
         val target = window ?: QuickNoteFloatingWindow(
-            context = context,
+            appContext = context,
             scope = scope,
             onMoved = { x, y -> QuickNoteStore.updatePosition(context, x, y) },
             onClosed = {

@@ -18,11 +18,11 @@ import kotlinx.coroutines.CoroutineScope
 
 /** Single quick-note overlay backed by an accessibility overlay window. */
 class QuickNoteFloatingWindow(
-    context: Context,
+    private val appContext: Context,
     scope: CoroutineScope,
     private val onMoved: (Int, Int) -> Unit,
     private val onClosed: () -> Unit,
-) : BaseFloatingWindow(context, scope, TAG) {
+) : BaseFloatingWindow(appContext, scope, TAG) {
 
     private var card: MaterialCardView? = null
     private var params: WindowManager.LayoutParams? = null
@@ -41,15 +41,15 @@ class QuickNoteFloatingWindow(
         }
         val view = buildCard(note)
         val hasPosition = note.x != 0 || note.y != 0
-        val initialX = if (hasPosition) note.x else 24.dp(context)
-        val initialY = if (hasPosition) note.y else 160.dp(context)
+        val initialX = if (hasPosition) note.x else 24.dp(appContext)
+        val initialY = if (hasPosition) note.y else 160.dp(appContext)
         val layoutParams = WindowManager.LayoutParams().apply {
             configureAccessibilityOverlay(
                 flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                     WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-                width = (280f.dp(context)).toInt(),
+                width = (280f.dp(appContext)).toInt(),
                 height = WindowManager.LayoutParams.WRAP_CONTENT,
                 gravity = Gravity.TOP or Gravity.START,
                 format = PixelFormat.TRANSLUCENT,
@@ -71,40 +71,40 @@ class QuickNoteFloatingWindow(
     }
 
     private fun buildCard(note: QuickNoteStore.Note): MaterialCardView {
-        val card = MaterialCardView(context).apply {
-            radius = 16f.dp(context)
-            cardElevation = 6f.dp(context)
+        val card = MaterialCardView(appContext).apply {
+            radius = 16f.dp(appContext).toFloat()
+            cardElevation = 6f.dp(appContext).toFloat()
             setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
         }
-        val root = LinearLayout(context).apply {
+        val root = LinearLayout(appContext).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(12.dp(context), 8.dp(context), 12.dp(context), 12.dp(context))
+            setPadding(12.dp(appContext), 8.dp(appContext), 12.dp(appContext), 12.dp(appContext))
         }
-        val header = LinearLayout(context).apply {
+        val header = LinearLayout(appContext).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val title = TextView(context).apply {
-            text = context.getString(io.github.lumiagg.gestureevo.R.string.quick_note_title)
+        val title = TextView(appContext).apply {
+            text = appContext.getString(io.github.lumiagg.gestureevo.R.string.quick_note_title)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(DynamicColorUtils.onSurfaceVariantColor)
         }
-        val close = ImageButton(context).apply {
+        val close = ImageButton(appContext).apply {
             setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
             background = null
-            contentDescription = context.getString(io.github.lumiagg.gestureevo.R.string.quick_note_close)
+            contentDescription = appContext.getString(io.github.lumiagg.gestureevo.R.string.quick_note_close)
             setOnClickListener {
                 hide()
                 onClosed()
             }
         }
-        header.addView(title, LinearLayout.LayoutParams(0, 48.dp(context), 1f))
-        header.addView(close, LinearLayout.LayoutParams(48.dp(context), 48.dp(context)))
-        content = TextView(context).apply {
+        header.addView(title, LinearLayout.LayoutParams(0, 48.dp(appContext), 1f))
+        header.addView(close, LinearLayout.LayoutParams(48.dp(appContext), 48.dp(appContext)))
+        content = TextView(appContext).apply {
             text = note.text
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(DynamicColorUtils.onSurfaceColor)
-            setPadding(0, 4.dp(context), 0, 4.dp(context))
+            setPadding(0, 4.dp(appContext), 0, 4.dp(appContext))
         }
         root.addView(header)
         root.addView(content, LinearLayout.LayoutParams(
@@ -154,7 +154,7 @@ class QuickNoteFloatingWindow(
     }
 }
 
-private fun Float.dp(context: Context): Int =
-    (this * context.resources.displayMetrics.density + 0.5f).toInt()
+private fun Float.dp(appContext: Context): Int =
+    (this * appContext.resources.displayMetrics.density + 0.5f).toInt()
 
-private fun Int.dp(context: Context): Int = toFloat().dp(context)
+private fun Int.dp(appContext: Context): Int = toFloat().dp(appContext)
