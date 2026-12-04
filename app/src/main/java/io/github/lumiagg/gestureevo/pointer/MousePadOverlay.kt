@@ -189,6 +189,13 @@ class MousePadOverlay(
         buttons[direction] = button
     }
 
+    /** True when the point starts on a control bar rather than the open trackpad area. */
+    fun isPointOnControls(x: Float, y: Float): Boolean {
+        fun contains(view: View): Boolean =
+            x >= view.left && x <= view.right && y >= view.top && y <= view.bottom
+        return contains(topBar) || contains(bottomBar) || contains(directionStrip)
+    }
+
     /** Stops a direction hold if the pad is hidden while the finger is still down. */
     fun cancelDirectionHold() {
         val direction = activeDirection ?: return

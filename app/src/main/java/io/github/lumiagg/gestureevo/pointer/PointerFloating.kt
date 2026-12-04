@@ -126,6 +126,7 @@ class PointerFloating(
     private var touchAreaOffsetDp = 0
     private var mouseModeActive = false
     private var mouseLongPressHoldActive = false
+    private var mousePadControlGesture = false
     private val pointerHoldSession by lazy {
         PointerDragSession(context, context) { onPointerHoldStopped() }
     }
@@ -235,6 +236,22 @@ class PointerFloating(
             title = "GestureEVO:PointerFloating:Touch",
         )
         touchView.setOnTouchListener { _, event ->
+            if (!mouseModeActive) {
+                pointerManger.onTouchEvent(event, fromTouchView = true)
+                return@setOnTouchListener false
+            }
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                mousePadControlGesture = mousePadOverlay.isPointOnControls(event.x, event.y)
+                if (mousePadControlGesture) return@setOnTouchListener true
+            }
+            if (mousePadControlGesture) {
+                if (event.actionMasked == MotionEvent.ACTION_UP ||
+                    event.actionMasked == MotionEvent.ACTION_CANCEL
+                ) {
+                    mousePadControlGesture = false
+                }
+                return@setOnTouchListener true
+            }
             pointerManger.onTouchEvent(event, fromTouchView = true)
             // Consume the event while mouse mode owns the session. Otherwise the touch can
             // fall through to the full-screen pointer layer, whose outside-tap handler exits.
@@ -594,6 +611,7 @@ class PointerFloating(
 
     /** Clears mouse-mode-only state. Safe to call repeatedly. */
     private fun resetMouseModeState() {
+        mousePadControlGesture = false
         mouseModeActive = false
         mouseHoldDirection = null
         cancelMouseScrollJobs()
