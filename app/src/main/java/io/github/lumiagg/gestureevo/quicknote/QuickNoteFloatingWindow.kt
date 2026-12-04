@@ -40,6 +40,9 @@ class QuickNoteFloatingWindow(
             return
         }
         val view = buildCard(note)
+        val hasPosition = note.x != 0 || note.y != 0
+        val initialX = if (hasPosition) note.x else 24.dp(context)
+        val initialY = if (hasPosition) note.y else 160.dp(context)
         val layoutParams = WindowManager.LayoutParams().apply {
             configureAccessibilityOverlay(
                 flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -50,8 +53,8 @@ class QuickNoteFloatingWindow(
                 height = WindowManager.LayoutParams.WRAP_CONTENT,
                 gravity = Gravity.TOP or Gravity.START,
                 format = PixelFormat.TRANSLUCENT,
-                x = note.x,
-                y = note.y,
+                x = initialX,
+                y = initialY,
                 title = "QuickNote",
             )
         }
