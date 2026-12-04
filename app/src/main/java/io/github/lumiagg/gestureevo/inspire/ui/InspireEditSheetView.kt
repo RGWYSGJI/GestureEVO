@@ -33,6 +33,7 @@ class InspireEditSheetView @JvmOverloads constructor(
         scopeText: String?,
         defaultText: String,
         showCancelButton: Boolean = true,
+        confirmValidator: ((String) -> Boolean)? = null,
         onCancel: () -> Unit,
         onConfirm: (String) -> Unit,
     ) = with(binding) {
@@ -47,8 +48,8 @@ class InspireEditSheetView @JvmOverloads constructor(
                 InputType.TYPE_CLASS_TEXT or
                     InputType.TYPE_TEXT_FLAG_MULTI_LINE or
                     InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            minLines = 5
-            maxLines = 10
+            minLines = 3
+            maxLines = 6
             isSingleLine = false
             setText(defaultText)
             setSelection(text?.length ?: 0)
@@ -56,7 +57,9 @@ class InspireEditSheetView @JvmOverloads constructor(
         btnCancel.visibility = if (showCancelButton) View.VISIBLE else View.GONE
         btnCancel.setOnClickListener { onCancel() }
         btnConfirm.setOnClickListener {
-            onConfirm(inputField.text?.toString().orEmpty())
+            val value = inputField.text?.toString().orEmpty()
+            if (confirmValidator?.invoke(value) == false) return@setOnClickListener
+            onConfirm(value)
         }
     }
 
@@ -78,6 +81,7 @@ fun showInspireEditBottomSheet(
     defaultText: String,
     disableDragToDismiss: Boolean = true,
     showCancelButton: Boolean = true,
+    confirmValidator: ((String) -> Boolean)? = null,
     onCancel: (() -> Unit)? = null,
     onConfirm: (String) -> Unit,
 ) {
@@ -96,6 +100,7 @@ fun showInspireEditBottomSheet(
         scopeText = scopeText,
         defaultText = defaultText,
         showCancelButton = showCancelButton,
+        confirmValidator = confirmValidator,
         onCancel = {
             dialog.dismiss()
             onCancel?.invoke()

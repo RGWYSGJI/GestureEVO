@@ -25,14 +25,16 @@ class QuickNoteActivity : AppCompatActivity() {
             scopeText = null,
             defaultText = "",
             showCancelButton = false,
+            confirmValidator = { input ->
+                val empty = input.trim().isEmpty()
+                if (empty) {
+                    Toast.makeText(this, R.string.quick_note_empty, Toast.LENGTH_SHORT).show()
+                }
+                !empty
+            },
             onCancel = { finish() },
             onConfirm = { input ->
                 val text = input.trim()
-                if (text.isEmpty()) {
-                    Toast.makeText(this, R.string.quick_note_empty, Toast.LENGTH_SHORT).show()
-                    finish()
-                    return@showInspireEditBottomSheet
-                }
                 val note = QuickNoteStore.Note(text = text, x = 0, y = 0)
                 QuickNoteStore.save(this, note)
                 lifecycleScope.launch {
