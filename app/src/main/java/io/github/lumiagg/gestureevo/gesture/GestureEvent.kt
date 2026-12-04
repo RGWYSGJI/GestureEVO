@@ -52,7 +52,7 @@ data class AccessibilityActionEvent(
 
 data class SearchEvent(val task: InjectionTask)
 
-data class QuickNoteEvent(val text: String, val x: Int, val y: Int)
+data class QuickNoteEvent(val id: String, val text: String, val x: Int, val y: Int)
 
 data class PinPoolEvent(val show: Boolean, val side: String? = null)
 

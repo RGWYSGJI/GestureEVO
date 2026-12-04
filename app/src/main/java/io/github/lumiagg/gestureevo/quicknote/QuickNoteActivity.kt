@@ -35,10 +35,17 @@ class QuickNoteActivity : AppCompatActivity() {
             onCancel = { finish() },
             onConfirm = { input ->
                 val text = input.trim()
-                val note = QuickNoteStore.Note(text = text, x = 0, y = 0)
-                QuickNoteStore.save(this, note)
+                val note = QuickNoteStore.Note(
+                    id = QuickNoteStore.newId(),
+                    text = text,
+                    x = 0,
+                    y = 0,
+                )
+                QuickNoteStore.saveNote(this, note)
                 lifecycleScope.launch {
-                    EventBusManager.produceQuickNoteEvent(QuickNoteEvent(text, 0, 0))
+                    EventBusManager.produceQuickNoteEvent(
+                        QuickNoteEvent(note.id, note.text, note.x, note.y)
+                    )
                     finish()
                 }
             },

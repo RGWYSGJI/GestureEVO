@@ -1,40 +1,51 @@
 package io.github.lumiagg.gestureevo.quicknote
 
 import android.content.Context
+import io.github.lumiagg.gestureevo.gesture.QuickNoteEvent
 import kotlinx.coroutines.CoroutineScope
 
-/** Owns the single quick-note overlay and keeps its persisted text/position in sync. */
+/** Owns all quick-note overlays and keeps their text/position in sync. */
 class QuickNoteOverlayController(
     private val context: Context,
     private val scope: CoroutineScope,
 ) {
-    private var window: QuickNoteFloatingWindow? = null
+    private val windows = mutableMapOf<String, QuickNoteFloatingWindow>()
 
-    fun show(text: String, x: Int, y: Int) {
-        val note = QuickNoteStore.Note(text, x, y)
-        QuickNoteStore.save(context, note)
-        show(note)
+    fun show(event: QuickNoteEvent) {
+        show(QuickNoteStore.Note(event.id, event.text, event.x, event.y))
     }
 
     fun restore() {
-        QuickNoteStore.load(context)?.let(::show)
+        QuickNoteStore.loadNotes(context).forEach(::show)
     }
 
     fun hide() {
-        window?.hide()
-        window = null
+        windows.values.forEach { it.hide() }
+        windows.clear()
     }
 
     private fun show(note: QuickNoteStore.Note) {
-        val target = window ?: QuickNoteFloatingWindow(
+        windows[note.id]?.let {
+            it.show(note)
+            return
+        }
+        val index = windows.size
+        val placed = if (note.x == 0 && note.y == 0) {
+            note.copy(x = 24 + index * 24, y = 160 + index * 24)
+        } else {
+            note
+        }
+        QuickNoteStore.saveNote(context, placed)
+        val window = QuickNoteFloatingWindow(
             appContext = context,
             scope = scope,
-            onMoved = { x, y -> QuickNoteStore.updatePosition(context, x, y) },
+            onMoved = { x, y -> QuickNoteStore.updatePosition(context, placed.id, x, y) },
             onClosed = {
-                QuickNoteStore.clear(context)
-                window = null
+                QuickNoteStore.remove(context, placed.id)
+                windows.remove(placed.id)
             },
-        ).also { window = it }
-        target.show(note)
+        )
+        windows[placed.id] = window
+        window.show(placed)
     }
 }

@@ -320,7 +320,7 @@ class GestureManager(
         // Quick note overlay
         lifecycleScope.launch(Dispatchers.Main) {
             quickNoteEventBus.collect { event ->
-                quickNoteOverlayController.show(event.text, event.x, event.y)
+                quickNoteOverlayController.show(event)
             }
         }
         // Side app index

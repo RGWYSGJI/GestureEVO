@@ -1,42 +1,94 @@
 package io.github.lumiagg.gestureevo.quicknote
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 
-/** Single persistent quick note: text plus the floating window position. */
+/** Persistent quick notes: each note has its own floating window. */
 object QuickNoteStore {
     private const val PREFS = "quick_note"
-    private const val KEY = "key_quick_note"
+    private const val KEY_NOTES = "key_quick_notes"
+    private const val LEGACY_KEY = "key_quick_note"
+    private const val ID = "id"
+    private const val TEXT = "text"
     private const val X = "x"
     private const val Y = "y"
 
-    data class Note(val text: String, val x: Int, val y: Int)
+    data class Note(val id: String, val text: String, val x: Int, val y: Int)
 
-    fun load(context: Context): Note? {
-        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY, null) ?: return null
-        return runCatching {
-            val json = JSONObject(raw)
-            val text = json.optString("text").trim()
-            if (text.isEmpty()) null else Note(text, json.optInt(X, 0), json.optInt(Y, 0))
-        }.getOrNull()
+    fun newId(): String =
+        System.currentTimeMillis().toString(36) + "-" + System.nanoTime().toString(36)
+
+    fun loadNotes(context: Context): List<Note> {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_NOTES, null)
+        if (raw != null) return parse(raw)
+        val legacy = prefs.getString(LEGACY_KEY, null) ?: return emptyList()
+        val note = runCatching {
+            val json = JSONObject(legacy)
+            val text = json.optString(TEXT).trim()
+            if (text.isEmpty()) null else Note(
+                id = newId(),
+                text = text,
+                x = json.optInt(X, 0),
+                y = json.optInt(Y, 0),
+            )
+        }.getOrNull() ?: return emptyList()
+        persist(context, listOf(note))
+        prefs.edit().remove(LEGACY_KEY).apply()
+        return listOf(note)
     }
 
-    fun save(context: Context, note: Note) {
-        val json = JSONObject()
-            .put("text", note.text)
-            .put(X, note.x)
-            .put(Y, note.y)
+    fun saveNote(context: Context, note: Note) {
+        val notes = loadNotes(context).toMutableList()
+        val index = notes.indexOfFirst { it.id == note.id }
+        if (index >= 0) notes[index] = note else notes += note
+        persist(context, notes)
+    }
+
+    fun updatePosition(context: Context, id: String, x: Int, y: Int) {
+        val notes = loadNotes(context).toMutableList()
+        val index = notes.indexOfFirst { it.id == id }
+        if (index < 0) return
+        notes[index] = notes[index].copy(x = x, y = y)
+        persist(context, notes)
+    }
+
+    fun remove(context: Context, id: String) {
+        persist(context, loadNotes(context).filterNot { it.id == id })
+    }
+
+    private fun parse(raw: String): List<Note> = runCatching {
+        val array = JSONArray(raw)
+        buildList {
+            for (i in 0 until array.length()) {
+                val json = array.optJSONObject(i) ?: continue
+                val text = json.optString(TEXT).trim()
+                if (text.isEmpty()) continue
+                add(
+                    Note(
+                        id = json.optString(ID).ifEmpty { newId() },
+                        text = text,
+                        x = json.optInt(X, 0),
+                        y = json.optInt(Y, 0),
+                    )
+                )
+            }
+        }
+    }.getOrDefault(emptyList())
+
+    private fun persist(context: Context, notes: List<Note>) {
+        val array = JSONArray()
+        notes.forEach { note ->
+            array.put(
+                JSONObject()
+                    .put(ID, note.id)
+                    .put(TEXT, note.text)
+                    .put(X, note.x)
+                    .put(Y, note.y)
+            )
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString(KEY, json.toString()).apply()
-    }
-
-    fun updatePosition(context: Context, x: Int, y: Int) {
-        val note = load(context) ?: return
-        save(context, note.copy(x = x, y = y))
-    }
-
-    fun clear(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply()
+            .edit().putString(KEY_NOTES, array.toString()).apply()
     }
 }
