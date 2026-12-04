@@ -3,20 +3,20 @@ package io.github.lumiagg.gestureevo.quicknote
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.LayoutInflater
 import android.view.WindowManager
-import android.widget.ImageButton
-import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.material.card.MaterialCardView
+import io.github.lumiagg.gestureevo.databinding.PinFloatingViewBinding
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
 import io.github.lumiagg.gestureevo.pin.PinDragSend
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import kotlinx.coroutines.CoroutineScope
+import kotlin.math.abs
 
 /** Single quick-note overlay backed by an accessibility overlay window. */
 class QuickNoteFloatingWindow(
@@ -29,6 +29,8 @@ class QuickNoteFloatingWindow(
     private var card: MaterialCardView? = null
     private var params: WindowManager.LayoutParams? = null
     private var content: TextView? = null
+    private val screenWidth = appContext.resources.displayMetrics.widthPixels
+    private val screenHeight = appContext.resources.displayMetrics.heightPixels
 
     fun show(note: QuickNoteStore.Note) {
         val existing = card
@@ -73,49 +75,18 @@ class QuickNoteFloatingWindow(
     }
 
     private fun buildCard(note: QuickNoteStore.Note): MaterialCardView {
-        val card = MaterialCardView(appContext).apply {
-            radius = 16f.dp(appContext).toFloat()
-            cardElevation = 6f.dp(appContext).toFloat()
-            setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
-        }
-        val root = LinearLayout(appContext).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(12.dp(appContext), 8.dp(appContext), 12.dp(appContext), 12.dp(appContext))
-        }
-        val header = LinearLayout(appContext).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val title = TextView(appContext).apply {
-            text = appContext.getString(io.github.lumiagg.gestureevo.R.string.quick_note_title)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setTextColor(DynamicColorUtils.onSurfaceVariantColor)
-        }
-        val close = ImageButton(appContext).apply {
-            setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
-            background = null
-            contentDescription = appContext.getString(io.github.lumiagg.gestureevo.R.string.quick_note_close)
-            setOnClickListener {
-                hide()
-                onClosed()
-            }
-        }
-        header.addView(title, LinearLayout.LayoutParams(0, 48.dp(appContext), 1f))
-        header.addView(close, LinearLayout.LayoutParams(48.dp(appContext), 48.dp(appContext)))
-        content = TextView(appContext).apply {
+        val cardBinding = PinFloatingViewBinding.inflate(LayoutInflater.from(appContext))
+        cardBinding.imageView.visibility = View.GONE
+        cardBinding.textView.apply {
+            visibility = View.VISIBLE
             text = note.text
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(DynamicColorUtils.onSurfaceColor)
-            setPadding(0, 4.dp(appContext), 0, 4.dp(appContext))
         }
-        root.addView(header)
-        root.addView(content, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-        ))
-        card.addView(root)
-        card.setOnTouchListener(DragHandler())
-        return card
+        content = cardBinding.textView
+        return cardBinding.root.apply {
+            setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
+            setOnTouchListener(DragHandler())
+        }
     }
 
     private inner class DragHandler : View.OnTouchListener {
@@ -125,6 +96,10 @@ class QuickNoteFloatingWindow(
         private var downRawY = 0f
         private var longPressFired = false
         private val touchSlop = ViewConfiguration.get(appContext).scaledTouchSlop
+
+        private fun isOverDeleteTarget(rawX: Float, rawY: Float): Boolean =
+            rawY >= screenHeight - 72.dp(appContext) &&
+                abs(rawX - screenWidth / 2f) <= 90.dp(appContext)
 
         private val startTextDrag = Runnable {
             val text = content?.text?.toString()?.trim().orEmpty()
@@ -162,6 +137,13 @@ class QuickNoteFloatingWindow(
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.removeCallbacks(startTextDrag)
+                    if (!longPressFired && event.actionMasked == MotionEvent.ACTION_UP &&
+                        isOverDeleteTarget(event.rawX, event.rawY)
+                    ) {
+                        hide()
+                        onClosed()
+                        return true
+                    }
                     if (!longPressFired) {
                         val p = params ?: return true
                         startX = p.x

@@ -32,6 +32,7 @@ class InspireEditSheetView @JvmOverloads constructor(
         hint: String,
         scopeText: String?,
         defaultText: String,
+        showCancelButton: Boolean = true,
         onCancel: () -> Unit,
         onConfirm: (String) -> Unit,
     ) = with(binding) {
@@ -51,6 +52,7 @@ class InspireEditSheetView @JvmOverloads constructor(
             setText(defaultText)
             setSelection(text?.length ?: 0)
         }
+        btnCancel.visibility = if (showCancelButton) View.VISIBLE else View.GONE
         btnCancel.setOnClickListener { onCancel() }
         btnConfirm.setOnClickListener {
             onConfirm(inputField.text?.toString().orEmpty())
@@ -74,6 +76,7 @@ fun showInspireEditBottomSheet(
     scopeText: String?,
     defaultText: String,
     disableDragToDismiss: Boolean = true,
+    showCancelButton: Boolean = true,
     onCancel: (() -> Unit)? = null,
     onConfirm: (String) -> Unit,
 ) {
@@ -91,6 +94,7 @@ fun showInspireEditBottomSheet(
         hint = hint,
         scopeText = scopeText,
         defaultText = defaultText,
+        showCancelButton = showCancelButton,
         onCancel = {
             dialog.dismiss()
             onCancel?.invoke()
