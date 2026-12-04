@@ -90,7 +90,7 @@ class QuickNoteFloatingWindow(
     private fun applyAppearance() {
         val view = card ?: return
         if (docked) {
-            view.setCardCornerRadius(20.dp(appContext).toFloat())
+            view.radius = 20.dp(appContext).toFloat()
             view.setCardBackgroundColor(DynamicColorUtils.primaryColor)
             content?.apply {
                 text = "记"
@@ -100,7 +100,7 @@ class QuickNoteFloatingWindow(
                 setPadding(0, 0, 0, 0)
             }
         } else {
-            view.setCardCornerRadius(15.dp(appContext).toFloat())
+            view.radius = 15.dp(appContext).toFloat()
             view.setCardBackgroundColor(DynamicColorUtils.surfaceContainerHighColor)
             content?.apply {
                 text = fullText
