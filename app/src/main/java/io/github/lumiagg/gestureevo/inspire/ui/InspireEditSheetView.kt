@@ -82,6 +82,7 @@ fun showInspireEditBottomSheet(
     disableDragToDismiss: Boolean = true,
     showCancelButton: Boolean = true,
     confirmValidator: ((String) -> Boolean)? = null,
+    heightFraction: Float = 0.9f,
     onCancel: (() -> Unit)? = null,
     onConfirm: (String) -> Unit,
 ) {
@@ -127,7 +128,8 @@ fun showInspireEditBottomSheet(
                 isHideable = !disableDragToDismiss
             }
             val windowHeight = sheet.context.resources.displayMetrics.heightPixels
-            sheet.layoutParams.height = (windowHeight * 0.9f).toInt()
+            val fraction = heightFraction.coerceIn(0.3f, 1f)
+            sheet.layoutParams.height = (windowHeight * fraction).toInt()
             sheet.requestLayout()
         }
 

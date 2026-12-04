@@ -25,6 +25,7 @@ class QuickNoteActivity : AppCompatActivity() {
             scopeText = null,
             defaultText = "",
             showCancelButton = false,
+            heightFraction = 0.7f,
             confirmValidator = { input ->
                 val empty = input.trim().isEmpty()
                 if (empty) {
