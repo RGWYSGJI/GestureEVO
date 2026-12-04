@@ -6,7 +6,7 @@
   android:paddingStart="8dp"
   android:paddingTop="8dp"
   android:paddingEnd="8dp"
-  android:paddingBottom="30dp">
+  android:paddingBottom="25dp">
 
   <com.google.android.material.card.MaterialCardView
     android:id="@+id/panel"
