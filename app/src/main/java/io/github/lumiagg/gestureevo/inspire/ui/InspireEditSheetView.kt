@@ -38,6 +38,7 @@ class InspireEditSheetView @JvmOverloads constructor(
     ) = with(binding) {
         this.title.text = title
         textInputLayout.hint = hint
+        scopeCard.visibility = if (scopeText == null) View.GONE else View.VISIBLE
         scopeLabel.visibility = if (scopeText == null) View.GONE else View.VISIBLE
         scopeValue.visibility = if (scopeText == null) View.GONE else View.VISIBLE
         scopeValue.text = scopeText.orEmpty()
