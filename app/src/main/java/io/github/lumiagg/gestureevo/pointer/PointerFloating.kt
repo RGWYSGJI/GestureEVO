@@ -647,18 +647,19 @@ class PointerFloating(
         val center = pointerManger.pointerCenter()
         val distance = minOf(screenWidth, screenHeight) * MOUSE_SCROLL_DISTANCE_RATIO * mouseArrowSpeed
         val half = distance / 2f
+        // Keep the arrow labels, but invert the injected swipe direction.
         val (startX, startY, endX, endY) = when (direction) {
             MousePadOverlay.Direction.UP -> listOf(
-                center.x, center.y - half, center.x, center.y + half
-            )
-            MousePadOverlay.Direction.DOWN -> listOf(
                 center.x, center.y + half, center.x, center.y - half
             )
+            MousePadOverlay.Direction.DOWN -> listOf(
+                center.x, center.y - half, center.x, center.y + half
+            )
             MousePadOverlay.Direction.LEFT -> listOf(
-                center.x - half, center.y, center.x + half, center.y
+                center.x + half, center.y, center.x - half, center.y
             )
             MousePadOverlay.Direction.RIGHT -> listOf(
-                center.x + half, center.y, center.x - half, center.y
+                center.x - half, center.y, center.x + half, center.y
             )
         }
         context.performSwipeAsync(
@@ -833,8 +834,10 @@ class PointerFloating(
         val screenHeight = pointerFloatingView.height.coerceAtLeast(1).toFloat()
         val center = pointerManger.pointerCenter()
         val half = wheelTuning.stepDistanceDp.dp2px / 2f
-        val startY = if (scrollUp) center.y - half else center.y + half
-        val endY = if (scrollUp) center.y + half else center.y - half
+        // Wheel labels are kept, but the injected swipe is inverted.
+        val invertedUp = !scrollUp
+        val startY = if (invertedUp) center.y - half else center.y + half
+        val endY = if (invertedUp) center.y + half else center.y - half
         context.performSwipeAsync(
             center.x.coerceIn(1f, screenWidth - 1f),
             startY.coerceIn(1f, screenHeight - 1f),
