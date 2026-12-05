@@ -408,6 +408,15 @@ class PinPoolFloating : AppCompatActivity() {
 
         }
         applyBottomActionOrder(displayMode == PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR)
+        if (displayMode == PIN_POOL_DISPLAY_MODE_FULLSCREEN) {
+            if (isWindowPinned) {
+                isWindowPinned = false
+                renderWindowPinState()
+            }
+            binding.pinWindowButton.visibility = View.GONE
+        } else {
+            binding.pinWindowButton.visibility = View.VISIBLE
+        }
         binding.cardContainer.layoutParams = cardLayoutParams
         // Configure blur after the display mode has supplied its final corners.
         GlassEffectUtils.applyCardStyle(
@@ -668,8 +677,8 @@ class PinPoolFloating : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
-        pinParams.marginStart = if (isLeftSidebar) 8.dp2px.toInt() else 0
-        pinParams.marginEnd = if (isLeftSidebar) 0 else 8.dp2px.toInt()
+        pinParams.marginStart = if (isLeftSidebar) 6.dp2px.toInt() else 0
+        pinParams.marginEnd = if (isLeftSidebar) 0 else 6.dp2px.toInt()
         binding.pinWindowButton.layoutParams = pinParams
     }
 
