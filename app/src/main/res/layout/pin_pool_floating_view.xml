@@ -159,7 +159,7 @@
             android:id="@+id/searchButton"
             android:layout_width="0dp"
             android:layout_height="40dp"
-            android:layout_weight="1.5"
+            android:layout_weight="1"
             android:insetBottom="0dp"
             android:insetLeft="0dp"
             android:insetRight="0dp"
