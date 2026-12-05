@@ -410,6 +410,9 @@
     <string name="pin_pool_action_copy">Copy</string>
     <string name="pin_action_rotate">Rotate 90°</string>
     <string name="pin_pool_action_share">Share</string>
+    <string name="pin_floating_reminder_image_failed">Failed to save image for reminder</string>
+    <string name="pin_floating_reminder_title">Reminder</string>
+    <string name="pin_floating_reminder_image_text">Image reminder</string>
     <string name="pin_pool_action_reminder">Timer</string>
     <string name="pin_pool_action_delete">Delete</string>
     <string name="pin_pool_reminder_pick_date">Choose reminder date</string>

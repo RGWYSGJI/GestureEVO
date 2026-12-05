@@ -39,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.min
@@ -48,6 +49,9 @@ object PinPoolReminderManager {
     private const val KEY_ITEM_ID = "item_id"
     private const val KEY_TRIGGER_AT = "trigger_at"
     private const val WORK_NAME_PREFIX = "pin_pool_reminder_"
+    private const val FLOATING_WORK_NAME_PREFIX = "pin_floating_reminder_"
+    private const val KEY_TEXT = "text"
+    private const val KEY_IMAGE_PATH = "image_path"
     private val notificationUpdateScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     suspend fun showSilentImageNotification(context: Context, bitmap: Bitmap): Boolean {
@@ -95,6 +99,69 @@ object PinPoolReminderManager {
             androidx.work.ExistingWorkPolicy.REPLACE,
             request
         )
+    }
+
+    fun scheduleFloating(context: Context, text: String?, imagePath: String?, triggerAt: Long) {
+        val requestId = UUID.randomUUID().toString()
+        val inputData = Data.Builder()
+            .putString(KEY_TEXT, text)
+            .putString(KEY_IMAGE_PATH, imagePath)
+            .putLong(KEY_TRIGGER_AT, triggerAt)
+            .build()
+        val request = OneTimeWorkRequestBuilder<FloatingReminderWorker>()
+            .setInputData(inputData)
+            .setInitialDelay(max(0L, triggerAt - System.currentTimeMillis()), TimeUnit.MILLISECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            FLOATING_WORK_NAME_PREFIX + requestId,
+            androidx.work.ExistingWorkPolicy.REPLACE,
+            request
+        )
+    }
+
+    internal fun showFloatingReminder(
+        context: Context,
+        text: String?,
+        imagePath: String?,
+        triggerAt: Long
+    ) {
+        if (!canPostNotifications(context)) return
+        val notificationManager = context.getSystemService(NotificationManager::class.java) ?: return
+        createChannelIfNeeded(context, notificationManager)
+        val notificationKey = text ?: imagePath ?: "floating_reminder"
+        val image = imagePath?.let { loadNotificationBitmap(it) }
+        val contentTitle = context.getString(R.string.pin_floating_reminder_title)
+        val contentText = text?.trim()?.takeIf { it.isNotEmpty() }
+            ?: context.getString(R.string.pin_floating_reminder_image_text)
+        val contentIntent = PendingIntent.getActivity(
+            context,
+            notificationKey.hashCode(),
+            Intent(context, PinPoolFloating::class.java).apply {
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                        Intent.FLAG_ACTIVITY_NO_ANIMATION
+                )
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notificationImage = image?.let { buildNotificationPreviewBitmap(it) }
+        val builder = buildReminderNotificationBuilder(
+            context = context,
+            contentTitle = contentTitle,
+            contentText = contentText,
+            contentIntent = contentIntent,
+            triggerAt = triggerAt,
+            notificationImage = notificationImage
+        )
+        runCatching {
+            val notification = builder.build().apply {
+                flags = flags or Notification.FLAG_NO_CLEAR
+            }
+            postNotification(context, notificationKey.hashCode(), notification)
+        }.onFailure {
+            Log.e(TAG, "Failed to post floating reminder", it)
+        }
     }
 
     internal suspend fun showReminder(context: Context, itemId: String, triggerAt: Long) {
@@ -460,6 +527,25 @@ object PinPoolReminderManager {
     private const val NOTIFICATION_IMAGE_MIN_HEIGHT = 256
     private const val NOTIFICATION_IMAGE_MAX_HEIGHT = 576
     private val VIBRATION_PATTERN = longArrayOf(0L, 250L, 120L, 250L)
+}
+
+class FloatingReminderWorker(
+    context: Context,
+    workerParameters: WorkerParameters
+) : Worker(context, workerParameters) {
+    override fun doWork(): Result {
+        val text = inputData.getString("text")
+        val imagePath = inputData.getString("image_path")
+        val triggerAt = inputData.getLong("trigger_at", System.currentTimeMillis())
+        PinPoolReminderManager.showFloatingReminder(
+            applicationContext,
+            text,
+            imagePath,
+            triggerAt
+        )
+        imagePath?.let { runCatching { File(it).delete() } }
+        return Result.success()
+    }
 }
 
 class PinPoolReminderWorker(

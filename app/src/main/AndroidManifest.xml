@@ -68,6 +68,12 @@
             android:theme="@style/Theme.GestureEVO.transparent"
             android:windowSoftInputMode="adjustNothing|stateVisible" />
         <activity
+            android:name=".pin.FloatingReminderActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@style/Theme.GestureEVO.transparent" />
+        <activity
             android:name=".pin.PinPoolFloating"
             android:excludeFromRecents="true"
             android:exported="false"

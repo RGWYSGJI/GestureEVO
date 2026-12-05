@@ -44,6 +44,7 @@ import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_POSITION_
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_POSITION
 import io.github.lumiagg.gestureevo.floating.BaseFloatingWindow
 import io.github.lumiagg.gestureevo.gesture.GestureService
+import io.github.lumiagg.gestureevo.pin.FloatingReminderActivity
 import io.github.lumiagg.gestureevo.pin.PinDragSend
 import io.github.lumiagg.gestureevo.pin.PinDragTargets
 import io.github.lumiagg.gestureevo.gesture.TriggerSide
@@ -66,6 +67,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import java.io.File
 
 class PictureFloating(
     private val context: GestureService,
@@ -76,6 +78,7 @@ class PictureFloating(
     private val dropTargetParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
     private val notificationDropTargetParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
     private val deleteDropTargetParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
+    private val timerDropTargetParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
     private val dropTargetOverlayParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
 
     private lateinit var panelRootView: FrameLayout
@@ -87,21 +90,26 @@ class PictureFloating(
     private lateinit var dropTargetView: View
     private lateinit var notificationDropTargetView: View
     private lateinit var deleteDropTargetView: View
+    private lateinit var timerDropTargetView: View
     private var content: Any? = null
     private var contentType: ContentType = ContentType.NONE
     private var dropTargetVisible = false
     private var dropTargetActive = false
     private var notificationDropTargetActive = false
     private var deleteDropTargetActive = false
+    private var timerDropTargetActive = false
     private var dropTargetBaseWidth = 0
     private var dropTargetBaseHeight = 0
     private var notificationDropTargetBaseWidth = 0
     private var notificationDropTargetBaseHeight = 0
     private var deleteDropTargetBaseWidth = 0
     private var deleteDropTargetBaseHeight = 0
+    private var timerDropTargetBaseWidth = 0
+    private var timerDropTargetBaseHeight = 0
     private var dropTargetAnimator: ValueAnimator? = null
     private var notificationDropTargetAnimator: ValueAnimator? = null
     private var deleteDropTargetAnimator: ValueAnimator? = null
+    private var timerDropTargetAnimator: ValueAnimator? = null
     private val dropTargetIdleAlpha = 0.6f
     private val dropTargetActiveAlpha = 1f
     private val dropTargetActiveSize = 1.1f
@@ -214,6 +222,7 @@ class PictureFloating(
         initDropTarget()
         initNotificationDropTarget()
         initDeleteDropTarget()
+        initTimerDropTarget()
         bindDragSendResult()
     }
 
@@ -550,6 +559,16 @@ class PictureFloating(
         )
     }
 
+    private fun updateTimerDropTargetLayout() {
+        updateChildLayout(
+            timerDropTargetView,
+            width = timerDropTargetParams.width,
+            height = timerDropTargetParams.height,
+            left = timerDropTargetParams.x,
+            top = (screenHeight - timerDropTargetParams.height) / 2 + timerDropTargetParams.y,
+        )
+    }
+
     private fun updateChildLayout(
         view: View,
         width: Int,
@@ -588,6 +607,7 @@ class PictureFloating(
             dropTargetView.visibility != View.VISIBLE &&
             notificationDropTargetView.visibility != View.VISIBLE &&
             deleteDropTargetView.visibility != View.VISIBLE &&
+            timerDropTargetView.visibility != View.VISIBLE &&
             controlPanelView.visibility != View.VISIBLE
         ) {
             dropTargetOverlayView.visibility = View.GONE
@@ -598,6 +618,7 @@ class PictureFloating(
         dropTargetActive = false
         notificationDropTargetActive = false
         deleteDropTargetActive = false
+        timerDropTargetActive = false
     }
 
     private fun cancelDropTargetAnimators() {
@@ -607,6 +628,8 @@ class PictureFloating(
         notificationDropTargetAnimator = null
         deleteDropTargetAnimator?.cancel()
         deleteDropTargetAnimator = null
+        timerDropTargetAnimator?.cancel()
+        timerDropTargetAnimator = null
     }
 
     private fun hideDropTargetsImmediately() {
@@ -619,6 +642,9 @@ class PictureFloating(
         deleteDropTargetView.visibility = View.GONE
         deleteDropTargetView.translationY = 0f
         deleteDropTargetView.alpha = dropTargetIdleAlpha
+        timerDropTargetView.visibility = View.GONE
+        timerDropTargetView.translationX = 0f
+        timerDropTargetView.alpha = dropTargetIdleAlpha
         dropTargetOverlayView.visibility = View.GONE
     }
 
@@ -690,6 +716,23 @@ class PictureFloating(
         dropTargetOverlayView.addView(deleteDropTargetView)
         updateDeleteDropTargetLayout()
         deleteDropTargetView.visibility = View.GONE
+    }
+
+    private fun initTimerDropTarget() {
+        timerDropTargetView = buildTimerDropTargetView()
+        val dropWidth = 72f.dp2px.toInt()
+        val dropHeight = 104f.dp2px.toInt()
+        timerDropTargetParams.apply {
+            width = dropWidth
+            height = dropHeight
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            x = dropWidth / 2
+        }
+        timerDropTargetBaseWidth = dropWidth
+        timerDropTargetBaseHeight = dropHeight
+        dropTargetOverlayView.addView(timerDropTargetView)
+        updateTimerDropTargetLayout()
+        timerDropTargetView.visibility = View.GONE
     }
 
     private fun bindDragSendResult() {
@@ -875,6 +918,23 @@ class PictureFloating(
         )
     }
 
+    private fun buildTimerDropTargetView(): View {
+        val radius = 18f.dp2px
+        return buildLabeledTargetView(
+            text = context.getString(R.string.pin_pool_action_reminder),
+            textSize = 12f,
+            textColor = DynamicColorUtils.onSurfaceColor,
+            fillColor = DynamicColorUtils.surfaceContainerHighColor,
+            strokeColor = DynamicColorUtils.primaryColor,
+            cornerRadii = floatArrayOf(
+                0f, 0f,
+                radius, radius,
+                radius, radius,
+                0f, 0f,
+            ),
+        )
+    }
+
     private fun buildLabeledTargetView(
         text: String,
         textSize: Float,
@@ -1009,6 +1069,7 @@ class PictureFloating(
             updateDropTargetLayout()
             updateNotificationDropTargetLayout()
             updateDeleteDropTargetLayout()
+            updateTimerDropTargetLayout()
         }
 
         if (isMinimized) {
@@ -1445,6 +1506,7 @@ class PictureFloating(
             dropTargetView.visibility = View.VISIBLE
             startDropTargetShowAnimation()
             showDeleteDropTarget()
+            showTimerDropTarget()
         }
         showNotificationDropTarget()
     }
@@ -1460,6 +1522,35 @@ class PictureFloating(
             startTranslation = 16f.dp2px,
             setTranslation = { dropTargetView.translationX = it },
             setAnimator = { dropTargetAnimator = it },
+        )
+    }
+
+    private fun showTimerDropTarget() {
+        ensureDropTargetOverlayAttached()
+        if (timerDropTargetView.isVisible) return
+        timerDropTargetAnimator?.cancel()
+        timerDropTargetParams.width = timerDropTargetBaseWidth
+        timerDropTargetParams.height = timerDropTargetBaseHeight
+        timerDropTargetParams.x = timerDropTargetBaseWidth / 2
+        updateTimerDropTargetLayout()
+        timerDropTargetView.translationX = (-16f).dp2px
+        timerDropTargetView.alpha = 0f
+        timerDropTargetView.visibility = View.VISIBLE
+        if (postUntilAttached(
+            timerDropTargetView,
+            shouldRun = { timerDropTargetView.isVisible },
+            action = ::startTimerDropTargetShowAnimation,
+        )) return
+        startTimerDropTargetShowAnimation()
+    }
+
+    private fun startTimerDropTargetShowAnimation() {
+        if (!timerDropTargetView.isAttachedToWindow) return
+        startTargetShowAnimation(
+            view = timerDropTargetView,
+            startTranslation = (-16f).dp2px,
+            setTranslation = { timerDropTargetView.translationX = it },
+            setAnimator = { timerDropTargetAnimator = it },
         )
     }
 
@@ -1551,6 +1642,7 @@ class PictureFloating(
                 hideDropTargetsImmediately()
                 hideNotificationDropTarget()
                 hideDeleteDropTarget()
+                hideTimerDropTarget()
                 return
             }
             val startAlpha = dropTargetView.alpha
@@ -1579,6 +1671,7 @@ class PictureFloating(
         }
         hideNotificationDropTarget()
         hideDeleteDropTarget()
+        hideTimerDropTarget()
     }
 
     private fun hideNotificationDropTarget() {
@@ -1655,6 +1748,42 @@ class PictureFloating(
         }
     }
 
+    private fun hideTimerDropTarget() {
+        if (!timerDropTargetView.isAttachedToWindow ||
+            timerDropTargetView.visibility != View.VISIBLE
+        ) {
+            return
+        }
+        timerDropTargetAnimator?.cancel()
+        val startAlpha = timerDropTargetView.alpha
+        val startTranslation = timerDropTargetView.translationX
+        timerDropTargetAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 140
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { animation ->
+                if (!timerDropTargetView.isAttachedToWindow) {
+                    cancel()
+                    return@addUpdateListener
+                }
+                val fraction = animation.animatedFraction
+                timerDropTargetView.translationX =
+                    startTranslation + ((-16f).dp2px - startTranslation) * fraction
+                timerDropTargetView.alpha = startAlpha * (1f - fraction)
+            }
+            addListener(onEnd = {
+                timerDropTargetView.visibility = View.GONE
+                timerDropTargetView.translationX = 0f
+                timerDropTargetView.alpha = dropTargetIdleAlpha
+                timerDropTargetParams.width = timerDropTargetBaseWidth
+                timerDropTargetParams.height = timerDropTargetBaseHeight
+                timerDropTargetParams.x = timerDropTargetBaseWidth / 2
+                updateTimerDropTargetLayout()
+                hideDropTargetOverlayIfIdle()
+            })
+            start()
+        }
+    }
+
     private fun updateDropTargetState(rawX: Float, rawY: Float) {
         if (!dropTargetVisible) return
         val isActive = isPointInDropTarget(rawX, rawY)
@@ -1668,6 +1797,35 @@ class PictureFloating(
         val isDeleteActive = isPointInDeleteDropTarget(rawX, rawY)
         if (isDeleteActive != deleteDropTargetActive) {
             setDeleteDropTargetActive(isDeleteActive)
+        }
+        val isTimerActive = isPointInTimerDropTarget(rawX, rawY)
+        if (isTimerActive != timerDropTargetActive) {
+            setTimerDropTargetActive(isTimerActive)
+        }
+    }
+
+    private fun setTimerDropTargetActive(active: Boolean) {
+        if (!timerDropTargetView.isAttachedToWindow) {
+            timerDropTargetAnimator?.cancel()
+            return
+        }
+        timerDropTargetActive = active
+        val startAlpha = timerDropTargetView.alpha
+        val endAlpha = if (active) dropTargetActiveAlpha else dropTargetIdleAlpha
+        if (startAlpha == endAlpha) return
+        timerDropTargetAnimator?.cancel()
+        timerDropTargetAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 140
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { animation ->
+                if (!timerDropTargetView.isAttachedToWindow) {
+                    cancel()
+                    return@addUpdateListener
+                }
+                timerDropTargetView.alpha =
+                    startAlpha + (endAlpha - startAlpha) * animation.animatedFraction
+            }
+            start()
         }
     }
 
@@ -1725,6 +1883,11 @@ class PictureFloating(
     private fun handleDropIfNeeded(rawX: Float, rawY: Float): Boolean {
         if (!dropTargetVisible) return false
         return when {
+            isPointInTimerDropTarget(rawX, rawY) -> {
+                startFloatingReminder()
+                true
+            }
+
             isPointInDeleteDropTarget(rawX, rawY) -> {
                 remove()
                 true
@@ -1752,6 +1915,14 @@ class PictureFloating(
                 screenWidth - dropTargetParams.x,
                 (screenHeight - targetHeight) / 2 + dropTargetParams.y + targetHeight,
             )
+        }
+    }
+
+    private fun isPointInTimerDropTarget(rawX: Float, rawY: Float): Boolean {
+        return isPointInTarget(rawX, rawY, timerDropTargetView) { targetWidth, targetHeight ->
+            val left = timerDropTargetParams.x
+            val top = (screenHeight - targetHeight) / 2 + timerDropTargetParams.y
+            Rect(left, top, left + targetWidth, top + targetHeight)
         }
     }
 
@@ -1793,6 +1964,57 @@ class PictureFloating(
         val bounds = boundsForSize(targetWidth, targetHeight)
         return rawX >= bounds.left && rawX <= bounds.right &&
             rawY >= bounds.top && rawY <= bounds.bottom
+    }
+
+    private fun startFloatingReminder() {
+        if (!NotificationPermissionUtils.canPostNotifications(context)) {
+            NotificationPermissionUtils.showDisabledPromptIfNeeded(context)
+            return
+        }
+        when (contentType) {
+            ContentType.TEXT -> {
+                val text = (content as? String)?.trim().orEmpty()
+                if (text.isNotEmpty()) {
+                    context.startActivity(
+                        FloatingReminderActivity.createIntent(context, text, null)
+                    )
+                }
+            }
+
+            ContentType.IMAGE -> {
+                val bitmap = content as? ManagedBitmap ?: return
+                context.launch(Dispatchers.IO) {
+                    val directory = File(context.filesDir, "floating_reminders")
+                    val file = File(directory, "rem_${System.currentTimeMillis()}.png")
+                    val saved = runCatching {
+                        if (!directory.exists()) directory.mkdirs()
+                        bitmap.acquire()?.use { handle ->
+                            file.outputStream().use { output ->
+                                handle.requireBitmap().compress(Bitmap.CompressFormat.PNG, 100, output)
+                            }
+                        } ?: false
+                    }.getOrDefault(false)
+                    withContext(Dispatchers.Main) {
+                        if (saved) {
+                            context.startActivity(
+                                FloatingReminderActivity.createIntent(
+                                    context,
+                                    null,
+                                    file.absolutePath
+                                )
+                            )
+                        } else {
+                            ToastHelper.showInUIThread(
+                                context,
+                                context.getString(R.string.pin_floating_reminder_image_failed)
+                            )
+                        }
+                    }
+                }
+            }
+
+            ContentType.NONE -> Unit
+        }
     }
 
     private fun pinCurrentContent() {
