@@ -3,6 +3,7 @@ package io.github.lumiagg.gestureevo.pointer
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.view.Gravity
@@ -189,11 +190,23 @@ class MousePadOverlay(
         buttons[direction] = button
     }
 
-    /** True when the point starts on a control bar rather than the open trackpad area. */
+    /**
+     * True when the point starts on an actual control or in the small gap between
+     * adjacent controls. Empty space inside the top/bottom bars is not a control:
+     * the quick-top and long-press buttons only occupy 44dp of the 98dp top bar,
+     * so their lower empty area must stay draggable.
+     */
     fun isPointOnControls(x: Float, y: Float): Boolean {
-        fun contains(view: View): Boolean =
-            x >= view.left && x <= view.right && y >= view.top && y <= view.bottom
-        return contains(topBar) || contains(bottomBar) || contains(directionStrip)
+        val slop = CONTROL_GAP_DP.dp2px
+        val rect = Rect()
+        fun contains(view: View): Boolean {
+            offsetDescendantRectToMyCoords(view, rect)
+            return x >= rect.left - slop && x <= rect.right + slop &&
+                y >= rect.top - slop && y <= rect.bottom + slop
+        }
+        return contains(wheelView) || contains(quickTopButton) || contains(longPressButton) ||
+            buttons.values.any(::contains) ||
+            contains(quickBottomButton) || contains(closeButton)
     }
 
     /** Stops a direction hold if the pad is hidden while the finger is still down. */
@@ -392,6 +405,7 @@ class MousePadOverlay(
         const val WHEEL_WIDTH_DP = 44f
         const val WHEEL_HEIGHT_DP = 94f
         const val TOP_BAR_HEIGHT_DP = 98f
+        const val CONTROL_GAP_DP = 2f
         // The bottom buttons carry 2dp top/bottom margins. A 48dp bar gives them
         // the same 44dp content height as the top quick-top and long-press buttons.
         const val BOTTOM_BAR_HEIGHT_DP = 48f
