@@ -1334,7 +1334,7 @@
     <string name="shortcut_search_short">搜索</string>
     <string name="shortcut_search_long">打开 GestureEVO 搜索</string>
     <string name="shortcut_screen_content_short">识屏</string>
-    <string name="shortcut_screen_content_long">识屏（全屏图文）</string>
+    <string name="shortcut_screen_content_long">识屏</string>
     <string name="shortcut_quick_note_short">速记</string>
     <string name="shortcut_quick_note_long">打开 GestureEVO 速记</string>
     <string name="screen_content_link_radar_title">屏幕内容链接雷达</string>
