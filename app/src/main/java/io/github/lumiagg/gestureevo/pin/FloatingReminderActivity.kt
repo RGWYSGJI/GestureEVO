@@ -18,6 +18,8 @@ import java.util.TimeZone
  * It schedules a reminder for a floating text or image pin without adding a Pin row.
  */
 class FloatingReminderActivity : AppCompatActivity() {
+    private var reminderScheduled = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!NotificationPermissionUtils.canPostNotifications(this)) {
@@ -49,12 +51,15 @@ class FloatingReminderActivity : AppCompatActivity() {
             .setMinute(initialTime.get(Calendar.MINUTE))
             .setTitleText(R.string.pin_pool_reminder_pick_time)
             .build()
+        var reshow = false
         picker.addOnPositiveButtonClickListener {
             val triggerAt = buildReminderTime(selectedDate, picker.hour, picker.minute)
             if (triggerAt <= System.currentTimeMillis()) {
                 ToastHelper.showInUIThread(this, getString(R.string.pin_pool_reminder_time_invalid))
+                reshow = true
                 return@addOnPositiveButtonClickListener
             }
+            reminderScheduled = true
             PinPoolReminderManager.scheduleFloating(
                 applicationContext,
                 intent.getStringExtra(EXTRA_TEXT),
@@ -66,6 +71,11 @@ class FloatingReminderActivity : AppCompatActivity() {
                 getString(R.string.pin_pool_reminder_scheduled, formatReminderTime(triggerAt))
             )
             finish()
+        }
+        picker.addOnDismissListener {
+            if (reshow && !isFinishing) {
+                window.decorView.post { showTimePicker(selectedDate) }
+            }
         }
         picker.addOnCancelListener { finish() }
         picker.show(supportFragmentManager, "floating_reminder_time")
@@ -84,6 +94,15 @@ class FloatingReminderActivity : AppCompatActivity() {
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (!reminderScheduled && !isChangingConfigurations) {
+            intent.getStringExtra(EXTRA_IMAGE_PATH)?.let { path ->
+                runCatching { java.io.File(path).delete() }
+            }
+        }
     }
 
     private fun formatReminderTime(timeMillis: Long): String {
