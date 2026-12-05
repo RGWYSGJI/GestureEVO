@@ -645,6 +645,8 @@ class PictureFloating(
         timerDropTargetView.visibility = View.GONE
         timerDropTargetView.translationX = 0f
         timerDropTargetView.alpha = dropTargetIdleAlpha
+        timerDropTargetView.scaleX = 1f
+        timerDropTargetView.scaleY = 1f
         dropTargetOverlayView.visibility = View.GONE
     }
 
@@ -1535,6 +1537,8 @@ class PictureFloating(
         updateTimerDropTargetLayout()
         timerDropTargetView.translationX = (-16f).dp2px
         timerDropTargetView.alpha = 0f
+        timerDropTargetView.scaleX = 1f
+        timerDropTargetView.scaleY = 1f
         timerDropTargetView.visibility = View.VISIBLE
         if (postUntilAttached(
             timerDropTargetView,
@@ -1774,6 +1778,8 @@ class PictureFloating(
                 timerDropTargetView.visibility = View.GONE
                 timerDropTargetView.translationX = 0f
                 timerDropTargetView.alpha = dropTargetIdleAlpha
+                timerDropTargetView.scaleX = 1f
+                timerDropTargetView.scaleY = 1f
                 timerDropTargetParams.width = timerDropTargetBaseWidth
                 timerDropTargetParams.height = timerDropTargetBaseHeight
                 timerDropTargetParams.x = timerDropTargetBaseWidth / 2
@@ -1812,6 +1818,13 @@ class PictureFloating(
         timerDropTargetActive = active
         val startAlpha = timerDropTargetView.alpha
         val endAlpha = if (active) dropTargetActiveAlpha else dropTargetIdleAlpha
+        val endScale = if (active) dropTargetActiveSize else 1f
+        timerDropTargetView.animate()
+            .scaleX(endScale)
+            .scaleY(endScale)
+            .setDuration(140)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
         if (startAlpha == endAlpha) return
         timerDropTargetAnimator?.cancel()
         timerDropTargetAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
