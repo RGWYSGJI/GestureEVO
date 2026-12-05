@@ -12,7 +12,6 @@ import io.github.lumiagg.gestureevo.gesture.EventBusManager.freeTriggerEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.inspireEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.pinPoolEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.pointerEventBus
-import io.github.lumiagg.gestureevo.gesture.EventBusManager.quickNoteEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.screenSearchEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.searchEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.sideAppIndexEventBus
@@ -31,7 +30,6 @@ import io.github.lumiagg.gestureevo.inspire.PictureFloating
 import io.github.lumiagg.gestureevo.pointer.radar.LinkRadarOverlay
 import io.github.lumiagg.gestureevo.pointer.radar.PointerLinkCapture
 import io.github.lumiagg.gestureevo.pin.PinPoolFloating
-import io.github.lumiagg.gestureevo.quicknote.QuickNoteOverlayController
 import io.github.lumiagg.gestureevo.pointer.PointerFloating
 import io.github.lumiagg.gestureevo.screen_search.ScreenSearchFloating
 import io.github.lumiagg.gestureevo.search.AutomatePerformer
@@ -96,9 +94,6 @@ class GestureManager(
     private val pointerFloating: PointerFloating
         get() = pointerFloatingLazy.value
     private val pointerLinks = PointerLinkCapture(gestureService, lifecycleScope)
-    private val quickNoteOverlayController by lazy {
-        QuickNoteOverlayController(gestureService, lifecycleScope)
-    }
     private val screenSearchFloatingLazy = lazy { ScreenSearchFloating(gestureService) }
     private val screenSearchFloating: ScreenSearchFloating
         get() = screenSearchFloatingLazy.value
@@ -128,7 +123,6 @@ class GestureManager(
     init {
         actionViewFloating.preload()
         initSharedFlow()
-        quickNoteOverlayController.restore()
     }
 
     private fun initSharedFlow() {
@@ -315,12 +309,6 @@ class GestureManager(
                 } else if (screenSearchFloatingLazy.isInitialized()) {
                     screenSearchFloating.hide()
                 }
-            }
-        }
-        // Quick note overlay
-        lifecycleScope.launch(Dispatchers.Main) {
-            quickNoteEventBus.collect { event ->
-                quickNoteOverlayController.show(event)
             }
         }
         // Side app index
@@ -600,7 +588,6 @@ class GestureManager(
             cancelPointerLinkInteraction()
             Log.d(TAG, "Screen orientation changed")
             PictureFloating.onOrientationChanged()
-            quickNoteOverlayController.onOrientationChanged()
             lifecycleScope.launch {
                 freeTriggerFloating.reloadTriggers()
                 delay(100)
@@ -700,7 +687,6 @@ class GestureManager(
         linkRadarFloatingLazy.ifInitialized { it.destroy() }
         PictureFloating.destroyAll()
         PinPoolFloating.finishIfShowing()
-        quickNoteOverlayController.hide()
     }
 
     private fun isTriggerActionAllowed(): Boolean =

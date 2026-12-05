@@ -7,14 +7,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.lumiagg.gestureevo.R
-import io.github.lumiagg.gestureevo.gesture.EventBusManager
-import io.github.lumiagg.gestureevo.gesture.QuickNoteEvent
 import io.github.lumiagg.gestureevo.inspire.ui.showInspireEditBottomSheet
 import io.github.lumiagg.gestureevo.pin.PinPoolStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/** Transparent input activity for creating a quick note. */
+/** Transparent input activity that saves a quick note to the Pin pool. */
 class QuickNoteActivity : AppCompatActivity() {
 
     private var editDialog: BottomSheetDialog? = null
@@ -38,20 +36,12 @@ class QuickNoteActivity : AppCompatActivity() {
             },
             onCancel = { finish() },
             onConfirm = { input ->
-                val text = input.trim()
-                if (SAVE_TO_PIN_POOL) {
-                    saveToPinPool(text)
-                } else {
-                    saveToQuickNoteOverlay(text)
-                }
+                saveToPinPool(input.trim())
             },
         )
     }
 
-    /**
-     * Temporary routing: quick-note input now goes into the original Pin pool.
-     * The old overlay path below is kept isolated so it can be restored easily.
-     */
+    /** Saves the confirmed text to the original Pin pool. */
     private fun saveToPinPool(text: String) {
         lifecycleScope.launch {
             val pin = try {
@@ -71,22 +61,6 @@ class QuickNoteActivity : AppCompatActivity() {
         }
     }
 
-    private fun saveToQuickNoteOverlay(text: String) {
-        val note = QuickNoteStore.Note(
-            id = QuickNoteStore.newId(),
-            text = text,
-            x = -1,
-            y = -1,
-        )
-        QuickNoteStore.saveNote(this, note)
-        lifecycleScope.launch {
-            EventBusManager.produceQuickNoteEvent(
-                QuickNoteEvent(note.id, note.text, note.x, note.y)
-            )
-            finish()
-        }
-    }
-
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         // The input dialog lives in its own window, so its text is not saved automatically.
@@ -98,6 +72,5 @@ class QuickNoteActivity : AppCompatActivity() {
 
     companion object {
         private const val STATE_DRAFT = "quick_note_draft"
-        private const val SAVE_TO_PIN_POOL = true
     }
 }
