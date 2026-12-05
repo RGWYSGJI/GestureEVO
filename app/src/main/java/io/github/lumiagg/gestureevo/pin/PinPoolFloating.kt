@@ -21,8 +21,6 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
-import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -36,7 +34,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -105,8 +102,6 @@ class PinPoolFloating : AppCompatActivity() {
     private var hasLoadedInitialConfig = false
     private var pendingPinsLoad = false
     private var currentCategory = PinPoolCategory.GENERAL
-    private var searchQuery = ""
-    private var allPins: List<PinPoolItem> = emptyList()
     private var displayMode = PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR
     private var triggerSide: String? = null
     private var dragSending = false
@@ -130,7 +125,6 @@ class PinPoolFloating : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         isWindowPinned = savedInstanceState?.getBoolean(STATE_WINDOW_PINNED) ?: false
-        searchQuery = savedInstanceState?.getString(STATE_SEARCH_QUERY).orEmpty()
         binding = PinPoolFloatingViewBinding.inflate(LayoutInflater.from(this))
         setContentView(binding.root)
         DynamicColorUtils.refreshSurfaceColors(this)
@@ -185,7 +179,6 @@ class PinPoolFloating : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_WINDOW_PINNED, isWindowPinned)
-        outState.putString(STATE_SEARCH_QUERY, searchQuery)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -193,7 +186,6 @@ class PinPoolFloating : AppCompatActivity() {
         setIntent(intent)
         pendingScrollItemId = intent.getStringExtra(EXTRA_SCROLL_TO_PIN_ID)
         triggerSide = intent.getStringExtra(EXTRA_SIDE)
-        clearSearch()
         if (hasLoadedInitialConfig) {
             lifecycleScope.launch {
                 displayMode = resolveDisplayMode(
@@ -289,61 +281,9 @@ class PinPoolFloating : AppCompatActivity() {
         binding.cardContainer.setOnClickListener { }
         binding.pinWindowButton.setOnClickListener { toggleWindowPin() }
         binding.clearButton.setOnClickListener { confirmClearPins() }
-        binding.searchButton.setOnClickListener { toggleSearch() }
-        binding.pinSearchClear.setOnClickListener {
-            binding.pinSearchInput.setText("")
-            binding.pinSearchInput.requestFocus()
-        }
-        binding.pinSearchInput.doAfterTextChanged { editable ->
-            searchQuery = editable?.toString().orEmpty().trim()
-            binding.pinSearchClear.visibility =
-                if (searchQuery.isEmpty()) View.GONE else View.VISIBLE
-            updatePins(allPins)
-        }
-        binding.pinSearchInput.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                hideKeyboard()
-                true
-            } else {
-                false
-            }
-        }
-        if (searchQuery.isNotEmpty()) {
-            binding.pinSearchCard.visibility = View.VISIBLE
-            binding.pinSearchInput.setText(searchQuery)
-            binding.pinSearchClear.visibility = View.VISIBLE
-            binding.pinSearchInput.setSelection(binding.pinSearchInput.text?.length ?: 0)
-        }
         renderWindowPinState()
         binding.categorySwitcher.setOnClickListener { toggleCategory() }
         bindCategoryTitle()
-    }
-
-    private fun toggleSearch() {
-        val opening = binding.pinSearchCard.visibility != View.VISIBLE
-        binding.pinSearchCard.visibility = if (opening) View.VISIBLE else View.GONE
-        if (opening) {
-            binding.pinSearchInput.requestFocus()
-            binding.pinSearchInput.post {
-                (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
-                    ?.showSoftInput(binding.pinSearchInput, InputMethodManager.SHOW_IMPLICIT)
-            }
-        } else {
-            clearSearch()
-        }
-    }
-
-    private fun clearSearch() {
-        searchQuery = ""
-        binding.pinSearchInput.setText("")
-        binding.pinSearchCard.visibility = View.GONE
-        binding.pinSearchInput.clearFocus()
-        hideKeyboard()
-    }
-
-    private fun hideKeyboard() {
-        (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
-            ?.hideSoftInputFromWindow(binding.pinSearchInput.windowToken, 0)
     }
 
     private fun toggleCategory() {
@@ -504,7 +444,6 @@ class PinPoolFloating : AppCompatActivity() {
         val items = withContext(Dispatchers.IO) {
             PinPoolStore.sortPins(PinPoolStore.loadPins(this@PinPoolFloating))
         }
-        allPins = items
         updatePins(items)
     }
 
@@ -512,7 +451,6 @@ class PinPoolFloating : AppCompatActivity() {
         val updated = withContext(Dispatchers.IO) {
             PinPoolStore.sortPins(PinPoolStore.togglePinTop(this@PinPoolFloating, item))
         }
-        allPins = updated
         updatePins(updated)
     }
 
@@ -520,7 +458,6 @@ class PinPoolFloating : AppCompatActivity() {
         val updated = withContext(Dispatchers.IO) {
             PinPoolStore.sortPins(PinPoolStore.deletePin(this@PinPoolFloating, item))
         }
-        allPins = updated
         if (item.type == PinType.IMAGE) {
             item.imagePath?.let(::evictImagePreviewCache)
         }
@@ -1129,7 +1066,6 @@ class PinPoolFloating : AppCompatActivity() {
                             PinPoolStore.clearPins(this@PinPoolFloating, currentCategory)
                         )
                     }
-                    allPins = remaining
                     clearMissingImagePreviewCache(remaining)
                     updatePins(remaining)
                 }
@@ -1138,16 +1074,13 @@ class PinPoolFloating : AppCompatActivity() {
     }
 
     private fun updatePins(items: List<PinPoolItem>) {
-        val query = searchQuery.trim()
-        val visible = items
-            .filter { it.matchesCategory(currentCategory) }
-            .filter { query.isEmpty() || it.text?.contains(query, ignoreCase = true) == true }
+        val visible = items.filter { it.matchesCategory(currentCategory) }
         binding.pinRecycler.models = visible
         binding.emptyView.setText(
-            when {
-                query.isNotEmpty() -> R.string.pin_pool_search_empty
-                currentCategory == PinPoolCategory.SCREEN_CONTENT -> R.string.pin_pool_screen_content_empty
-                else -> R.string.pin_pool_empty
+            if (currentCategory == PinPoolCategory.SCREEN_CONTENT) {
+                R.string.pin_pool_screen_content_empty
+            } else {
+                R.string.pin_pool_empty
             }
         )
         binding.emptyView.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
@@ -1252,7 +1185,6 @@ class PinPoolFloating : AppCompatActivity() {
         const val EXTRA_SCROLL_TO_PIN_ID = "extra_scroll_to_pin_id"
         const val EXTRA_SIDE = "extra_pin_pool_side"
         private const val STATE_WINDOW_PINNED = "pin_pool_window_pinned"
-        private const val STATE_SEARCH_QUERY = "pin_pool_search_query"
         private var currentActivity: WeakReference<PinPoolFloating>? = null
 
         private fun previewCacheSizeKb(): Int {

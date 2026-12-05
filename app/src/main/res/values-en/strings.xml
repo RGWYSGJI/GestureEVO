@@ -1048,10 +1048,6 @@
     <string name="pause_gesture_permission_notice_message">Pause gestures posts a countdown notification so you can see the remaining time, extend the pause, or resume early. You should grant notification permission now.</string>
     <string name="gesture_type_touch">Touch</string>
     <string name="pin_pool_empty">No saved Pins</string>
-    <string name="pin_pool_search">Search Pins</string>
-    <string name="pin_pool_search_hint">Search Pins</string>
-    <string name="pin_pool_search_clear">Clear search</string>
-    <string name="pin_pool_search_empty">No matching Pins</string>
     <string name="color_picker_title">Choose Color</string>
     <string name="color_picker_alpha">Opacity</string>
     <string name="color_picker_hex_input_hint">HEX input (#RRGGBB or #AARRGGBB)</string>
