@@ -686,7 +686,7 @@ class GestureManager(
         screenSearchFloatingLazy.ifInitialized { it.destroy() }
         linkRadarFloatingLazy.ifInitialized { it.destroy() }
         PictureFloating.destroyAll()
-        PinPoolFloating.finishIfShowing()
+        PinPoolFloating.finishIfShowing(force = true)
     }
 
     private fun isTriggerActionAllowed(): Boolean =

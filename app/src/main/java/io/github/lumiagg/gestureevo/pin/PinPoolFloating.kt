@@ -1192,8 +1192,12 @@ class PinPoolFloating : AppCompatActivity() {
             TransparentActivityLauncher.start(context, intent)
         }
 
-        fun finishIfShowing() {
-            currentActivity?.get()?.finish()
+        fun finishIfShowing(force: Boolean = false) {
+            currentActivity?.get()?.let { activity ->
+                if (force || !activity.isWindowPinned) {
+                    activity.finish()
+                }
+            }
         }
     }
 }
