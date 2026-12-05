@@ -250,6 +250,15 @@ class PinPoolFloating : AppCompatActivity() {
                     blurRegion = false,
                 )
                 applyPinnedChrome(itemCard, isPinned, hasImage)
+
+                val showCreatedDate = !isPinned && item.createdAt > 0L
+                itemBinding.createdAtText.visibility =
+                    if (showCreatedDate) View.VISIBLE else View.GONE
+                if (showCreatedDate) {
+                    itemBinding.createdAtText.text =
+                        PinTimeFormatter.formatDate(item.createdAt)
+                }
+
                 bindReminderIcon(itemBinding, item)
 
                 if (hasImage) {
