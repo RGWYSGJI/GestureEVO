@@ -40,7 +40,11 @@ object PinPoolStore {
         getPinPoolDao().findById(id)?.toItem()?.let { normalizePinImagePath(pinImageDir(context), it) }
     }
 
-    suspend fun addTextPin(context: Context, text: String): PinPoolItem? =
+    suspend fun addTextPin(
+        context: Context,
+        text: String,
+        category: String = PinPoolCategory.GENERAL,
+    ): PinPoolItem? =
         withContext(Dispatchers.IO) {
             ensureMigrated(context)
             val content = text.trim()
@@ -49,7 +53,7 @@ object PinPoolStore {
                 id = UUID.randomUUID().toString(),
                 type = PinType.TEXT,
                 text = content,
-                category = PinPoolCategory.GENERAL,
+                category = category.ifBlank { PinPoolCategory.GENERAL },
             )
             getPinPoolDao().insert(item.toModel())
             item

@@ -10,11 +10,12 @@ import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.gesture.EventBusManager
 import io.github.lumiagg.gestureevo.gesture.InspireEvent
 import io.github.lumiagg.gestureevo.inspire.ui.showInspireEditBottomSheet
+import io.github.lumiagg.gestureevo.pin.PinPoolCategory
 import io.github.lumiagg.gestureevo.pin.PinPoolStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/** Transparent input activity that saves a quick note to the Pin pool. */
+/** Transparent input activity that saves a quick note to the auto-save category. */
 class QuickNoteActivity : AppCompatActivity() {
 
     private var editDialog: BottomSheetDialog? = null
@@ -38,16 +39,20 @@ class QuickNoteActivity : AppCompatActivity() {
             },
             onCancel = { finish() },
             onConfirm = { input ->
-                saveToPinPool(input.trim())
+                saveToAutoSave(input.trim())
             },
         )
     }
 
-    /** Saves the confirmed text to the original Pin pool. */
-    private fun saveToPinPool(text: String) {
+    /** Saves the confirmed text to the auto-save category. */
+    private fun saveToAutoSave(text: String) {
         lifecycleScope.launch {
             val pin = try {
-                PinPoolStore.addTextPin(this@QuickNoteActivity, text)
+                PinPoolStore.addTextPin(
+                    context = this@QuickNoteActivity,
+                    text = text,
+                    category = PinPoolCategory.SCREEN_CONTENT,
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -57,9 +62,9 @@ class QuickNoteActivity : AppCompatActivity() {
                 EventBusManager.produceInspireEvent(
                     InspireEvent(text = text, skipAutoPin = true)
                 )
-                R.string.quick_note_saved_to_pin
+                R.string.quick_note_saved_to_auto_save
             } else {
-                R.string.quick_note_save_to_pin_failed
+                R.string.quick_note_save_to_auto_save_failed
             }
             Toast.makeText(this@QuickNoteActivity, messageRes, Toast.LENGTH_SHORT).show()
             finish()

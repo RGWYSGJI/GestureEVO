@@ -592,7 +592,7 @@
     <string name="pin_drag_send_cancel">取消发送</string>
     <string name="pin_drag_send_repin">Pin</string>
     <string name="pin_drag_send_failed">无法开始拖拽发送</string>
-    <string name="pin_pool_screen_content_empty">暂无自动保存的图片</string>
+    <string name="pin_pool_screen_content_empty">暂无自动保存的内容</string>
     <string name="inspire_settings_enter_link">请输入链接</string>
     <string name="screen_search_title">屏幕搜索</string>
     <string name="screen_search_hint">输入搜索关键词</string>
@@ -1338,6 +1338,6 @@
     <string name="quick_note_title">随手记</string>
     <string name="quick_note_hint">待输入内容</string>
     <string name="quick_note_empty">请输入内容</string>
-    <string name="quick_note_saved_to_pin">已保存到 Pin 池</string>
-    <string name="quick_note_save_to_pin_failed">保存到 Pin 池失败</string>
+    <string name="quick_note_saved_to_auto_save">已保存到自动保存</string>
+    <string name="quick_note_save_to_auto_save_failed">保存到自动保存失败</string>
 </resources>
