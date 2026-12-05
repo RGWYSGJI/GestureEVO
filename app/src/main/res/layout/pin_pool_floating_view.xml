@@ -174,7 +174,7 @@
             android:textSize="11sp"
             app:backgroundTint="?attr/colorSurfaceContainer"
             app:icon="@drawable/search_24px"
-            app:iconGravity="textStart"
+            app:iconGravity="start"
             app:iconPadding="4dp"
             app:iconSize="14dp"
             app:iconTint="?attr/colorOnSurface" />
@@ -198,7 +198,7 @@
             android:textSize="11sp"
             app:backgroundTint="?attr/colorSurfaceContainer"
             app:icon="@drawable/baseline_clear_24"
-            app:iconGravity="textStart"
+            app:iconGravity="start"
             app:iconPadding="4dp"
             app:iconSize="14dp"
             app:iconTint="?attr/colorOnSurface" />
