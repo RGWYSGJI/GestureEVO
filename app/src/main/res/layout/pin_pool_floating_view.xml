@@ -155,24 +155,27 @@
           android:gravity="center"
           android:orientation="horizontal">
 
-          <com.google.android.material.button.MaterialButton
+          <com.google.android.material.card.MaterialCardView
             android:id="@+id/searchButton"
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1.5"
+            android:clickable="true"
             android:contentDescription="@string/pin_pool_search"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:minWidth="0dp"
-            android:minHeight="40dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:textColor="?attr/colorOnSurface"
-            app:backgroundTint="?attr/colorSurfaceContainer"
-            app:icon="@drawable/search_24px"
-            app:iconPadding="0dp"
-            app:iconSize="14dp"
-            app:iconTint="?attr/colorOnSurface" />
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp">
+
+            <androidx.appcompat.widget.AppCompatImageView
+              android:layout_width="14dp"
+              android:layout_height="14dp"
+              android:layout_gravity="center"
+              android:importantForAccessibility="no"
+              android:src="@drawable/search_24px"
+              android:tint="?attr/colorOnSurface" />
+          </com.google.android.material.card.MaterialCardView>
 
           <com.google.android.material.button.MaterialButton
             android:id="@+id/clearButton"
