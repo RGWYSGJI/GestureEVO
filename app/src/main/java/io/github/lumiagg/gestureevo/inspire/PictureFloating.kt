@@ -2308,7 +2308,7 @@ class PictureFloating(
         private const val SEND_CANCEL_TIMEOUT_MS = 60_000L
 
         /** Vertical center of the left/right edge drop targets, as a fraction of screen height. */
-        private const val SIDE_DROP_TARGET_CENTER_RATIO = 0.4f
+        private const val SIDE_DROP_TARGET_CENTER_RATIO = 0.65f
         private val activeInstances = linkedSetOf<PictureFloating>()
 
         fun build(service: GestureService, image: ManagedBitmap, side: String? = null) {
