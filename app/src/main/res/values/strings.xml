@@ -587,6 +587,10 @@
     <string name="inspire_settings_pin_pool_save_screen_content_desc">将屏幕内容、内容页及图片编辑器中保存或复制的图片同时放入 Pin 池的「自动保存」分类</string>
     <string name="inspire_settings_pin_pool_auto_copy_clipboard_title">自动写入剪贴板</string>
     <string name="inspire_settings_pin_pool_auto_copy_clipboard_desc">上述图片在保存时同时写入系统剪贴板，会覆盖剪贴板中的现有内容</string>
+    <string name="pin_pool_search">搜索 Pin</string>
+    <string name="pin_pool_search_hint">搜索 Pin</string>
+    <string name="pin_pool_search_clear">清除搜索</string>
+    <string name="pin_pool_search_empty">没有匹配的 Pin</string>
     <string name="pin_pool_category_screen_content">自动保存</string>
     <string name="pin_pool_switch_category">切换分类</string>
     <string name="pin_drag_send_cancel">取消发送</string>

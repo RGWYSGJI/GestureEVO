@@ -68,6 +68,64 @@
           android:src="@drawable/baseline_clear_24"
           android:tint="?attr/colorOnSurfaceVariant" />
       </LinearLayout>
+      <com.google.android.material.card.MaterialCardView
+        android:id="@+id/pinSearchCard"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="6dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="0dp"
+        app:strokeColor="?attr/colorOutline"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:gravity="center_vertical"
+          android:orientation="horizontal"
+          android:paddingStart="8dp"
+          android:paddingEnd="4dp">
+
+          <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/pinSearchIcon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="4dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/search_24px"
+            android:tint="?attr/colorOnSurfaceVariant" />
+
+          <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/pinSearchInput"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:gravity="center_vertical"
+            android:hint="@string/pin_pool_search_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:padding="0dp"
+            android:singleLine="true"
+            android:textColor="?attr/colorOnSurface"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
+            android:textSize="13sp" />
+
+          <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/pinSearchClear"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pin_pool_search_clear"
+            android:padding="5dp"
+            android:src="@drawable/baseline_clear_24"
+            android:tint="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
+        </LinearLayout>
+      </com.google.android.material.card.MaterialCardView>
       <TextView
         android:id="@+id/emptyView"
         android:layout_width="match_parent"
@@ -89,17 +147,53 @@
           android:layout_height="match_parent"
           android:clipToPadding="false"
           android:overScrollMode="never" />
-        <com.google.android.material.button.MaterialButton
-          android:id="@+id/clearButton"
-          android:layout_width="wrap_content"
+        <LinearLayout
+          android:id="@+id/bottomActions"
+          android:layout_width="match_parent"
           android:layout_height="wrap_content"
-          android:layout_gravity="bottom|center"
-          android:text="@string/pin_pool_clear_action"
-          android:textColor="?attr/colorOnSurface"
-          app:backgroundTint="?attr/colorSurfaceContainer"
-          app:icon="@drawable/baseline_clear_24"
-          app:iconPadding="8dp"
-          app:iconTint="?attr/colorOnSurface" />
+          android:layout_gravity="bottom|center_horizontal"
+          android:gravity="center"
+          android:orientation="horizontal">
+
+          <com.google.android.material.button.MaterialButton
+            android:id="@+id/searchButton"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1.5"
+            android:contentDescription="@string/pin_pool_search"
+            android:insetLeft="0dp"
+            android:insetRight="0dp"
+            android:minWidth="0dp"
+            android:minHeight="40dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textColor="?attr/colorOnSurface"
+            app:backgroundTint="?attr/colorSurfaceContainer"
+            app:icon="@drawable/search_24px"
+            app:iconPadding="0dp"
+            app:iconSize="14dp"
+            app:iconTint="?attr/colorOnSurface" />
+
+          <com.google.android.material.button.MaterialButton
+            android:id="@+id/clearButton"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:insetLeft="0dp"
+            android:insetRight="0dp"
+            android:minWidth="0dp"
+            android:minHeight="40dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/pin_pool_clear_action"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="11sp"
+            app:backgroundTint="?attr/colorSurfaceContainer"
+            app:icon="@drawable/baseline_clear_24"
+            app:iconPadding="4dp"
+            app:iconSize="14dp"
+            app:iconTint="?attr/colorOnSurface" />
+        </LinearLayout>
       </FrameLayout>
     </LinearLayout>
   </com.google.android.material.card.MaterialCardView>

@@ -532,6 +532,10 @@
     <string name="inspire_settings_pin_pool_save_screen_content_desc">Also save screen-content and content-page images into the Pin pool Auto-save category</string>
     <string name="inspire_settings_pin_pool_auto_copy_clipboard_title">Also write to clipboard</string>
     <string name="inspire_settings_pin_pool_auto_copy_clipboard_desc">Write these images to the system clipboard as they are saved. This replaces the current clipboard content</string>
+    <string name="pin_pool_search">Search Pins</string>
+    <string name="pin_pool_search_hint">Search Pins</string>
+    <string name="pin_pool_search_clear">Clear search</string>
+    <string name="pin_pool_search_empty">No matching Pins</string>
     <string name="pin_pool_category_screen_content">Auto-save</string>
     <string name="pin_pool_switch_category">Switch category</string>
     <string name="pin_drag_send_cancel">Cancel send</string>
