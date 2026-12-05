@@ -12,9 +12,8 @@ class ExternalDropPolicyTest {
     private val imageEngine = SearchEngine().apply { engineType = EngineType.SHARE_IMAGE_TO_APP }
     private val dualEngine = SearchEngine().apply { imageShareEnabled = true }
 
-    @Test fun acceptsEvoOriginatedDragsToo() {
-        assertTrue(ExternalDropPolicy.accepts(true, false, listOf("image/png")))
-        assertTrue(ExternalDropPolicy.accepts(true, false, listOf("text/plain")))
+    @Test fun excludesOnlyEvoOriginatedDrags() {
+        assertFalse(ExternalDropPolicy.accepts(true, false, listOf("image/png")))
         assertTrue(ExternalDropPolicy.accepts(false, true, listOf("text/plain")))
     }
 
@@ -36,7 +35,7 @@ class ExternalDropPolicyTest {
         listOf("text/plain", "text/uri-list", "image/png").forEach {
             assertTrue(ExternalDropPolicy.accepts(false, false, listOf(null, it, null)))
         }
-        assertTrue(ExternalDropPolicy.accepts(true, false, listOf(null, "image/png")))
+        assertFalse(ExternalDropPolicy.accepts(true, false, listOf(null, "image/png")))
         assertTrue(ExternalDropPolicy.accepts(false, true, listOf(null, "text/plain")))
     }
 

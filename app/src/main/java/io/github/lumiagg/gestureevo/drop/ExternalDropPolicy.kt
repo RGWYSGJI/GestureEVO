@@ -22,11 +22,11 @@ internal object ExternalDropPolicy {
         Content.URI -> true // The provider's URI type is only available at ACTION_DROP.
     }
 
-    // Accept every drag, including drags originated by EVO itself. The payload type can
-    // only be resolved reliably at ACTION_DROP (for example Honor screenshot drags expose
-    // a content URI whose MIME is often octet-stream or a vendor type), so filtering at
-    // drag start hides the drop targets for otherwise valid content.
+    // Accept every external drag here. The payload type can only be resolved reliably
+    // at ACTION_DROP (for example Honor screenshot drags expose a content URI whose
+    // MIME is often octet-stream or a vendor type), so filtering by MIME at drag start
+    // hides the drop targets for otherwise valid content.
     @Suppress("UNUSED_PARAMETER")
     fun accepts(fromEvo: Boolean, hasLocalState: Boolean, mimeTypes: List<String?>): Boolean =
-        true
+        !fromEvo
 }
