@@ -513,7 +513,8 @@ class PictureFloating(
             width = dropTargetParams.width,
             height = dropTargetParams.height,
             left = screenWidth - dropTargetParams.x - dropTargetParams.width,
-            top = (screenHeight - dropTargetParams.height) / 2 + dropTargetParams.y,
+            top = ((screenHeight * SIDE_DROP_TARGET_CENTER_RATIO) - dropTargetParams.height / 2f)
+                .toInt() + dropTargetParams.y,
         )
     }
 
@@ -565,7 +566,8 @@ class PictureFloating(
             width = timerDropTargetParams.width,
             height = timerDropTargetParams.height,
             left = timerDropTargetParams.x,
-            top = (screenHeight - timerDropTargetParams.height) / 2 + timerDropTargetParams.y,
+            top = ((screenHeight * SIDE_DROP_TARGET_CENTER_RATIO) - timerDropTargetParams.height / 2f)
+                .toInt() + timerDropTargetParams.y,
         )
     }
 
@@ -1922,11 +1924,13 @@ class PictureFloating(
 
     private fun isPointInDropTarget(rawX: Float, rawY: Float): Boolean {
         return isPointInTarget(rawX, rawY, dropTargetView) { targetWidth, targetHeight ->
+            val top = ((screenHeight * SIDE_DROP_TARGET_CENTER_RATIO) - targetHeight / 2f).toInt() +
+                dropTargetParams.y
             Rect(
                 screenWidth - dropTargetParams.x - targetWidth,
-                (screenHeight - targetHeight) / 2 + dropTargetParams.y,
+                top,
                 screenWidth - dropTargetParams.x,
-                (screenHeight - targetHeight) / 2 + dropTargetParams.y + targetHeight,
+                top + targetHeight,
             )
         }
     }
@@ -1934,7 +1938,8 @@ class PictureFloating(
     private fun isPointInTimerDropTarget(rawX: Float, rawY: Float): Boolean {
         return isPointInTarget(rawX, rawY, timerDropTargetView) { targetWidth, targetHeight ->
             val left = timerDropTargetParams.x
-            val top = (screenHeight - targetHeight) / 2 + timerDropTargetParams.y
+            val top = ((screenHeight * SIDE_DROP_TARGET_CENTER_RATIO) - targetHeight / 2f).toInt() +
+                timerDropTargetParams.y
             Rect(left, top, left + targetWidth, top + targetHeight)
         }
     }
@@ -2301,6 +2306,9 @@ class PictureFloating(
         private const val DOCK_HEIGHT_DP = 76f
         private const val DOCK_RELEASE_EXPAND_DP = 72f
         private const val SEND_CANCEL_TIMEOUT_MS = 60_000L
+
+        /** Vertical center of the left/right edge drop targets, as a fraction of screen height. */
+        private const val SIDE_DROP_TARGET_CENTER_RATIO = 0.4f
         private val activeInstances = linkedSetOf<PictureFloating>()
 
         fun build(service: GestureService, image: ManagedBitmap, side: String? = null) {
