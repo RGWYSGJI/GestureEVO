@@ -10,6 +10,8 @@ import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.gesture.EventBusManager
 import io.github.lumiagg.gestureevo.gesture.QuickNoteEvent
 import io.github.lumiagg.gestureevo.inspire.ui.showInspireEditBottomSheet
+import io.github.lumiagg.gestureevo.pin.PinPoolStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Transparent input activity for creating a quick note. */
@@ -37,21 +39,52 @@ class QuickNoteActivity : AppCompatActivity() {
             onCancel = { finish() },
             onConfirm = { input ->
                 val text = input.trim()
-                val note = QuickNoteStore.Note(
-                    id = QuickNoteStore.newId(),
-                    text = text,
-                    x = -1,
-                    y = -1,
-                )
-                QuickNoteStore.saveNote(this, note)
-                lifecycleScope.launch {
-                    EventBusManager.produceQuickNoteEvent(
-                        QuickNoteEvent(note.id, note.text, note.x, note.y)
-                    )
-                    finish()
+                if (SAVE_TO_PIN_POOL) {
+                    saveToPinPool(text)
+                } else {
+                    saveToQuickNoteOverlay(text)
                 }
             },
         )
+    }
+
+    /**
+     * Temporary routing: quick-note input now goes into the original Pin pool.
+     * The old overlay path below is kept isolated so it can be restored easily.
+     */
+    private fun saveToPinPool(text: String) {
+        lifecycleScope.launch {
+            val pin = try {
+                PinPoolStore.addTextPin(this@QuickNoteActivity, text)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            val messageRes = if (pin != null) {
+                R.string.quick_note_saved_to_pin
+            } else {
+                R.string.quick_note_save_to_pin_failed
+            }
+            Toast.makeText(this@QuickNoteActivity, messageRes, Toast.LENGTH_SHORT).show()
+            finish()
+        }
+    }
+
+    private fun saveToQuickNoteOverlay(text: String) {
+        val note = QuickNoteStore.Note(
+            id = QuickNoteStore.newId(),
+            text = text,
+            x = -1,
+            y = -1,
+        )
+        QuickNoteStore.saveNote(this, note)
+        lifecycleScope.launch {
+            EventBusManager.produceQuickNoteEvent(
+                QuickNoteEvent(note.id, note.text, note.x, note.y)
+            )
+            finish()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -65,5 +98,6 @@ class QuickNoteActivity : AppCompatActivity() {
 
     companion object {
         private const val STATE_DRAFT = "quick_note_draft"
+        private const val SAVE_TO_PIN_POOL = true
     }
 }

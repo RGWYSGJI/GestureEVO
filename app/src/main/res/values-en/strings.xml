@@ -1335,4 +1335,6 @@ Create a rule or import templates to get started</string>
     <string name="quick_note_title">Quick note</string>
     <string name="quick_note_hint">Enter text</string>
     <string name="quick_note_empty">Please enter some text</string>
+    <string name="quick_note_saved_to_pin">Saved to Pin pool</string>
+    <string name="quick_note_save_to_pin_failed">Failed to save to Pin pool</string>
 </resources>

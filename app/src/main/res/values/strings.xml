@@ -1336,4 +1336,6 @@
     <string name="quick_note_title">随手记</string>
     <string name="quick_note_hint">待输入内容</string>
     <string name="quick_note_empty">请输入内容</string>
+    <string name="quick_note_saved_to_pin">已保存到 Pin 池</string>
+    <string name="quick_note_save_to_pin_failed">保存到 Pin 池失败</string>
 </resources>
