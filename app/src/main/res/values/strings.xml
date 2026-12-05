@@ -772,8 +772,6 @@
     <string name="pin_pool_clear_message">将删除「%1$s」中所有未置顶的内容（图片将不可恢复）。置顶项会保留。确定继续？</string>
     <string name="pin_pool_cancel">取消</string>
     <string name="pin_pool_clear_action">清空</string>
-    <string name="pin_pool_pin_window">置顶窗口</string>
-    <string name="pin_pool_unpin_window">取消置顶</string>
     <string name="gesture_floating_init_failed">悬浮窗初始化失败, 请重启无障碍服务</string>
     <string name="contact_call_failed">无法拨打电话</string>
     <string name="contact_sms_failed">无法发送短信</string>
