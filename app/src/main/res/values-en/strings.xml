@@ -1326,8 +1326,10 @@ Create a rule or import templates to get started</string>
     <string name="link_settings_templates_description">Available rules for installed apps are selected. Review your selection before importing.</string>
     <string name="shortcut_search_short">Search</string>
     <string name="shortcut_search_long">Open GestureEVO search</string>
-    <string name="shortcut_screen_content_short">Screen content</string>
-    <string name="shortcut_screen_content_long">Screen content (fullscreen)</string>
+    <string name="shortcut_screen_content_short">Screen recognition</string>
+    <string name="shortcut_screen_content_long">Screen recognition (fullscreen)</string>
+    <string name="shortcut_quick_note_short">Quick note</string>
+    <string name="shortcut_quick_note_long">Open GestureEVO quick note</string>
     <string name="screen_content_link_radar_title">Screen content link radar</string>
     <string name="screen_content_link_radar_summary">Highlight links in the selection overlay. Tap to open, or drag to select content.</string>
     <string name="screen_content_radar_choose">Tap to choose a link</string>

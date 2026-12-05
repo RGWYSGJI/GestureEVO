@@ -1327,8 +1327,10 @@
     <string name="link_settings_templates_description">已为你勾选已安装应用的可用规则，可按需调整后导入。</string>
     <string name="shortcut_search_short">搜索</string>
     <string name="shortcut_search_long">打开 GestureEVO 搜索</string>
-    <string name="shortcut_screen_content_short">屏幕内容</string>
-    <string name="shortcut_screen_content_long">屏幕内容（全屏图文）</string>
+    <string name="shortcut_screen_content_short">识屏</string>
+    <string name="shortcut_screen_content_long">识屏（全屏图文）</string>
+    <string name="shortcut_quick_note_short">速记</string>
+    <string name="shortcut_quick_note_long">打开 GestureEVO 速记</string>
     <string name="screen_content_link_radar_title">屏幕内容链接雷达</string>
     <string name="screen_content_link_radar_summary">框选悬浮窗中高亮链接，轻点打开；从链接上拖动仍可框选</string>
     <string name="screen_content_radar_choose">轻点选择链接</string>
