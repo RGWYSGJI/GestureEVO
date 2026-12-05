@@ -58,15 +58,17 @@ class QuickNoteActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 null
             }
-            val messageRes = if (pin != null) {
+            if (pin != null) {
                 EventBusManager.produceInspireEvent(
                     InspireEvent(text = text, skipAutoPin = true)
                 )
-                R.string.quick_note_saved_to_auto_save
             } else {
-                R.string.quick_note_save_to_auto_save_failed
+                Toast.makeText(
+                    this@QuickNoteActivity,
+                    R.string.quick_note_save_to_auto_save_failed,
+                    Toast.LENGTH_SHORT,
+                ).show()
             }
-            Toast.makeText(this@QuickNoteActivity, messageRes, Toast.LENGTH_SHORT).show()
             finish()
         }
     }

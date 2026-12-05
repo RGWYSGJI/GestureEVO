@@ -1345,6 +1345,5 @@ Create a rule or import templates to get started</string>
     <string name="quick_note_title">Quick note</string>
     <string name="quick_note_hint">Enter text</string>
     <string name="quick_note_empty">Please enter some text</string>
-    <string name="quick_note_saved_to_auto_save">Saved to Auto-save</string>
     <string name="quick_note_save_to_auto_save_failed">Failed to save to Auto-save</string>
 </resources>
