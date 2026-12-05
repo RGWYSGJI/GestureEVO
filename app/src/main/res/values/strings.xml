@@ -1142,6 +1142,10 @@
     <string name="pause_gesture_permission_notice_message">临时禁用手势会发送一条倒计时通知，用于显示剩余时间、延长禁用或提前恢复。建议现在授予通知权限。</string>
     <string name="gesture_type_touch">触摸</string>
     <string name="pin_pool_empty">暂无保存的Pin</string>
+    <string name="pin_pool_search">搜索 Pin</string>
+    <string name="pin_pool_search_hint">搜索 Pin</string>
+    <string name="pin_pool_search_clear">清除搜索</string>
+    <string name="pin_pool_search_empty">没有匹配的 Pin</string>
     <string name="color_picker_title">选择颜色</string>
     <string name="color_picker_alpha">透明度</string>
     <string name="color_picker_hex_input_hint">输入 HEX（#RRGGBB 或 #AARRGGBB）</string>
