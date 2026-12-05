@@ -728,7 +728,7 @@ class PictureFloating(
             width = dropWidth
             height = dropHeight
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            x = 0
+            x = -(dropWidth / 2)
         }
         timerDropTargetBaseWidth = dropWidth
         timerDropTargetBaseHeight = dropHeight
@@ -1533,7 +1533,7 @@ class PictureFloating(
         timerDropTargetAnimator?.cancel()
         timerDropTargetParams.width = timerDropTargetBaseWidth
         timerDropTargetParams.height = timerDropTargetBaseHeight
-        timerDropTargetParams.x = 0
+        timerDropTargetParams.x = -(timerDropTargetBaseWidth / 2)
         updateTimerDropTargetLayout()
         timerDropTargetView.translationX = (-16f).dp2px
         timerDropTargetView.alpha = 0f
@@ -1782,7 +1782,7 @@ class PictureFloating(
                 timerDropTargetView.scaleY = 1f
                 timerDropTargetParams.width = timerDropTargetBaseWidth
                 timerDropTargetParams.height = timerDropTargetBaseHeight
-                timerDropTargetParams.x = 0
+                timerDropTargetParams.x = -(timerDropTargetBaseWidth / 2)
                 updateTimerDropTargetLayout()
                 hideDropTargetOverlayIfIdle()
             })
