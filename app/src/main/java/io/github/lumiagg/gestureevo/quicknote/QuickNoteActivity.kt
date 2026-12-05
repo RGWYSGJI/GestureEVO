@@ -7,6 +7,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.lumiagg.gestureevo.R
+import io.github.lumiagg.gestureevo.gesture.EventBusManager
+import io.github.lumiagg.gestureevo.gesture.InspireEvent
 import io.github.lumiagg.gestureevo.inspire.ui.showInspireEditBottomSheet
 import io.github.lumiagg.gestureevo.pin.PinPoolStore
 import kotlinx.coroutines.CancellationException
@@ -52,6 +54,9 @@ class QuickNoteActivity : AppCompatActivity() {
                 null
             }
             val messageRes = if (pin != null) {
+                EventBusManager.produceInspireEvent(
+                    InspireEvent(text = text, skipAutoPin = true)
+                )
                 R.string.quick_note_saved_to_pin
             } else {
                 R.string.quick_note_save_to_pin_failed
