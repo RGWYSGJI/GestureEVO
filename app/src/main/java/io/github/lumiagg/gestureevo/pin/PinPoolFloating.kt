@@ -197,9 +197,12 @@ class PinPoolFloating : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        pendingScrollItemId = intent.getStringExtra(EXTRA_SCROLL_TO_PIN_ID)
+        val targetPinId = intent.getStringExtra(EXTRA_SCROLL_TO_PIN_ID)
+        pendingScrollItemId = targetPinId
         triggerSide = intent.getStringExtra(EXTRA_SIDE)
-        clearSearchForNewIntent()
+        if (targetPinId != null) {
+            clearSearchForNewIntent()
+        }
         if (hasLoadedInitialConfig) {
             lifecycleScope.launch {
                 displayMode = resolveDisplayMode(
@@ -367,6 +370,7 @@ class PinPoolFloating : AppCompatActivity() {
     }
 
     private fun clearSearchForNewIntent() {
+        if (searchQuery.isEmpty() && binding.pinSearchInput.text.isNullOrEmpty()) return
         searchQuery = ""
         binding.pinSearchInput.setText("")
         binding.pinSearchClear.visibility = View.GONE
@@ -932,6 +936,7 @@ class PinPoolFloating : AppCompatActivity() {
                     PinPoolStore.updateReminderAt(this@PinPoolFloating, item, triggerAt)
                 )
             }
+            allPins = updated
             updatePins(updated)
         }
         ToastHelper.showInUIThread(
