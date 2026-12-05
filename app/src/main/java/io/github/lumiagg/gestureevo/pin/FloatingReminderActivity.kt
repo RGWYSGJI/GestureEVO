@@ -10,7 +10,9 @@ import com.google.android.material.timepicker.TimeFormat
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.utils.NotificationPermissionUtils
 import io.github.lumiagg.gestureevo.utils.ToastHelper
+import java.text.DateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.TimeZone
 
 /**
@@ -106,10 +108,10 @@ class FloatingReminderActivity : AppCompatActivity() {
     }
 
     private fun formatReminderTime(timeMillis: Long): String {
-        return android.text.format.DateFormat.getDateTimeInstance(
-            android.text.format.DateFormat.MEDIUM,
-            android.text.format.DateFormat.SHORT
-        ).format(timeMillis)
+        return DateFormat.getDateTimeInstance(
+            DateFormat.MEDIUM,
+            DateFormat.SHORT
+        ).format(Date(timeMillis))
     }
 
     companion object {
