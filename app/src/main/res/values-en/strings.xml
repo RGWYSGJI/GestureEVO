@@ -711,6 +711,8 @@
     <string name="pin_pool_clear_message">Unpinned items in "%1$s" will be deleted (images cannot be restored). Pinned items are kept. Continue?</string>
     <string name="pin_pool_cancel">Cancel</string>
     <string name="pin_pool_clear_action">Clear</string>
+    <string name="pin_pool_pin_window">Pin window</string>
+    <string name="pin_pool_unpin_window">Unpin window</string>
     <string name="gesture_floating_init_failed">Failed to initialize floating window. Please restart accessibility service.</string>
     <string name="contact_call_failed">Unable to place a call</string>
     <string name="contact_sms_failed">Unable to send SMS</string>

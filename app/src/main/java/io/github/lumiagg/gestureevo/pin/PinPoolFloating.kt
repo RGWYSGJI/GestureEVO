@@ -22,6 +22,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -104,6 +105,7 @@ class PinPoolFloating : AppCompatActivity() {
     private var displayMode = PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR
     private var triggerSide: String? = null
     private var dragSending = false
+    private var isWindowPinned = false
     private var dragTargetPosition = EXTERNAL_DROP_POSITION_BOTTOM
     private var preparedDragItemId: String? = null
     private var preparedDragUri: Uri? = null
@@ -122,6 +124,7 @@ class PinPoolFloating : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        isWindowPinned = savedInstanceState?.getBoolean(STATE_WINDOW_PINNED) ?: false
         binding = PinPoolFloatingViewBinding.inflate(LayoutInflater.from(this))
         setContentView(binding.root)
         DynamicColorUtils.refreshSurfaceColors(this)
@@ -171,6 +174,11 @@ class PinPoolFloating : AppCompatActivity() {
                 currentActivity = null
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_WINDOW_PINNED, isWindowPinned)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -271,7 +279,9 @@ class PinPoolFloating : AppCompatActivity() {
         binding.closeButton.setOnClickListener { finish() }
         binding.root.setOnClickListener { finish() }
         binding.cardContainer.setOnClickListener { }
+        binding.pinWindowButton.setOnClickListener { toggleWindowPin() }
         binding.clearButton.setOnClickListener { confirmClearPins() }
+        renderWindowPinState()
         binding.categorySwitcher.setOnClickListener { toggleCategory() }
         bindCategoryTitle()
     }
@@ -397,6 +407,7 @@ class PinPoolFloating : AppCompatActivity() {
             applySystemBarColors(Color.TRANSPARENT)
 
         }
+        applyBottomActionOrder(displayMode == PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR)
         binding.cardContainer.layoutParams = cardLayoutParams
         // Configure blur after the display mode has supplied its final corners.
         GlassEffectUtils.applyCardStyle(
@@ -605,18 +616,61 @@ class PinPoolFloating : AppCompatActivity() {
             return false
         }
         dragSending = true
-        window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
-        moveTaskToBack(true)
-        overridePendingTransition(0, 0)
+        if (!isWindowPinned) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+            moveTaskToBack(true)
+            overridePendingTransition(0, 0)
+        }
         return true
     }
 
     private fun finishAfterDragSend() {
         dragSending = false
+        window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+        if (isWindowPinned) {
+            loadPins()
+            return
+        }
         if (!isFinishing) {
             finish()
             overridePendingTransition(0, 0)
         }
+    }
+
+    private fun toggleWindowPin() {
+        isWindowPinned = !isWindowPinned
+        renderWindowPinState()
+    }
+
+    private fun renderWindowPinState() {
+        binding.pinWindowButton.setText(
+            if (isWindowPinned) {
+                R.string.pin_pool_unpin_window
+            } else {
+                R.string.pin_pool_pin_window
+            }
+        )
+    }
+
+    private fun applyBottomActionOrder(isLeftSidebar: Boolean) {
+        val actions = binding.bottomActions
+        actions.removeAllViews()
+        if (isLeftSidebar) {
+            actions.addView(binding.clearButton)
+            actions.addView(binding.pinWindowButton)
+        } else {
+            actions.addView(binding.pinWindowButton)
+            actions.addView(binding.clearButton)
+        }
+
+        val pinParams = binding.pinWindowButton.layoutParams as? LinearLayout.LayoutParams
+            ?: LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        pinParams.marginStart = if (isLeftSidebar) 8.dp2px.toInt() else 0
+        pinParams.marginEnd = if (isLeftSidebar) 0 else 8.dp2px.toInt()
+        binding.pinWindowButton.layoutParams = pinParams
     }
 
     private fun getPinImageUri(path: String): Uri? {
@@ -1121,6 +1175,7 @@ class PinPoolFloating : AppCompatActivity() {
     companion object {
         const val EXTRA_SCROLL_TO_PIN_ID = "extra_scroll_to_pin_id"
         const val EXTRA_SIDE = "extra_pin_pool_side"
+        private const val STATE_WINDOW_PINNED = "pin_pool_window_pinned"
         private var currentActivity: WeakReference<PinPoolFloating>? = null
 
         private fun previewCacheSizeKb(): Int {
