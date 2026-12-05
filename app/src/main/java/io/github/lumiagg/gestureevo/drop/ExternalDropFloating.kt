@@ -139,7 +139,7 @@ internal class ExternalDropFloating(
                 DragEvent.ACTION_DRAG_STARTED -> {
                     DropDiagnostics.event("drop_system_started", "system", dragGeneration,
                         reason = if (accepts(event)) "accepted" else "rejected", flags = targetParams.flags)
-                    // Observe the end of EVO-origin drags too, without opening targets for them.
+                    // Accept EVO-origin drags as well; only a missing ClipDescription is ignored.
                     if (!accepts(event)) true else {
                         targetParams.flags = targetParams.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
                         dragActive = true
