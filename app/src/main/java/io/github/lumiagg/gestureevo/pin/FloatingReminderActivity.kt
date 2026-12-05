@@ -40,7 +40,9 @@ class FloatingReminderActivity : AppCompatActivity() {
         picker.addOnPositiveButtonClickListener { selectedDate ->
             showTimePicker(selectedDate)
         }
+        // Back/outside touch fires OnCancelListener; the cancel button only notifies negative listeners.
         picker.addOnCancelListener { finish() }
+        picker.addOnNegativeButtonClickListener { finish() }
         picker.show(supportFragmentManager, "floating_reminder_date")
     }
 
@@ -80,6 +82,7 @@ class FloatingReminderActivity : AppCompatActivity() {
             }
         }
         picker.addOnCancelListener { finish() }
+        picker.addOnNegativeButtonClickListener { finish() }
         picker.show(supportFragmentManager, "floating_reminder_time")
     }
 
