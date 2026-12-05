@@ -392,9 +392,9 @@ class PinPoolFloating : AppCompatActivity() {
                 )
             )
         } else {
-            val margin = 16.dp2px.toInt()
+            val margin = 10.dp2px.toInt()
             binding.root.setBackgroundColor(Color.TRANSPARENT)
-            cardLayoutParams.width = (metrics.widthPixels * 0.4f).toInt()
+            cardLayoutParams.width = (metrics.widthPixels * 0.44f).toInt()
             cardLayoutParams.height = (metrics.heightPixels * 0.6f).toInt()
             val horizontalGravity = if (displayMode == PIN_POOL_DISPLAY_MODE_LEFT_SIDEBAR) {
                 Gravity.START
