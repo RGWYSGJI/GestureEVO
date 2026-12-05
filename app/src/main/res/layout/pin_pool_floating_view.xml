@@ -83,9 +83,9 @@
         <LinearLayout
           android:layout_width="match_parent"
           android:layout_height="match_parent"
-          android:gravity="start|center_vertical"
+          android:gravity="center_vertical"
           android:orientation="horizontal"
-          android:paddingStart="4dp"
+          android:paddingStart="8dp"
           android:paddingEnd="4dp">
 
           <androidx.appcompat.widget.AppCompatImageView
@@ -164,6 +164,7 @@
             android:insetLeft="0dp"
             android:insetRight="0dp"
             android:insetTop="0dp"
+            android:gravity="start|center_vertical"
             android:minWidth="0dp"
             android:minHeight="40dp"
             android:paddingStart="4dp"
@@ -173,6 +174,7 @@
             android:textSize="11sp"
             app:backgroundTint="?attr/colorSurfaceContainer"
             app:icon="@drawable/search_24px"
+            app:iconGravity="start"
             app:iconPadding="4dp"
             app:iconSize="14dp"
             app:iconTint="?attr/colorOnSurface" />
