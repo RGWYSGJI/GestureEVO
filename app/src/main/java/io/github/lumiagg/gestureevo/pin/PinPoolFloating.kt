@@ -107,6 +107,7 @@ class PinPoolFloating : AppCompatActivity() {
     private var searchQuery = ""
     private var searchVisible = false
     private var allPins: List<PinPoolItem> = emptyList()
+    private var searchIndex: Map<String, PinSearchIndex> = emptyMap()
     private var displayMode = PIN_POOL_DISPLAY_MODE_RIGHT_SIDEBAR
     private var triggerSide: String? = null
     private var dragSending = false
@@ -543,9 +544,11 @@ class PinPoolFloating : AppCompatActivity() {
     }
 
     private fun loadPins() = lifecycleScope.launch(Dispatchers.Main) {
-        val items = withContext(Dispatchers.IO) {
-            PinPoolStore.sortPins(PinPoolStore.loadPins(this@PinPoolFloating))
+        val (items, index) = withContext(Dispatchers.IO) {
+            val loaded = PinPoolStore.sortPins(PinPoolStore.loadPins(this@PinPoolFloating))
+            loaded to buildSearchIndex(loaded)
         }
+        searchIndex = index
         allPins = items
         updatePins(items)
     }
@@ -565,6 +568,7 @@ class PinPoolFloating : AppCompatActivity() {
         if (item.type == PinType.IMAGE) {
             item.imagePath?.let(::evictImagePreviewCache)
         }
+        searchIndex = searchIndex - item.id
         allPins = updated
         updatePins(updated)
     }
@@ -1131,6 +1135,8 @@ class PinPoolFloating : AppCompatActivity() {
                         )
                     }
                     clearMissingImagePreviewCache(remaining)
+                    val remainingIds = remaining.mapTo(HashSet()) { it.id }
+                    searchIndex = searchIndex.filterKeys { it in remainingIds }
                     allPins = remaining
                     updatePins(remaining)
                 }
@@ -1138,15 +1144,30 @@ class PinPoolFloating : AppCompatActivity() {
             .show()
     }
 
+    private fun buildSearchIndex(items: List<PinPoolItem>): Map<String, PinSearchIndex> {
+        val index = HashMap<String, PinSearchIndex>(items.size)
+        for (item in items) {
+            PinSearchIndex.from(item)?.let { index[item.id] = it }
+        }
+        return index
+    }
+
     private fun updatePins(items: List<PinPoolItem>) {
-        val query = searchQuery.trim()
+        val query = PinSearchIndex.normalizeQuery(searchQuery)
         val categoryItems = items.filter { it.matchesCategory(currentCategory) }
         val visible = if (query.isEmpty()) {
             categoryItems
         } else {
-            categoryItems.filter {
-                it.text?.contains(query, ignoreCase = true) == true
-            }
+            categoryItems
+                .mapNotNull { item ->
+                    val score = searchIndex[item.id]?.score(query) ?: 0
+                    if (score > 0) item to score else null
+                }
+                .sortedWith(
+                    compareByDescending<Pair<PinPoolItem, Int>> { it.first.pinnedAt }
+                        .thenByDescending { it.second }
+                )
+                .map { it.first }
         }
         binding.pinRecycler.models = visible
         binding.emptyView.setText(
