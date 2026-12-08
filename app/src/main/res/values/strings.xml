@@ -451,7 +451,6 @@
     <string name="pin_pool_reminder_pick_time">选择提醒时间</string>
     <string name="pin_pool_reminder_time_invalid">请选择未来的时间</string>
     <string name="pin_pool_reminder_scheduled">已设置提醒：%1$s</string>
-    <string name="pin_pool_reminder_time_tip">提醒时间：%1$s</string>
     <string name="pin_pool_reminder_candidate_title">猜测到一个提醒时间</string>
     <string name="pin_pool_reminder_candidate_time">%1$s\n来源：%2$s</string>
     <string name="pin_pool_reminder_candidate_action">使用</string>
