@@ -278,7 +278,12 @@ class PinPoolFloating : AppCompatActivity() {
                     clearForeground = false,
                     blurRegion = false,
                 )
-                applyPinnedChrome(itemCard, isPinned, hasImage)
+                applyCardChrome(
+                    card = itemCard,
+                    isPinned = isPinned,
+                    hasReminder = item.reminderAt > System.currentTimeMillis(),
+                    hasImage = hasImage,
+                )
 
                 itemBinding.createdAtText.visibility =
                     if (showCreatedDate) View.VISIBLE else View.GONE
@@ -286,8 +291,6 @@ class PinPoolFloating : AppCompatActivity() {
                     itemBinding.createdAtText.text =
                         PinTimeFormatter.formatDate(item.createdAt)
                 }
-
-                bindReminderIcon(itemBinding, item)
 
                 if (hasImage) {
                     bindImagePreview(itemBinding, item)
@@ -985,18 +988,27 @@ class PinPoolFloating : AppCompatActivity() {
         return ColorUtils.blendARGB(base, primary, 0.22f)
     }
 
-    private fun applyPinnedChrome(
+    private fun applyCardChrome(
         card: MaterialCardView,
         isPinned: Boolean,
+        hasReminder: Boolean,
         hasImage: Boolean
     ) {
-        if (isPinned) {
+        // A scheduled reminder is signalled by a green border; pinned cards keep
+        // their tinted surface, so a pinned card with a reminder still reads as
+        // both pinned and scheduled.
+        val strokeColor = when {
+            hasReminder -> getColor(R.color.pin_reminder_stroke)
+            isPinned -> DynamicColorUtils.primaryColor
+            else -> Color.TRANSPARENT
+        }
+        if (strokeColor != Color.TRANSPARENT) {
             card.strokeWidth = 0
             val border = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = card.radius
                 setColor(Color.TRANSPARENT)
-                setStroke(pinnedStrokeWidthPx, DynamicColorUtils.primaryColor)
+                setStroke(pinnedStrokeWidthPx, strokeColor)
             }
             card.foreground = border
             return
@@ -1006,25 +1018,6 @@ class PinPoolFloating : AppCompatActivity() {
             if (card.strokeWidth != 0) card.strokeWidth = 0
         } else {
             GlassEffectUtils.applyGlassEdge(card)
-        }
-    }
-
-    private fun bindReminderIcon(itemBinding: PinPoolItemBinding, item: PinPoolItem) {
-        val reminderAt = item.reminderAt
-        if (reminderAt > System.currentTimeMillis()) {
-            itemBinding.reminderIcon.visibility = View.VISIBLE
-            itemBinding.reminderIcon.setOnClickListener {
-                ToastHelper.showInUIThread(
-                    this,
-                    getString(
-                        R.string.pin_pool_reminder_time_tip,
-                        formatReminderTime(reminderAt)
-                    )
-                )
-            }
-        } else {
-            itemBinding.reminderIcon.visibility = View.GONE
-            itemBinding.reminderIcon.setOnClickListener(null)
         }
     }
 

@@ -6,6 +6,8 @@
     <color name="blue">#4CD1CC</color>
     <color name="transparent">#00000000</color>
 
+    <color name="pin_reminder_stroke">#34A853</color>
+
     <color name="theme_color">#26A69A</color>
     <!-- repository. -->
 
