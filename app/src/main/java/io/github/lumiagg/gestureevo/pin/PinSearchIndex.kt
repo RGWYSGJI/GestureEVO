@@ -14,6 +14,7 @@ internal class PinSearchIndex(
     private val text: String,
     private val pinyin: String,
     private val initials: String,
+    private val pinyinEnabled: Boolean = true,
 ) {
 
     /**
@@ -24,8 +25,8 @@ internal class PinSearchIndex(
         query.isEmpty() -> 0
         text.startsWith(query) -> SCORE_TEXT_PREFIX
         text.contains(query) -> SCORE_TEXT_CONTAINS
-        pinyin.startsWith(query) -> SCORE_PINYIN_PREFIX
-        pinyin.contains(query) -> SCORE_PINYIN_CONTAINS
+        pinyinEnabled && pinyin.startsWith(query) -> SCORE_PINYIN_PREFIX
+        pinyinEnabled && pinyin.contains(query) -> SCORE_PINYIN_CONTAINS
         query.length >= MIN_INITIALS_LENGTH && initials.startsWith(query) ->
             SCORE_INITIALS_PREFIX
         else -> 0
@@ -51,6 +52,7 @@ internal class PinSearchIndex(
                 text = raw.lowercase(Locale.ROOT),
                 pinyin = PinyinUtils.getPinyinParse(raw),
                 initials = PinyinUtils.getPinyinFP(raw),
+                pinyinEnabled = PinyinUtils.isChinese(raw),
             )
         }
 

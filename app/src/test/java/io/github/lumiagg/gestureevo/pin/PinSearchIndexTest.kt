@@ -76,4 +76,25 @@ class PinSearchIndexTest {
         assertEquals(2, index.score("weixin"))
         assertEquals(1, index.score("wx"))
     }
+
+    @Test
+    fun `pinyin is disabled for text without chinese`() {
+        val index = PinSearchIndex("hello world", "helloworld", "hw", pinyinEnabled = false)
+
+        assertEquals(0, index.score("low"))
+        assertEquals(3, index.score("world"))
+    }
+
+    @Test
+    fun `from enables pinyin only for chinese text`() {
+        val english = PinSearchIndex.from(
+            PinPoolItem(id = "en", type = PinType.TEXT, text = "hello world"),
+        )!!
+        assertEquals(0, english.score("low"))
+
+        val chinese = PinSearchIndex.from(
+            PinPoolItem(id = "cn2", type = PinType.TEXT, text = "微信"),
+        )!!
+        assertEquals(2, chinese.score("weixin"))
+    }
 }
