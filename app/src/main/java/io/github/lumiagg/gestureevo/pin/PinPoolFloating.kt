@@ -251,24 +251,26 @@ class PinPoolFloating : AppCompatActivity() {
                 val itemBinding = PinPoolItemBinding.bind(itemView)
                 val itemCard = itemView as MaterialCardView
                 val hasImage = item.type == PinType.IMAGE
-                val contentPadding = if (hasImage) imagePinPaddingPx else textPinPaddingPx
-                itemBinding.itemContentContainer.setPadding(
-                    contentPadding,
-                    contentPadding,
-                    contentPadding,
-                    contentPadding
-                )
-                // Keep the timestamp inset identical for image and text cards so the
-                // metadata line starts at the same x and has the same width to fit in.
-                val timestampExtraPadding = (textPinPaddingPx - contentPadding).coerceAtLeast(0)
-                itemBinding.createdAtText.setPadding(
-                    timestampExtraPadding,
-                    0,
-                    timestampExtraPadding,
-                    0
-                )
-
                 val isPinned = item.pinnedAt > 0L
+                val showCreatedDate = !isPinned && item.createdAt > 0L
+                val contentPadding = if (hasImage) imagePinPaddingPx else textPinPaddingPx
+                // Uniform 4dp card inset so the timestamp hugs the same edge for both
+                // card types; text bodies re-add the rest of their 12dp padding below.
+                itemBinding.itemContentContainer.setPadding(
+                    imagePinPaddingPx,
+                    imagePinPaddingPx,
+                    imagePinPaddingPx,
+                    imagePinPaddingPx
+                )
+                if (!hasImage) {
+                    val textPadding = (contentPadding - imagePinPaddingPx).coerceAtLeast(0)
+                    itemBinding.previewText.setPadding(
+                        textPadding,
+                        if (showCreatedDate) 0 else textPadding,
+                        textPadding,
+                        textPadding
+                    )
+                }
                 GlassEffectUtils.applyCardStyle(
                     card = itemCard,
                     color = pinnedCardColor(isPinned),
@@ -278,7 +280,6 @@ class PinPoolFloating : AppCompatActivity() {
                 )
                 applyPinnedChrome(itemCard, isPinned, hasImage)
 
-                val showCreatedDate = !isPinned && item.createdAt > 0L
                 itemBinding.createdAtText.visibility =
                     if (showCreatedDate) View.VISIBLE else View.GONE
                 if (showCreatedDate) {
