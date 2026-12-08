@@ -421,7 +421,6 @@
     <string name="pin_pool_reminder_pick_time">Choose reminder time</string>
     <string name="pin_pool_reminder_time_invalid">Choose a future time</string>
     <string name="pin_pool_reminder_scheduled">Reminder set: %1$s</string>
-    <string name="pin_pool_reminder_time_tip">Reminder time: %1$s</string>
     <string name="pin_pool_reminder_candidate_title">Possible reminder time found</string>
     <string name="pin_pool_reminder_candidate_time">%1$s\nSource: %2$s</string>
     <string name="pin_pool_reminder_candidate_action">Use</string>
