@@ -575,6 +575,7 @@ class PinPoolFloating : AppCompatActivity() {
     }
 
     private fun deletePin(item: PinPoolItem) = lifecycleScope.launch(Dispatchers.Main) {
+        PinPoolReminderManager.cancel(applicationContext, item.id)
         val updated = withContext(Dispatchers.IO) {
             PinPoolStore.sortPins(PinPoolStore.deletePin(this@PinPoolFloating, item))
         }
@@ -1152,6 +1153,9 @@ class PinPoolFloating : AppCompatActivity() {
             .setMessage(getString(R.string.pin_pool_clear_message, categoryName))
             .setNegativeButton(R.string.pin_pool_cancel, null)
             .setPositiveButton(R.string.pin_pool_clear_action) { _, _ ->
+                allPins
+                    .filter { it.matchesCategory(currentCategory) && it.pinnedAt <= 0L }
+                    .forEach { PinPoolReminderManager.cancel(applicationContext, it.id) }
                 lifecycleScope.launch(Dispatchers.Main) {
                     val remaining = withContext(Dispatchers.IO) {
                         PinPoolStore.sortPins(
