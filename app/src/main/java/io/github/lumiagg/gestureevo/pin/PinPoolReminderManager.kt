@@ -101,6 +101,10 @@ object PinPoolReminderManager {
         )
     }
 
+    fun cancel(context: Context, itemId: String) {
+        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME_PREFIX + itemId)
+    }
+
     fun scheduleFloating(context: Context, text: String?, imagePath: String?, triggerAt: Long) {
         val requestId = UUID.randomUUID().toString()
         val inputData = Data.Builder()
