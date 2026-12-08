@@ -38,6 +38,10 @@
                 android:alpha="0.72"
                 android:ellipsize="end"
                 android:maxLines="1"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
                 android:textAppearance="?attr/textAppearanceLabelSmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:visibility="gone" />

@@ -258,6 +258,15 @@ class PinPoolFloating : AppCompatActivity() {
                     contentPadding,
                     contentPadding
                 )
+                // Keep the timestamp inset identical for image and text cards so the
+                // metadata line starts at the same x and has the same width to fit in.
+                val timestampExtraPadding = (textPinPaddingPx - contentPadding).coerceAtLeast(0)
+                itemBinding.createdAtText.setPadding(
+                    timestampExtraPadding,
+                    0,
+                    timestampExtraPadding,
+                    0
+                )
 
                 val isPinned = item.pinnedAt > 0L
                 GlassEffectUtils.applyCardStyle(
