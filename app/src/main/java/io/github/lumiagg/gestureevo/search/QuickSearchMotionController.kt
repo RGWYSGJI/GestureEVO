@@ -64,6 +64,7 @@ internal class QuickSearchMotionController(
         WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or imeType
     private var imeAnimation: WindowInsetsAnimationCompat? = null
     private var animatedBottomInset: Int? = null
+    private var imeFinishPending = false
     private val settleImeMotion = Runnable { finishImeMotion() }
     private var layoutBottomInset = 0
     private val initialRootPaddingLeft = binding.root.paddingLeft
@@ -184,9 +185,14 @@ internal class QuickSearchMotionController(
         binding.root.removeCallbacks(settleImeMotion)
         if (imeAnimation == null && animatedBottomInset == null) return
         imeAnimation = null
-        animatedBottomInset = null
-        applyCardMotion()
+        // Commit the final insets before dropping the translation offset. Clearing the
+        // offset first lets the card fall back for a frame and then get pushed up again.
+        imeFinishPending = animatedBottomInset != null
         refreshViewport()
+        if (imeFinishPending) {
+            ViewCompat.requestApplyInsets(binding.root)
+        }
+        applyCardMotion()
     }
 
     /**
@@ -204,6 +210,7 @@ internal class QuickSearchMotionController(
         keyboardRequestPosted = false
         visibilityAnimator?.cancel()
         binding.root.removeCallbacks(settleImeMotion)
+        imeFinishPending = false
         if (handlesWindowInsets && keyboardFollowAnimationEnabled) {
             ViewCompat.setWindowInsetsAnimationCallback(binding.root, null)
         }
@@ -235,11 +242,16 @@ internal class QuickSearchMotionController(
         // Layout and result measurement use the final viewport. Only the docked card
         // is translated on IME animation frames.
         val safeArea = insets.getInsets(safeAreaTypes)
-        layoutBottomInset = safeArea.bottom
+        // Keep the bottom padding at its pre-animation value while the IME animates. The
+        // docked card is translated per frame, so committing the final inset mid-animation
+        // would move the layout first and then push the card back down: a visible jump.
+        if (imeAnimation == null) {
+            layoutBottomInset = safeArea.bottom
+        }
         val left = initialRootPaddingLeft + safeArea.left
         val top = initialRootPaddingTop + safeArea.top
         val right = initialRootPaddingRight + safeArea.right
-        val bottom = initialRootPaddingBottom + safeArea.bottom
+        val bottom = initialRootPaddingBottom + layoutBottomInset
         if (
             binding.root.paddingLeft != left ||
             binding.root.paddingTop != top ||
@@ -248,6 +260,11 @@ internal class QuickSearchMotionController(
         ) {
             binding.root.setPadding(left, top, right, bottom)
             activity.onSearchViewportChanged()
+        }
+        if (imeFinishPending && imeAnimation == null) {
+            // Final insets are in the layout; release the offset in the same frame.
+            animatedBottomInset = null
+            imeFinishPending = false
         }
         applyCardMotion()
     }

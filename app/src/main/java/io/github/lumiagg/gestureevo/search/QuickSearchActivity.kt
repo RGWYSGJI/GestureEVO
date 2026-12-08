@@ -264,7 +264,7 @@ class QuickSearchActivity : AppCompatActivity() {
     }
 
     private fun createSearchContent(preferences: Preferences) {
-        keyboardFollowAnimationEnabled = preferences.readKey(KEY_KEYBOARD_FOLLOW_ANIMATION, false)
+        keyboardFollowAnimationEnabled = preferences.readKey(KEY_KEYBOARD_FOLLOW_ANIMATION, true)
         val handlesWindowInsets = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         WindowCompat.setDecorFitsSystemWindows(window, !handlesWindowInsets)
         window.statusBarColor = android.graphics.Color.TRANSPARENT

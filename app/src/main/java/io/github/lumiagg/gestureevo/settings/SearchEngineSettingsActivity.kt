@@ -107,7 +107,7 @@ class SearchEngineSettingsActivity : AppCompatActivity() {
 
         bindBooleanSwitch(binding.searchBottomLayoutSwitch, KEY_BOTTOM_INPUT_LAYOUT, false)
         bindBooleanSwitch(binding.resultDoubleColumnSwitch, KEY_RESULT_DOUBLE_COLUMN, false)
-        bindBooleanSwitch(binding.keyboardFollowAnimationSwitch, KEY_KEYBOARD_FOLLOW_ANIMATION, false)
+        bindBooleanSwitch(binding.keyboardFollowAnimationSwitch, KEY_KEYBOARD_FOLLOW_ANIMATION, true)
 
         showImageBadge = settingsStore.readKey(KEY_SHOW_IMAGE_BADGE, true)
         binding.imageEngineBadgeSwitch.isChecked = showImageBadge
