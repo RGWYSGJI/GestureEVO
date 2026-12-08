@@ -7,7 +7,7 @@ import java.util.Locale
 
 object PinTimeFormatter {
     private val DATE_FORMATTER =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT)
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
 
     fun formatDate(createdAt: Long): String {
         if (createdAt <= 0L) return ""
