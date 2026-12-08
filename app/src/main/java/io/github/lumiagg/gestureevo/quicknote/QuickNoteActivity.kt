@@ -30,6 +30,7 @@ class QuickNoteActivity : AppCompatActivity() {
             defaultText = savedInstanceState?.getString(STATE_DRAFT).orEmpty(),
             showCancelButton = true,
             heightFraction = 0.7f,
+            animateEntrance = true,
             confirmValidator = { input ->
                 val empty = input.trim().isEmpty()
                 if (empty) {

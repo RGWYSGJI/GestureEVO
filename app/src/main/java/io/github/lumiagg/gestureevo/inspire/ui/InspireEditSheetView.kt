@@ -1,5 +1,6 @@
 package io.github.lumiagg.gestureevo.inspire.ui
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.text.InputType
 import android.util.AttributeSet
@@ -9,6 +10,7 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.lumiagg.gestureevo.R
@@ -85,6 +87,7 @@ fun showInspireEditBottomSheet(
     heightFraction: Float = 0.9f,
     onCancel: (() -> Unit)? = null,
     onConfirm: (String) -> Unit,
+    animateEntrance: Boolean = false,
 ): BottomSheetDialog {
     val dialog =
         BottomSheetDialog(context, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
@@ -132,6 +135,9 @@ fun showInspireEditBottomSheet(
             val fraction = heightFraction.coerceIn(0.3f, 1f)
             sheet.layoutParams.height = (windowHeight * fraction).toInt()
             sheet.requestLayout()
+            if (animateEntrance) {
+                animateSheetEntrance(shownDialog as BottomSheetDialog, sheet)
+            }
         }
 
         contentView.focusEditorAndShowKeyboard()
@@ -140,3 +146,39 @@ fun showInspireEditBottomSheet(
     dialog.show()
     return dialog
 }
+
+/**
+ * Slides the sheet up and fades it in with the same easing and duration as the
+ * quick search panel. The transparent activity host disables window animations,
+ * so the motion has to be driven by hand.
+ */
+private fun animateSheetEntrance(dialog: BottomSheetDialog, sheet: FrameLayout) {
+    val offset = sheet.resources.getDimension(R.dimen.quick_search_motion_offset_large)
+    val window = dialog.window
+    val targetDim = window?.attributes?.dimAmount ?: 0f
+    window?.let {
+        val params = it.attributes
+        params.dimAmount = 0f
+        it.attributes = params
+    }
+    sheet.translationY = offset
+    sheet.alpha = 0f
+    ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = ENTRANCE_DURATION_MILLIS
+        interpolator = FastOutSlowInInterpolator()
+        addUpdateListener { animator ->
+            val progress = animator.animatedValue as Float
+            val move = ((progress - 0.12f) / 0.88f).coerceIn(0f, 1f)
+            sheet.translationY = offset * (1f - move)
+            sheet.alpha = (progress / 0.98f).coerceIn(0f, 1f)
+            window?.let {
+                val params = it.attributes
+                params.dimAmount = targetDim * (progress / 0.96f).coerceIn(0f, 1f)
+                it.attributes = params
+            }
+        }
+        start()
+    }
+}
+
+private const val ENTRANCE_DURATION_MILLIS = 420L
