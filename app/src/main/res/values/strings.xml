@@ -1347,4 +1347,18 @@
     <string name="quick_note_hint">待输入内容</string>
     <string name="quick_note_empty">请输入内容</string>
     <string name="quick_note_save_to_auto_save_failed">保存到自动保存失败</string>
+    <string name="sleep_settings_title">何时睡设置</string>
+    <string name="sleep_settings_pref_summary">夜间熄屏识别入睡，结果写入 Pin 池</string>
+    <string name="sleep_settings_card_title">睡眠记录</string>
+    <string name="sleep_settings_card_summary">根据熄屏时长识别入睡，并把结果写入 Pin 池自动保存</string>
+    <string name="sleep_settings_rule_title">记录规则</string>
+    <string name="sleep_settings_rule_summary">夜间 22:00 至次日 09:00 的第一次熄屏开始计时；单次熄屏超过 4 小时视为睡着；次日 06:00 后第一次解锁时，把昨晚入睡时间写入 Pin 池自动保存，一晚一条。</string>
+    <string name="sleep_settings_enable_title">记录睡眠</string>
+    <string name="sleep_settings_enable_summary">关闭后不再记录，也不会写入 Pin 池</string>
+    <string name="sleep_settings_tip">需要保持无障碍服务开启，否则收不到熄屏和解锁事件。</string>
+    <string name="sleep_pin_text">🌙 昨晚 %1$s 睡着，休息 %2$s</string>
+    <string name="sleep_pin_text_with_wakes">🌙 昨晚 %1$s 睡着，休息 %2$s，夜醒 %3$d 次</string>
+    <string name="sleep_duration_minutes">%1$d 分钟</string>
+    <string name="sleep_duration_hours">%1$d 小时</string>
+    <string name="sleep_duration_hours_minutes">%1$d 小时 %2$d 分</string>
 </resources>

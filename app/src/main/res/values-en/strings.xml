@@ -1346,4 +1346,18 @@ Create a rule or import templates to get started</string>
     <string name="quick_note_hint">Enter text</string>
     <string name="quick_note_empty">Please enter some text</string>
     <string name="quick_note_save_to_auto_save_failed">Failed to save to Auto-save</string>
+    <string name="sleep_settings_title">Bedtime tracking</string>
+    <string name="sleep_settings_pref_summary">Detect sleep from screen-off events and save it to the Pin pool</string>
+    <string name="sleep_settings_card_title">Sleep record</string>
+    <string name="sleep_settings_card_summary">Detect sleep from screen-off duration and write the result to Pin pool auto-save</string>
+    <string name="sleep_settings_rule_title">How it works</string>
+    <string name="sleep_settings_rule_summary">The first screen-off between 22:00 and 09:00 starts the timer. A single screen-off longer than 4 hours counts as sleep. After 06:00, the first unlock writes last night\'s bedtime to Pin pool auto-save, once per night.</string>
+    <string name="sleep_settings_enable_title">Record sleep</string>
+    <string name="sleep_settings_enable_summary">When off, nothing is recorded and nothing is written to the Pin pool</string>
+    <string name="sleep_settings_tip">Keep the accessibility service enabled, otherwise screen-off and unlock events are not received.</string>
+    <string name="sleep_pin_text">🌙 Fell asleep at %1$s last night and rested for %2$s</string>
+    <string name="sleep_pin_text_with_wakes">🌙 Fell asleep at %1$s last night and rested for %2$s, woke %3$d times</string>
+    <string name="sleep_duration_minutes">%1$d min</string>
+    <string name="sleep_duration_hours">%1$d h</string>
+    <string name="sleep_duration_hours_minutes">%1$d h %2$d min</string>
 </resources>

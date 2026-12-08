@@ -104,6 +104,9 @@
         <activity
             android:name=".settings.BackgroundStabilityActivity"
             android:exported="false" />
+        <activity
+            android:name=".settings.SleepSettingsActivity"
+            android:exported="false" />
         <!-- Published shortcut entry for the screen-content recognition action. -->
         <activity
             android:name=".inspire.ScreenContentShortcutActivity"

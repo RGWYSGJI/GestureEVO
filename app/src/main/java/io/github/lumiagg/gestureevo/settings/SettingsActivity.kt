@@ -92,6 +92,7 @@ class SettingsActivity : AppCompatActivity() {
             bindPreference("preferenceActionView", ActionViewSettingsActivity::class.java)
             bindPreference("preferenceSearch", SearchEngineSettingsActivity::class.java)
             bindPreference("preferenceInspire", InspireSettingsActivity::class.java)
+            bindPreference("preferenceSleep", SleepSettingsActivity::class.java)
             bindPreference("preferenceAppearance", AppearanceSettingsActivity::class.java)
             bindPreference("preferenceData", DataBackActivity::class.java)
             bindPreference("preferenceBackgroundStability", BackgroundStabilityActivity::class.java)

@@ -24,6 +24,7 @@ import io.github.lumiagg.gestureevo.drop.DropImageDecoder
 import io.github.lumiagg.gestureevo.inspire.ManagedBitmap
 import io.github.lumiagg.gestureevo.inspire.PictureFloating
 import io.github.lumiagg.gestureevo.sideappindex.SideAppIndexWhitelist
+import io.github.lumiagg.gestureevo.sleep.SleepPinRecorder
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_ENABLED
 import io.github.lumiagg.gestureevo.drop.DropPreferences.KEY_EXTERNAL_DROP_POSITION
 import io.github.lumiagg.gestureevo.drop.DropPreferences.EXTERNAL_DROP_POSITION_BOTTOM
@@ -631,9 +632,11 @@ class GestureService : AccessibilityService(), CoroutineScope {
 
                 Intent.ACTION_USER_PRESENT -> {
                     gestureManager?.activeSomeFloating()
+                    launch { SleepPinRecorder.onUserPresent(applicationContext) }
                 }
 
                 Intent.ACTION_SCREEN_OFF -> {
+                    launch { SleepPinRecorder.onScreenOff(applicationContext) }
                     if (powerManager == null) {
                         powerManager = getSystemService(POWER_SERVICE) as PowerManager
                     }
