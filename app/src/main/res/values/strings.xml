@@ -444,6 +444,8 @@
     <string name="pin_floating_reminder_title">定时提醒</string>
     <string name="pin_floating_reminder_image_text">图片提醒</string>
     <string name="pin_pool_action_reminder">定时</string>
+    <string name="pin_pool_action_cancel_reminder">取消定时</string>
+    <string name="pin_pool_reminder_cancelled">已取消定时提醒</string>
     <string name="pin_pool_action_delete">删除</string>
     <string name="pin_pool_reminder_pick_date">选择提醒日期</string>
     <string name="pin_pool_reminder_pick_time">选择提醒时间</string>

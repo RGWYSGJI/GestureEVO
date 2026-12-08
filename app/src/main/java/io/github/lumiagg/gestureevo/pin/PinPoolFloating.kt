@@ -778,6 +778,7 @@ class PinPoolFloating : AppCompatActivity() {
         } else {
             getString(R.string.pin_pool_action_pin)
         }
+        val hasReminder = item.reminderAt > System.currentTimeMillis()
 
         ActionTextMenuPopup(
             this,
@@ -804,8 +805,14 @@ class PinPoolFloating : AppCompatActivity() {
                 ActionTextMenuItem(getString(R.string.pin_pool_action_share)) {
                     sharePinContent(item)
                 },
-                ActionTextMenuItem(getString(R.string.pin_pool_action_reminder)) {
-                    startReminderFlow(item)
+                ActionTextMenuItem(
+                    label = if (hasReminder) {
+                        getString(R.string.pin_pool_action_cancel_reminder)
+                    } else {
+                        getString(R.string.pin_pool_action_reminder)
+                    }
+                ) {
+                    if (hasReminder) cancelReminder(item) else startReminderFlow(item)
                 },
                 ActionTextMenuItem(
                     label = getString(R.string.pin_pool_action_delete),
@@ -960,6 +967,20 @@ class PinPoolFloating : AppCompatActivity() {
             this,
             getString(R.string.pin_pool_reminder_scheduled, formatReminderTime(triggerAt))
         )
+    }
+
+    private fun cancelReminder(item: PinPoolItem) {
+        PinPoolReminderManager.cancel(applicationContext, item.id)
+        lifecycleScope.launch(Dispatchers.Main) {
+            val updated = withContext(Dispatchers.IO) {
+                PinPoolStore.sortPins(
+                    PinPoolStore.updateReminderAt(this@PinPoolFloating, item, 0L)
+                )
+            }
+            allPins = updated
+            updatePins(updated)
+        }
+        ToastHelper.showInUIThread(this, getString(R.string.pin_pool_reminder_cancelled))
     }
 
     private fun buildReminderTime(selectedDate: Long, hour: Int, minute: Int): Long {

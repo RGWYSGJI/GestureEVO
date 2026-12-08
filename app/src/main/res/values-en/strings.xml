@@ -414,6 +414,8 @@
     <string name="pin_floating_reminder_title">Reminder</string>
     <string name="pin_floating_reminder_image_text">Image reminder</string>
     <string name="pin_pool_action_reminder">Timer</string>
+    <string name="pin_pool_action_cancel_reminder">Cancel timer</string>
+    <string name="pin_pool_reminder_cancelled">Timer cancelled</string>
     <string name="pin_pool_action_delete">Delete</string>
     <string name="pin_pool_reminder_pick_date">Choose reminder date</string>
     <string name="pin_pool_reminder_pick_time">Choose reminder time</string>
