@@ -6,6 +6,7 @@ import android.text.InputType
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
@@ -32,8 +33,8 @@ class InspireEditSheetView @JvmOverloads constructor(
     init {
         orientation = VERTICAL
         binding.root.layoutParams = LayoutParams(
-            MATCH_PARENT,
-            MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
         )
     }
 
