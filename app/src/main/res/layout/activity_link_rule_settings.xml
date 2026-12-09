@@ -110,27 +110,31 @@
             android:id="@+id/linkTemplatesRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             app:settingsRowTitle="@string/link_rule_import_templates" />
           <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
             android:id="@+id/linkExemptsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             app:settingsRowTitle="@string/link_rule_exempt_title" />
           <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
             android:id="@+id/linkExtractsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             app:settingsRowTitle="@string/link_extract_title" />
           <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
             android:id="@+id/linkExportRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             app:settingsRowTitle="@string/link_rule_export" />
           <io.github.lumiagg.gestureevo.settings.ui.SettingsNavRow
             android:id="@+id/linkImportRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             app:settingsRowTitle="@string/link_rule_import" />
         </LinearLayout>
       </io.github.lumiagg.gestureevo.settings.ui.SettingsSectionCard>
