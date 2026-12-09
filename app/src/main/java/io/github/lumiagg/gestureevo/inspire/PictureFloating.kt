@@ -725,8 +725,8 @@ class PictureFloating(
 
     private fun initDropTarget() {
         dropTargetView = buildDropTargetView()
-        val dropWidth = 72f.dp2px.toInt()
-        val dropHeight = 104f.dp2px.toInt()
+        val dropWidth = 64f.dp2px.toInt()
+        val dropHeight = 96f.dp2px.toInt()
         dropTargetParams.apply {
             width = dropWidth
             height = dropHeight
@@ -776,8 +776,8 @@ class PictureFloating(
 
     private fun initTimerDropTarget() {
         timerDropTargetView = buildTimerDropTargetView()
-        val dropWidth = 72f.dp2px.toInt()
-        val dropHeight = 104f.dp2px.toInt()
+        val dropWidth = 64f.dp2px.toInt()
+        val dropHeight = 96f.dp2px.toInt()
         timerDropTargetParams.apply {
             width = dropWidth
             height = dropHeight
@@ -793,8 +793,8 @@ class PictureFloating(
 
     private fun initPinTopTarget() {
         pinTopTargetView = buildPinTopTargetView()
-        val dropWidth = 72f.dp2px.toInt()
-        val dropHeight = 104f.dp2px.toInt()
+        val dropWidth = 64f.dp2px.toInt()
+        val dropHeight = 96f.dp2px.toInt()
         pinTopTargetParams.apply {
             width = dropWidth
             height = dropHeight
@@ -810,8 +810,8 @@ class PictureFloating(
 
     private fun initTokenizeTarget() {
         tokenizeTargetView = buildTokenizeTargetView()
-        val dropWidth = 72f.dp2px.toInt()
-        val dropHeight = 104f.dp2px.toInt()
+        val dropWidth = 64f.dp2px.toInt()
+        val dropHeight = 96f.dp2px.toInt()
         tokenizeTargetParams.apply {
             width = dropWidth
             height = dropHeight
