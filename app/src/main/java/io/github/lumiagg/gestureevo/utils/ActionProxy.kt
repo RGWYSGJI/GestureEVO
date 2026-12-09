@@ -53,7 +53,6 @@ import io.github.lumiagg.gestureevo.utils.Rom.RomFreeFormCode
 import io.github.lumiagg.gestureevo.utils.Rom.getFreeFormCode
 import io.github.lumiagg.gestureevo.utils.Rom.isHuawei
 import io.github.lumiagg.gestureevo.utils.app.AShell
-import io.github.lumiagg.gestureevo.utils.app.AShizuku
 import io.github.lumiagg.gestureevo.utils.app.AShizuku.ensureAppEnabledIfFrozen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
@@ -140,12 +139,6 @@ class ActionProxy(private val context: Context, linkString: String) {
             GestureActionType.OPEN_APP -> {
                 pkg?.let {
                     launcherAPP(it)
-                }
-            }
-
-            GestureActionType.FREEZE_APP -> {
-                if (!AShizuku.operate(pkg ?: return, false, context)) {
-                    ToastHelper.showInUIThread(context, context.getString(R.string.shizuku_call_failed))
                 }
             }
 

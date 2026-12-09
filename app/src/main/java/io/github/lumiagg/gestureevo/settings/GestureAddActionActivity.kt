@@ -373,7 +373,7 @@ class GestureAddActionActivity : AppCompatActivity() {
         configBinding.actionSelect.text = link?.actionType?.showName(this) ?: getString(R.string.gesture_add_action_config_select_event)
         val params = link?.queryList?.toMap().orEmpty()
         val detail = when (link?.actionType) {
-            GestureActionType.OPEN_APP, GestureActionType.FREEZE_APP -> params["pkg"]?.let { pkg ->
+            GestureActionType.OPEN_APP -> params["pkg"]?.let { pkg ->
                 runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
             }
             GestureActionType.ACC_ACTION -> mapOf(
@@ -625,7 +625,7 @@ class GestureAddActionActivity : AppCompatActivity() {
         actionLink.queryList.clear()
 
         when (type) {
-            GestureActionType.OPEN_APP, GestureActionType.FREEZE_APP -> {
+            GestureActionType.OPEN_APP -> {
                 lifecycleScope.launch {
                     try {
                         syncAppCatalog(applicationContext)
@@ -1040,7 +1040,7 @@ class GestureAddActionActivity : AppCompatActivity() {
 
     companion object {
         private val CONFIGURABLE_ACTIONS = setOf(
-            GestureActionType.OPEN_APP, GestureActionType.FREEZE_APP, GestureActionType.OPEN_ACTIVITY,
+            GestureActionType.OPEN_APP, GestureActionType.OPEN_ACTIVITY,
             GestureActionType.OTHER_SHORTCUT, GestureActionType.OTHER_LINK, GestureActionType.OPEN_SHELL,
             GestureActionType.CLIPBOARD_ACTION, GestureActionType.TEMP_DND, GestureActionType.PAUSE_GESTURE,
             GestureActionType.SHOW_ACTION_VIEW, GestureActionType.ACC_ACTION

@@ -151,7 +151,7 @@ class GestureActionItem {
 
 enum class GestureActionType {
     SHOW_ACTION_VIEW, SCREEN_CONTENT, SCREEN_CONTENT_FULLSCREEN, SCREEN_SEARCH, SEARCH, PIN_POOL, POINTER, TOUCHPAD, OPEN_APP, OTHER_SHORTCUT, OTHER_LINK, CLIPBOARD_ACTION, ACC_ACTION,
-    OPEN_ACTIVITY, FREEZE_APP, FREEFORM_FOREGROUND, OPEN_SHELL, TEMP_DND, QUICK_NOTE,
+    OPEN_ACTIVITY, FREEFORM_FOREGROUND, OPEN_SHELL, TEMP_DND, QUICK_NOTE,
     PAUSE_GESTURE,
     NONE, SIDE_APP_INDEX,
     ;
@@ -166,7 +166,6 @@ enum class GestureActionType {
             SCREEN_CONTENT_FULLSCREEN -> context.getString(R.string.gesture_action_screen_content_fullscreen)
             SCREEN_SEARCH -> context.getString(R.string.gesture_action_screen_search)
             OTHER_LINK -> context.getString(R.string.gesture_action_open_other_link)
-            FREEZE_APP -> context.getString(R.string.gesture_action_freeze_app)
             OTHER_SHORTCUT -> context.getString(R.string.gesture_action_other_shortcut)
             FREEFORM_FOREGROUND -> context.getString(R.string.gesture_action_freeform_foreground)
             POINTER -> context.getString(R.string.gesture_action_pointer)
