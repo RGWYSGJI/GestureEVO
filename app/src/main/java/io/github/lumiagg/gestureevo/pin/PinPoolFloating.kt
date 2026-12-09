@@ -264,8 +264,10 @@ class PinPoolFloating : AppCompatActivity() {
                 )
                 if (!hasImage) {
                     val textPadding = (contentPadding - imagePinPaddingPx).coerceAtLeast(0)
+                    // Left edge stays flush with the timestamp (same 4dp inset);
+                    // only the trailing side keeps the wider text padding.
                     itemBinding.previewText.setPadding(
-                        textPadding,
+                        0,
                         if (showCreatedDate) 0 else textPadding,
                         textPadding,
                         textPadding
