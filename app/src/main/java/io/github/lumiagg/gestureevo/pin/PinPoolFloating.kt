@@ -121,7 +121,7 @@ class PinPoolFloating : AppCompatActivity() {
         }
     }
     private val imagePinPaddingPx by lazy { 4.dp2px.toInt() }
-    private val pinnedStrokeWidthPx by lazy { 4.dp2px.toInt() }
+    private val pinnedStrokeWidthPx by lazy { 3.dp2px.toInt() }
     private val previewMaxWidthPx by lazy { 720.dp2px.toInt() }
     private val previewMaxHeightPx by lazy { 420.dp2px.toInt() }
     private val imageShareLauncher by lazy { ImageShareLauncher(this) }
