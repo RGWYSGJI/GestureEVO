@@ -48,7 +48,6 @@ import io.github.lumiagg.gestureevo.gesture.config.GestureActionType
 import io.github.lumiagg.gestureevo.gesture.ui.ActionView
 import io.github.lumiagg.gestureevo.quicknote.QuickNoteActivity
 import io.github.lumiagg.gestureevo.search.QuickSearchActivity
-import io.github.lumiagg.gestureevo.utils.RecentAppsRecorder.isLauncherPackage
 import io.github.lumiagg.gestureevo.utils.Rom.RomFreeFormCode
 import io.github.lumiagg.gestureevo.utils.Rom.getFreeFormCode
 import io.github.lumiagg.gestureevo.utils.Rom.isHuawei
@@ -205,13 +204,6 @@ class ActionProxy(private val context: Context, linkString: String) {
                         addFlags(FLAG_ACTIVITY_NEW_TASK)
                         putExtra("clipAction", action)
                     })
-            }
-
-            GestureActionType.FREEFORM_FOREGROUND -> {
-                val currentPkg = CurrentPackageProvider.resolveCurrentPackageName() ?: return
-                if (isLauncherPackage(currentPkg)) return
-                freeform = true
-                launcherAPP(currentPkg)
             }
 
             GestureActionType.POINTER -> {
