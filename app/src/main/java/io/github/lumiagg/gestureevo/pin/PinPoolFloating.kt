@@ -120,7 +120,6 @@ class PinPoolFloating : AppCompatActivity() {
             return (value.byteCount / 1024).coerceAtLeast(1)
         }
     }
-    private val textPinPaddingPx by lazy { 12.dp2px.toInt() }
     private val imagePinPaddingPx by lazy { 4.dp2px.toInt() }
     private val pinnedStrokeWidthPx by lazy { 4.dp2px.toInt() }
     private val previewMaxWidthPx by lazy { 720.dp2px.toInt() }
@@ -253,26 +252,16 @@ class PinPoolFloating : AppCompatActivity() {
                 val hasImage = item.type == PinType.IMAGE
                 val isPinned = item.pinnedAt > 0L
                 val showCreatedDate = !isPinned && item.createdAt > 0L
-                val contentPadding = if (hasImage) imagePinPaddingPx else textPinPaddingPx
-                // Uniform 4dp card inset so the timestamp hugs the same edge for both
-                // card types; text bodies re-add the rest of their 12dp padding below.
+                // Uniform 4dp card inset for both card types: the timestamp, the text
+                // body and the image preview all start on the same edge. The body is
+                // hard-coded to zero padding so left/right stay flush with that inset.
                 itemBinding.itemContentContainer.setPadding(
                     imagePinPaddingPx,
                     imagePinPaddingPx,
                     imagePinPaddingPx,
                     imagePinPaddingPx
                 )
-                if (!hasImage) {
-                    val textPadding = (contentPadding - imagePinPaddingPx).coerceAtLeast(0)
-                    // Left edge stays flush with the timestamp (same 4dp inset);
-                    // only the trailing side keeps the wider text padding.
-                    itemBinding.previewText.setPadding(
-                        0,
-                        if (showCreatedDate) 0 else textPadding,
-                        textPadding,
-                        textPadding
-                    )
-                }
+                itemBinding.previewText.setPadding(0, 0, 0, 0)
                 GlassEffectUtils.applyCardStyle(
                     card = itemCard,
                     color = pinnedCardColor(isPinned),
