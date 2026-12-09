@@ -1522,8 +1522,7 @@ class PictureFloating(
         val chrome = textView.paddingLeft + textView.paddingRight +
             (TEXT_CARD_HORIZONTAL_SLACK_DP * metrics.density).toInt()
         val maxWidth = (metrics.widthPixels * 0.8f).toInt()
-        val minWidth = (MIN_TEXT_CARD_WIDTH_DP * metrics.density).toInt()
-        return ((longestLine + 0.5f).toInt() + chrome).coerceIn(minWidth, maxWidth)
+        return ((longestLine + 0.5f).toInt() + chrome).coerceAtMost(maxWidth)
     }
 
     private fun setControlPanelVisibility(isShow: Boolean) {
@@ -2724,9 +2723,6 @@ class PictureFloating(
         private const val DOCK_HEIGHT_DP = 76f
         private const val DOCK_RELEASE_EXPAND_DP = 72f
         private const val SEND_CANCEL_TIMEOUT_MS = 60_000L
-
-        /** Smallest width of the text content card, so very short notes still look like a card. */
-        private const val MIN_TEXT_CARD_WIDTH_DP = 140f
 
         /** Safety margin added next to the text so glyph bearings do not clip. */
         private const val TEXT_CARD_HORIZONTAL_SLACK_DP = 2f
