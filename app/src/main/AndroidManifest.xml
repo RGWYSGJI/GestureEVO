@@ -162,9 +162,6 @@
             android:name=".settings.ExternalActionSettingsActivity"
             android:exported="false" />
         <activity
-            android:name=".settings.DataStatsActivity"
-            android:exported="false" />
-        <activity
             android:name=".settings.ActionViewSettingsActivity"
             android:exported="false"
             android:theme="@style/Theme.GestureEVO" />
