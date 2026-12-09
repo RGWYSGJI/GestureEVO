@@ -1508,6 +1508,24 @@ class PictureFloating(
         updatePanelRootLayout()
     }
 
+    /**
+     * Sizes the text card to its content: short notes get a narrow card instead of the
+     * previous fixed 80% of the screen width; long text still wraps at that maximum.
+     */
+    private fun resolveTextCardWidth(): Int {
+        val metrics = context.resources.displayMetrics
+        val textView = contentBinding.textView
+        val paint = textView.paint
+        val longestLine = (content as? String).orEmpty()
+            .lineSequence()
+            .maxOfOrNull { paint.measureText(it) } ?: 0f
+        val chrome = textView.paddingLeft + textView.paddingRight +
+            (TEXT_CARD_HORIZONTAL_SLACK_DP * metrics.density).toInt()
+        val maxWidth = (metrics.widthPixels * 0.8f).toInt()
+        val minWidth = (MIN_TEXT_CARD_WIDTH_DP * metrics.density).toInt()
+        return ((longestLine + 0.5f).toInt() + chrome).coerceIn(minWidth, maxWidth)
+    }
+
     private fun setControlPanelVisibility(isShow: Boolean) {
         if (isShow) {
             controlBinding.rotateButton.isVisible = contentType == ContentType.IMAGE
@@ -2707,6 +2725,12 @@ class PictureFloating(
         private const val DOCK_RELEASE_EXPAND_DP = 72f
         private const val SEND_CANCEL_TIMEOUT_MS = 60_000L
 
+        /** Smallest width of the text content card, so very short notes still look like a card. */
+        private const val MIN_TEXT_CARD_WIDTH_DP = 140f
+
+        /** Safety margin added next to the text so glyph bearings do not clip. */
+        private const val TEXT_CARD_HORIZONTAL_SLACK_DP = 2f
+
         /** Vertical center of the left/right edge drop targets, as a fraction of screen height. */
         private const val SIDE_DROP_TARGET_CENTER_RATIO = 0.52f
 
@@ -2744,8 +2768,7 @@ class PictureFloating(
                     contentBinding.textView.visibility = View.VISIBLE
                     contentBinding.textView.text = text
 
-                    val defaultWidth = (service.resources.displayMetrics.widthPixels * 0.8f).toInt()
-                    setupInitialSize(defaultWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    setupInitialSize(resolveTextCardWidth(), ViewGroup.LayoutParams.WRAP_CONTENT)
                     scaleRatio = 1f
                 }
             }
