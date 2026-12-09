@@ -24,8 +24,6 @@ import androidx.browser.customtabs.CustomTabsService
 import androidx.core.net.toUri
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.ShareOpenAppProxyActivity
-import io.github.lumiagg.gestureevo.db.getAPPDao
-import io.github.lumiagg.gestureevo.db.updateDB
 import io.github.lumiagg.gestureevo.gesture.AccessibilityActionEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceAccessibilityActionEvent
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.produceActionViewEvent
@@ -249,18 +247,15 @@ class ActionProxy(private val context: Context, linkString: String) {
             return
         }
         if (freeform) {
-            launcherAPP(pkg, countOpen = false)
+            launcherAPP(pkg)
         }
         if (!ensureAppEnabledIfFrozen(pkg, context)) {
             AppLogger.event(LogModule.ACTION, "unfreeze_failed", LogLevel.WARN, trace,
                 mapOf("package" to pkg))
             return
         }
-        val launched = launchTemporaryAssistant(context, pkg, activityName) ||
+        launchTemporaryAssistant(context, pkg, activityName) ||
             launchUri(otherLink ?: return, pkg)
-        if (launched) {
-            recordOpenCount(pkg)
-        }
     }
 
     private suspend fun showActionView(sourceTriggerTag: String?) {
@@ -294,7 +289,7 @@ class ActionProxy(private val context: Context, linkString: String) {
         )
     }
 
-    private suspend fun launcherAPP(pkg: String, countOpen: Boolean = true): Boolean =
+    private suspend fun launcherAPP(pkg: String): Boolean =
         withContext(Dispatchers.Default) {
             if (!ensureAppEnabledIfFrozen(pkg, context)) {
                 AppLogger.event(LogModule.ACTION, "unfreeze_failed", LogLevel.WARN, trace,
@@ -309,9 +304,6 @@ class ActionProxy(private val context: Context, linkString: String) {
             val launched = when {
                 userId > 0 -> launchAndroidForWork(intent.component)
                 else -> launchIntent(intent)
-            }
-            if (launched && countOpen) {
-                recordOpenCount(pkg)
             }
             launched
         }
@@ -337,10 +329,6 @@ class ActionProxy(private val context: Context, linkString: String) {
                 launchCustomTabsIntent(intent, pkgName) || launchIntent(intent)
             } else {
                 launchIntent(intent)
-            }
-            if (launched) {
-                val targetPkg = pkgName.ifBlank { extractPackageFromUri(launchUri) ?: "" }
-                recordOpenCount(targetPkg)
             }
             return launched
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -532,21 +520,6 @@ class ActionProxy(private val context: Context, linkString: String) {
             }
             return@withContext false
         }
-
-    private fun extractPackageFromUri(uri: String): String? {
-        return runCatching {
-            val intent = Intent.parseUri(uri, Intent.URI_ALLOW_UNSAFE)
-            intent.`package` ?: intent.component?.packageName
-        }.getOrNull()
-    }
-
-    private suspend fun recordOpenCount(pkgName: String?) {
-        val targetPkg = pkgName?.takeIf { it.isNotBlank() } ?: return
-        val model = getAPPDao().findByPkg(targetPkg) ?: return
-        model.openCount += 1
-        model.lastUsageTime = System.currentTimeMillis()
-        updateDB(model)
-    }
 
     suspend fun getActivityOptions(): ActivityOptions {
         return buildFreeformActivityOptions(context)
