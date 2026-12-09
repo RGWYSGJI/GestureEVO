@@ -2711,7 +2711,7 @@ class PictureFloating(
         private const val SIDE_DROP_TARGET_CENTER_RATIO = 0.56f
 
         /** Vertical center of the left/right action drop targets, as a fraction of screen height. */
-        private const val SIDE_ACTION_TARGET_CENTER_RATIO = 0.62f
+        private const val SIDE_ACTION_TARGET_CENTER_RATIO = 0.69f
         private val activeInstances = linkedSetOf<PictureFloating>()
 
         fun build(service: GestureService, image: ManagedBitmap, side: String? = null) {
