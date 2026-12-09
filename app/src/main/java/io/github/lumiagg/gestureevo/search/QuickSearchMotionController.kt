@@ -12,7 +12,6 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.doOnAttach
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.interpolator.view.animation.FastOutLinearInInterpolator
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
@@ -21,6 +20,7 @@ import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.ActivityQuickSearchBinding
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
 import io.github.lumiagg.gestureevo.utils.GlassEffectUtils
+import io.github.lumiagg.gestureevo.utils.ime.ImeInsetFollower
 import kotlin.math.roundToInt
 
 internal class QuickSearchMotionController(
@@ -62,76 +62,29 @@ internal class QuickSearchMotionController(
     private val imeType = WindowInsetsCompat.Type.ime()
     private val safeAreaTypes =
         WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or imeType
-    private var imeAnimation: WindowInsetsAnimationCompat? = null
-    private var animatedBottomInset: Int? = null
-    private var imeFinishPending = false
-    private val settleImeMotion = Runnable { finishImeMotion() }
-    private var layoutBottomInset = 0
+    private var imeOffset = 0f
     private val initialRootPaddingLeft = binding.root.paddingLeft
     private val initialRootPaddingTop = binding.root.paddingTop
     private val initialRootPaddingRight = binding.root.paddingRight
     private val initialRootPaddingBottom = binding.root.paddingBottom
+    private val imeFollower = ImeInsetFollower(
+        root = binding.root,
+        mode = ImeInsetFollower.Mode.OFFSET,
+        onInsets = ::applyViewportInsets,
+        onOffset = { offset: Int ->
+            imeOffset = -offset.toFloat()
+            applyCardMotion()
+        },
+    )
     private val cardBackgroundColor: Int
         get() = DynamicColorUtils.surfaceContainerHighColor
     fun bind() {
         binding.searchContainer.setBackgroundColor(Color.TRANSPARENT)
         applyStaticCardBackgrounds()
-        installWindowInsetsHandler()
-        installImeAnimationCallback()
+        imeFollower.attach(followAnimation = keyboardFollowAnimationEnabled)
         ViewCompat.requestApplyInsets(binding.root)
         binding.searchInput.doOnAttach { showKeyboardIfPossible() }
         render()
-    }
-
-    private fun installWindowInsetsHandler() {
-        if (!handlesWindowInsets) return
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            applyViewportInsets(insets)
-            insets
-        }
-    }
-
-    private fun installImeAnimationCallback() {
-        if (!handlesWindowInsets || !keyboardFollowAnimationEnabled) return
-        ViewCompat.setWindowInsetsAnimationCallback(
-            binding.root,
-            object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
-                override fun onPrepare(animation: WindowInsetsAnimationCompat) {
-                    if (animation.typeMask and imeType != 0) {
-                        binding.root.removeCallbacks(settleImeMotion)
-                        imeAnimation = animation
-                        animatedBottomInset = null
-                    }
-                }
-
-                override fun onStart(
-                    animation: WindowInsetsAnimationCompat,
-                    bounds: WindowInsetsAnimationCompat.BoundsCompat
-                ): WindowInsetsAnimationCompat.BoundsCompat {
-                    if (animation === imeAnimation && animation.durationMillis >= 0) {
-                        // Some IMEs stop sending frames without delivering an end callback.
-                        binding.root.postDelayed(settleImeMotion, animation.durationMillis + 64L)
-                    }
-                    return bounds
-                }
-
-                override fun onProgress(
-                    insets: WindowInsetsCompat,
-                    runningAnimations: MutableList<WindowInsetsAnimationCompat>
-                ): WindowInsetsCompat {
-                    if (runningAnimations.any { it === imeAnimation }) {
-                        animatedBottomInset = insets.getInsets(safeAreaTypes).bottom
-                        applyCardMotion()
-                    }
-                    return insets
-                }
-
-                override fun onEnd(animation: WindowInsetsAnimationCompat) {
-                    if (animation !== imeAnimation) return
-                    finishImeMotion()
-                }
-            }
-        )
     }
 
     fun show() {
@@ -175,24 +128,11 @@ internal class QuickSearchMotionController(
 
     fun refreshViewport() {
         if (!handlesWindowInsets || !binding.root.isAttachedToWindow) return
-        if (imeAnimation == null) {
-            ViewCompat.getRootWindowInsets(binding.root)?.let(::applyViewportInsets)
-        }
-        ViewCompat.requestApplyInsets(binding.root)
+        imeFollower.refresh()
     }
 
     fun finishImeMotion() {
-        binding.root.removeCallbacks(settleImeMotion)
-        if (imeAnimation == null && animatedBottomInset == null) return
-        imeAnimation = null
-        // Commit the final insets before dropping the translation offset. Clearing the
-        // offset first lets the card fall back for a frame and then get pushed up again.
-        imeFinishPending = animatedBottomInset != null
-        refreshViewport()
-        if (imeFinishPending) {
-            ViewCompat.requestApplyInsets(binding.root)
-        }
-        applyCardMotion()
+        imeFollower.settle()
     }
 
     /**
@@ -209,12 +149,7 @@ internal class QuickSearchMotionController(
         binding.searchInput.removeCallbacks(keyboardRequestRunnable)
         keyboardRequestPosted = false
         visibilityAnimator?.cancel()
-        binding.root.removeCallbacks(settleImeMotion)
-        imeFinishPending = false
-        if (handlesWindowInsets && keyboardFollowAnimationEnabled) {
-            ViewCompat.setWindowInsetsAnimationCallback(binding.root, null)
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root, null)
+        imeFollower.detach()
         applyBlurProgress(0f)
     }
 
@@ -239,19 +174,13 @@ internal class QuickSearchMotionController(
     }
 
     private fun applyViewportInsets(insets: WindowInsetsCompat) {
-        // Layout and result measurement use the final viewport. Only the docked card
-        // is translated on IME animation frames.
+        // Only reached outside an IME animation: the follower suppresses end-state dispatches
+        // so the docked card can be translated per frame without moving the layout first.
         val safeArea = insets.getInsets(safeAreaTypes)
-        // Keep the bottom padding at its pre-animation value while the IME animates. The
-        // docked card is translated per frame, so committing the final inset mid-animation
-        // would move the layout first and then push the card back down: a visible jump.
-        if (imeAnimation == null) {
-            layoutBottomInset = safeArea.bottom
-        }
         val left = initialRootPaddingLeft + safeArea.left
         val top = initialRootPaddingTop + safeArea.top
         val right = initialRootPaddingRight + safeArea.right
-        val bottom = initialRootPaddingBottom + layoutBottomInset
+        val bottom = initialRootPaddingBottom + safeArea.bottom
         if (
             binding.root.paddingLeft != left ||
             binding.root.paddingTop != top ||
@@ -260,11 +189,6 @@ internal class QuickSearchMotionController(
         ) {
             binding.root.setPadding(left, top, right, bottom)
             activity.onSearchViewportChanged()
-        }
-        if (imeFinishPending && imeAnimation == null) {
-            // Final insets are in the layout; release the offset in the same frame.
-            animatedBottomInset = null
-            imeFinishPending = false
         }
         applyCardMotion()
     }
@@ -323,7 +247,6 @@ internal class QuickSearchMotionController(
     private fun applyCardMotion() {
         val topProgress = segment(visibilityProgress, motionTimeline.topCardRange)
         val bottomProgress = segment(visibilityProgress, motionTimeline.bottomCardRange)
-        val imeOffset = animatedBottomInset?.let { layoutBottomInset - it }?.toFloat() ?: 0f
         // During entry, only the IME moves the docked card. An additional positive
         // translation would push the card past the keyboard boundary.
         binding.topSearchCard.alpha =
