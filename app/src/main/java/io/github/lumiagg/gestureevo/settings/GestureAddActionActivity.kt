@@ -1,18 +1,22 @@
 package io.github.lumiagg.gestureevo.settings
 
+import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -775,7 +779,33 @@ class GestureAddActionActivity : AppCompatActivity() {
         if (NotificationPermissionUtils.canPostNotifications(this)) {
             showSecondsInput()
         } else {
-            tempDndPermissionRequester.ensureNotificationPermissionWithPrompt(showSecondsInput)
+            ensureNotificationPermissionForPause(showSecondsInput)
+        }
+    }
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private fun ensureNotificationPermissionForPause(onContinue: () -> Unit) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.pause_gesture_permission_notice_title)
+            .setMessage(R.string.pause_gesture_permission_notice_message)
+            .setPositiveButton(R.string.notification_permission_disabled_action) { _, _ ->
+                requestPostNotificationPermission()
+                onContinue()
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> onContinue() }
+            .show()
+    }
+
+    private fun requestPostNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            NotificationPermissionUtils.showDisabledPromptIfNeeded(this)
         }
     }
 
