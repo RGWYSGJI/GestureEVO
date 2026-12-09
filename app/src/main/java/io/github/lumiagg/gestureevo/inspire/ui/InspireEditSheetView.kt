@@ -12,13 +12,14 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.databinding.InspireEditSheetViewBinding
 import io.github.lumiagg.gestureevo.utils.DynamicColorUtils
+import io.github.lumiagg.gestureevo.utils.ime.ImeInsetFollower
 
 class InspireEditSheetView @JvmOverloads constructor(
     context: Context,
@@ -27,6 +28,8 @@ class InspireEditSheetView @JvmOverloads constructor(
 
     private val binding =
         InspireEditSheetViewBinding.inflate(LayoutInflater.from(context), this, true)
+
+    private var imeFollower: ImeInsetFollower? = null
 
     private var imeRetryPosted = false
 
@@ -98,25 +101,16 @@ class InspireEditSheetView @JvmOverloads constructor(
 
     /**
      * The sheet keeps a fixed height, so the keyboard has to be compensated on the content
-     * itself. Without it the editor grows past the card and pushes the buttons off screen.
+     * itself. The follower owns the whole IME sequence (baseline + per-frame values), which
+     * keeps a docked keyboard from moving the content once with the end state and once again
+     * with the animation.
      */
-    fun compensateForInsets() {
-        val root = binding.root
-        val baseLeft = root.paddingLeft
-        val baseTop = root.paddingTop
-        val baseRight = root.paddingRight
-        val baseBottom = root.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            view.setPadding(
-                baseLeft,
-                baseTop + bars.top,
-                baseRight,
-                baseBottom + maxOf(bars.bottom, imeBottom),
-            )
-            insets
-        }
+    fun followImeInsets() {
+        if (imeFollower != null) return
+        imeFollower = ImeInsetFollower(
+            root = binding.root,
+            mode = ImeInsetFollower.Mode.PADDING,
+        ).also { it.attach() }
     }
 }
 
@@ -136,10 +130,15 @@ fun showInspireEditBottomSheet(
 ): BottomSheetDialog {
     val dialog =
         BottomSheetDialog(context, R.style.ThemeOverlay_BottomSheetDialog_Scrollable)
-    dialog.window?.setSoftInputMode(
-        WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
-            WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
-    )
+    dialog.window?.let { window ->
+        // The window must stay full height so the keyboard is compensated by the content
+        // instead of resizing the window behind its back.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+        )
+    }
     dialog.setCanceledOnTouchOutside(!disableDragToDismiss)
 
     val contentView = InspireEditSheetView(context)
@@ -161,7 +160,11 @@ fun showInspireEditBottomSheet(
     )
     dialog.setContentView(contentView)
     dialog.setOnCancelListener { onCancel?.invoke() }
-    contentView.compensateForInsets()
+    contentView.followImeInsets()
+    // Quick note opens this sheet before its host window has focus, where the IME request is
+    // dropped. The entrance animation has to finish first, otherwise the slide and the keyboard
+    // fight over the same frames.
+    var entranceFinished = !animateEntrance
 
     dialog.setOnShowListener { shownDialog ->
         val bottomSheet = (shownDialog as BottomSheetDialog)
@@ -179,27 +182,22 @@ fun showInspireEditBottomSheet(
             }
             val windowHeight = sheet.context.resources.displayMetrics.heightPixels
             val fraction = heightFraction.coerceIn(0.3f, 1f)
-            val baseHeight = (windowHeight * fraction).toInt()
-            sheet.layoutParams.height = baseHeight
+            sheet.layoutParams.height = (windowHeight * fraction).toInt()
             sheet.requestLayout()
-            // When the IME resizes the dialog window instead of overlaying it, the sheet ends up
-            // taller than its container: BottomSheetBehavior clamps it to the top and the
-            // bottom-aligned buttons get clipped. Keep the sheet inside the visible window.
-            sheet.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-                val available = (sheet.parent as? View)?.height ?: return@addOnLayoutChangeListener
-                if (available <= 0) return@addOnLayoutChangeListener
-                val target = if (available < baseHeight) available else baseHeight
-                if (sheet.layoutParams.height != target) {
-                    sheet.layoutParams.height = target
-                    sheet.requestLayout()
-                }
-            }
             if (animateEntrance) {
                 animateSheetEntrance(shownDialog as BottomSheetDialog, sheet)
             }
         }
 
-        contentView.focusEditorAndShowKeyboard()
+        if (animateEntrance) {
+            // Give the slide the stage first so the keyboard cannot fight it for the same frames.
+            contentView.postDelayed({
+                entranceFinished = true
+                contentView.focusEditorAndShowKeyboard()
+            }, ENTRANCE_DURATION_MILLIS)
+        } else {
+            contentView.focusEditorAndShowKeyboard()
+        }
         ViewCompat.requestApplyInsets(contentView)
     }
 
@@ -207,7 +205,7 @@ fun showInspireEditBottomSheet(
     // Quick note opens this sheet before its host window has focus, where the IME request is
     // dropped. Retry once the dialog window actually gains focus.
     dialog.window?.decorView?.viewTreeObserver?.addOnWindowFocusChangeListener { hasFocus ->
-        if (hasFocus) contentView.focusEditorAndShowKeyboard()
+        if (hasFocus && entranceFinished) contentView.focusEditorAndShowKeyboard()
     }
     return dialog
 }
