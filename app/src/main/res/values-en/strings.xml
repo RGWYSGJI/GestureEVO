@@ -1330,8 +1330,9 @@ Create a rule or import templates to get started</string>
     <string name="sleep_settings_enable_title">Record sleep</string>
     <string name="sleep_settings_enable_summary">When off, nothing is recorded and nothing is written to the Pin pool</string>
     <string name="sleep_settings_tip">Keep the accessibility service enabled, otherwise screen-off and unlock events are not received.</string>
-    <string name="sleep_pin_text">🌙 Fell asleep at %1$s last night and rested for %2$s</string>
-    <string name="sleep_pin_text_with_wakes">🌙 Fell asleep at %1$s last night and rested for %2$s, woke %3$d times</string>
+    <string name="sleep_pin_text">Last night %1$s → %2$s · slept %3$s</string>
+    <string name="sleep_pin_text_with_wakes">Last night %1$s → %2$s · slept %3$s · woke %4$d×</string>
+    <string name="sleep_wake_morning">%1$s am</string>
     <string name="sleep_duration_minutes">%1$d min</string>
     <string name="sleep_duration_hours">%1$d h</string>
     <string name="sleep_duration_hours_minutes">%1$d h %2$d min</string>

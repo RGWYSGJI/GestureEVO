@@ -102,16 +102,28 @@ object SleepPinRecorder {
 
     private fun buildPinText(context: Context, session: Session, wakeAt: Long): String {
         val sleepTime = formatTime(session.firstOff)
+        val wakeTime = formatTime(wakeAt)
+        val wakePhrase = if (hourOf(wakeAt) < 12) {
+            context.getString(R.string.sleep_wake_morning, wakeTime)
+        } else {
+            wakeTime
+        }
         val duration = formatDuration(context, wakeAt - session.firstOff)
         return if (session.wakeCount > 0) {
-            context.getString(R.string.sleep_pin_text_with_wakes, sleepTime, duration, session.wakeCount)
+            context.getString(
+                R.string.sleep_pin_text_with_wakes,
+                sleepTime,
+                wakePhrase,
+                duration,
+                session.wakeCount,
+            )
         } else {
-            context.getString(R.string.sleep_pin_text, sleepTime, duration)
+            context.getString(R.string.sleep_pin_text, sleepTime, wakePhrase, duration)
         }
     }
 
     private fun formatTime(epochMillis: Long): String =
-        SimpleDateFormat("HH:mm", Locale.ROOT).format(Date(epochMillis))
+        SimpleDateFormat("H:mm", Locale.ROOT).format(Date(epochMillis))
 
     private fun formatDuration(context: Context, durationMs: Long): String {
         val totalMinutes = (durationMs / 60_000L).coerceAtLeast(0L)
