@@ -10,6 +10,8 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -27,6 +29,10 @@ class InspireEditSheetView @JvmOverloads constructor(
 
     init {
         orientation = VERTICAL
+        binding.root.layoutParams = LayoutParams(
+            MATCH_PARENT,
+            MATCH_PARENT,
+        )
     }
 
     fun bind(
@@ -50,8 +56,6 @@ class InspireEditSheetView @JvmOverloads constructor(
                 InputType.TYPE_CLASS_TEXT or
                     InputType.TYPE_TEXT_FLAG_MULTI_LINE or
                     InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            minLines = 3
-            maxLines = 6
             isSingleLine = false
             setText(defaultText)
             setSelection(text?.length ?: 0)
@@ -71,6 +75,29 @@ class InspireEditSheetView @JvmOverloads constructor(
             binding.inputField.setSelection(binding.inputField.text?.length ?: 0)
             val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
             imm?.showSoftInput(binding.inputField, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    /**
+     * The sheet keeps a fixed height, so the keyboard has to be compensated on the content
+     * itself. Without it the editor grows past the card and pushes the buttons off screen.
+     */
+    fun compensateForInsets() {
+        val root = binding.root
+        val baseLeft = root.paddingLeft
+        val baseTop = root.paddingTop
+        val baseRight = root.paddingRight
+        val baseBottom = root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            view.setPadding(
+                baseLeft,
+                baseTop + bars.top,
+                baseRight,
+                baseBottom + maxOf(bars.bottom, imeBottom),
+            )
+            insets
         }
     }
 }
@@ -116,6 +143,7 @@ fun showInspireEditBottomSheet(
     )
     dialog.setContentView(contentView)
     dialog.setOnCancelListener { onCancel?.invoke() }
+    contentView.compensateForInsets()
 
     dialog.setOnShowListener { shownDialog ->
         val bottomSheet = (shownDialog as BottomSheetDialog)
@@ -141,6 +169,7 @@ fun showInspireEditBottomSheet(
         }
 
         contentView.focusEditorAndShowKeyboard()
+        ViewCompat.requestApplyInsets(contentView)
     }
 
     dialog.show()
