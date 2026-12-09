@@ -2,6 +2,7 @@ package io.github.lumiagg.gestureevo.utils.ime
 
 import android.os.Build
 import android.view.View
+import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
@@ -26,7 +27,7 @@ class ImeInsetFollower(
     private val onInsets: (WindowInsetsCompat) -> Unit = {},
     private val onOffset: (offsetPx: Int) -> Unit = {},
 ) : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE),
-    View.OnApplyWindowInsetsListener {
+    OnApplyWindowInsetsListener {
 
     enum class Mode { PADDING, OFFSET }
 
