@@ -79,6 +79,8 @@ class PictureFloating(
     private val notificationDropTargetParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
     private val deleteDropTargetParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
     private val timerDropTargetParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
+    private val pinTopTargetParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
+    private val tokenizeTargetParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
     private val dropTargetOverlayParams: WindowManager.LayoutParams = WindowManager.LayoutParams()
 
     private lateinit var panelRootView: FrameLayout
@@ -91,6 +93,8 @@ class PictureFloating(
     private lateinit var notificationDropTargetView: View
     private lateinit var deleteDropTargetView: View
     private lateinit var timerDropTargetView: View
+    private lateinit var pinTopTargetView: View
+    private lateinit var tokenizeTargetView: View
     private var content: Any? = null
     private var contentType: ContentType = ContentType.NONE
     private var dropTargetVisible = false
@@ -98,6 +102,8 @@ class PictureFloating(
     private var notificationDropTargetActive = false
     private var deleteDropTargetActive = false
     private var timerDropTargetActive = false
+    private var pinTopTargetActive = false
+    private var tokenizeTargetActive = false
     private var dropTargetBaseWidth = 0
     private var dropTargetBaseHeight = 0
     private var notificationDropTargetBaseWidth = 0
@@ -106,10 +112,16 @@ class PictureFloating(
     private var deleteDropTargetBaseHeight = 0
     private var timerDropTargetBaseWidth = 0
     private var timerDropTargetBaseHeight = 0
+    private var pinTopTargetBaseWidth = 0
+    private var pinTopTargetBaseHeight = 0
+    private var tokenizeTargetBaseWidth = 0
+    private var tokenizeTargetBaseHeight = 0
     private var dropTargetAnimator: ValueAnimator? = null
     private var notificationDropTargetAnimator: ValueAnimator? = null
     private var deleteDropTargetAnimator: ValueAnimator? = null
     private var timerDropTargetAnimator: ValueAnimator? = null
+    private var pinTopTargetAnimator: ValueAnimator? = null
+    private var tokenizeTargetAnimator: ValueAnimator? = null
     private val dropTargetIdleAlpha = 0.6f
     private val dropTargetActiveAlpha = 1f
     private val dropTargetActiveSize = 1.1f
@@ -223,6 +235,8 @@ class PictureFloating(
         initNotificationDropTarget()
         initDeleteDropTarget()
         initTimerDropTarget()
+        initPinTopTarget()
+        initTokenizeTarget()
         bindDragSendResult()
     }
 
@@ -571,6 +585,28 @@ class PictureFloating(
         )
     }
 
+    private fun updatePinTopTargetLayout() {
+        updateChildLayout(
+            pinTopTargetView,
+            width = pinTopTargetParams.width,
+            height = pinTopTargetParams.height,
+            left = pinTopTargetParams.x,
+            top = ((screenHeight * SIDE_ACTION_TARGET_CENTER_RATIO) - pinTopTargetParams.height / 2f)
+                .toInt() + pinTopTargetParams.y,
+        )
+    }
+
+    private fun updateTokenizeTargetLayout() {
+        updateChildLayout(
+            tokenizeTargetView,
+            width = tokenizeTargetParams.width,
+            height = tokenizeTargetParams.height,
+            left = screenWidth - tokenizeTargetParams.x - tokenizeTargetParams.width,
+            top = ((screenHeight * SIDE_ACTION_TARGET_CENTER_RATIO) - tokenizeTargetParams.height / 2f)
+                .toInt() + tokenizeTargetParams.y,
+        )
+    }
+
     private fun updateChildLayout(
         view: View,
         width: Int,
@@ -621,6 +657,8 @@ class PictureFloating(
         notificationDropTargetActive = false
         deleteDropTargetActive = false
         timerDropTargetActive = false
+        pinTopTargetActive = false
+        tokenizeTargetActive = false
     }
 
     private fun cancelDropTargetAnimators() {
@@ -632,6 +670,10 @@ class PictureFloating(
         deleteDropTargetAnimator = null
         timerDropTargetAnimator?.cancel()
         timerDropTargetAnimator = null
+        pinTopTargetAnimator?.cancel()
+        pinTopTargetAnimator = null
+        tokenizeTargetAnimator?.cancel()
+        tokenizeTargetAnimator = null
     }
 
     private fun hideDropTargetsImmediately() {
@@ -649,6 +691,16 @@ class PictureFloating(
         timerDropTargetView.alpha = dropTargetIdleAlpha
         timerDropTargetView.scaleX = 1f
         timerDropTargetView.scaleY = 1f
+        pinTopTargetView.visibility = View.GONE
+        pinTopTargetView.translationX = 0f
+        pinTopTargetView.alpha = dropTargetIdleAlpha
+        pinTopTargetView.scaleX = 1f
+        pinTopTargetView.scaleY = 1f
+        tokenizeTargetView.visibility = View.GONE
+        tokenizeTargetView.translationX = 0f
+        tokenizeTargetView.alpha = dropTargetIdleAlpha
+        tokenizeTargetView.scaleX = 1f
+        tokenizeTargetView.scaleY = 1f
         dropTargetOverlayView.visibility = View.GONE
     }
 
@@ -737,6 +789,40 @@ class PictureFloating(
         dropTargetOverlayView.addView(timerDropTargetView)
         updateTimerDropTargetLayout()
         timerDropTargetView.visibility = View.GONE
+    }
+
+    private fun initPinTopTarget() {
+        pinTopTargetView = buildPinTopTargetView()
+        val dropWidth = 72f.dp2px.toInt()
+        val dropHeight = 104f.dp2px.toInt()
+        pinTopTargetParams.apply {
+            width = dropWidth
+            height = dropHeight
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            x = -(dropWidth / 2)
+        }
+        pinTopTargetBaseWidth = dropWidth
+        pinTopTargetBaseHeight = dropHeight
+        dropTargetOverlayView.addView(pinTopTargetView)
+        updatePinTopTargetLayout()
+        pinTopTargetView.visibility = View.GONE
+    }
+
+    private fun initTokenizeTarget() {
+        tokenizeTargetView = buildTokenizeTargetView()
+        val dropWidth = 72f.dp2px.toInt()
+        val dropHeight = 104f.dp2px.toInt()
+        tokenizeTargetParams.apply {
+            width = dropWidth
+            height = dropHeight
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            x = -(dropWidth / 2)
+        }
+        tokenizeTargetBaseWidth = dropWidth
+        tokenizeTargetBaseHeight = dropHeight
+        dropTargetOverlayView.addView(tokenizeTargetView)
+        updateTokenizeTargetLayout()
+        tokenizeTargetView.visibility = View.GONE
     }
 
     private fun bindDragSendResult() {
@@ -939,6 +1025,40 @@ class PictureFloating(
         )
     }
 
+    private fun buildPinTopTargetView(): View {
+        val radius = 18f.dp2px
+        return buildLabeledTargetView(
+            text = context.getString(R.string.pin_pool_action_pin),
+            textSize = 12f,
+            textColor = DynamicColorUtils.onSurfaceColor,
+            fillColor = DynamicColorUtils.surfaceContainerHighColor,
+            strokeColor = DynamicColorUtils.primaryColor,
+            cornerRadii = floatArrayOf(
+                0f, 0f,
+                radius, radius,
+                radius, radius,
+                0f, 0f,
+            ),
+        )
+    }
+
+    private fun buildTokenizeTargetView(): View {
+        val radius = 18f.dp2px
+        return buildLabeledTargetView(
+            text = context.getString(R.string.pin_pool_action_tokenize),
+            textSize = 12f,
+            textColor = DynamicColorUtils.onSurfaceColor,
+            fillColor = DynamicColorUtils.surfaceContainerHighColor,
+            strokeColor = DynamicColorUtils.primaryColor,
+            cornerRadii = floatArrayOf(
+                radius, radius,
+                0f, 0f,
+                0f, 0f,
+                radius, radius,
+            ),
+        )
+    }
+
     private fun buildLabeledTargetView(
         text: String,
         textSize: Float,
@@ -1074,6 +1194,8 @@ class PictureFloating(
             updateNotificationDropTargetLayout()
             updateDeleteDropTargetLayout()
             updateTimerDropTargetLayout()
+            updatePinTopTargetLayout()
+            updateTokenizeTargetLayout()
         }
 
         if (isMinimized) {
@@ -1511,6 +1633,8 @@ class PictureFloating(
             startDropTargetShowAnimation()
             showDeleteDropTarget()
             showTimerDropTarget()
+            showPinTopTarget()
+            showTokenizeTarget()
         }
         showNotificationDropTarget()
     }
@@ -1649,6 +1773,8 @@ class PictureFloating(
                 hideNotificationDropTarget()
                 hideDeleteDropTarget()
                 hideTimerDropTarget()
+                hidePinTopTarget()
+                hideTokenizeTarget()
                 return
             }
             val startAlpha = dropTargetView.alpha
@@ -1678,6 +1804,8 @@ class PictureFloating(
         hideNotificationDropTarget()
         hideDeleteDropTarget()
         hideTimerDropTarget()
+        hidePinTopTarget()
+        hideTokenizeTarget()
     }
 
     private fun hideNotificationDropTarget() {
@@ -1792,6 +1920,142 @@ class PictureFloating(
         }
     }
 
+    private fun showPinTopTarget() {
+        ensureDropTargetOverlayAttached()
+        pinTopTargetAnimator?.cancel()
+        pinTopTargetParams.width = pinTopTargetBaseWidth
+        pinTopTargetParams.height = pinTopTargetBaseHeight
+        pinTopTargetParams.x = -(pinTopTargetBaseWidth / 2)
+        updatePinTopTargetLayout()
+        pinTopTargetView.translationX = (-16f).dp2px
+        pinTopTargetView.alpha = 0f
+        pinTopTargetView.scaleX = 1f
+        pinTopTargetView.scaleY = 1f
+        pinTopTargetView.visibility = View.VISIBLE
+        if (postUntilAttached(
+            pinTopTargetView,
+            shouldRun = { pinTopTargetView.isVisible },
+            action = ::startPinTopTargetShowAnimation,
+        )) return
+        startPinTopTargetShowAnimation()
+    }
+
+    private fun startPinTopTargetShowAnimation() {
+        if (!pinTopTargetView.isAttachedToWindow) return
+        startTargetShowAnimation(
+            view = pinTopTargetView,
+            startTranslation = (-16f).dp2px,
+            setTranslation = { pinTopTargetView.translationX = it },
+            setAnimator = { pinTopTargetAnimator = it },
+        )
+    }
+
+    private fun showTokenizeTarget() {
+        ensureDropTargetOverlayAttached()
+        tokenizeTargetAnimator?.cancel()
+        tokenizeTargetParams.width = tokenizeTargetBaseWidth
+        tokenizeTargetParams.height = tokenizeTargetBaseHeight
+        tokenizeTargetParams.x = -(tokenizeTargetBaseWidth / 2)
+        updateTokenizeTargetLayout()
+        tokenizeTargetView.translationX = 16f.dp2px
+        tokenizeTargetView.alpha = 0f
+        tokenizeTargetView.scaleX = 1f
+        tokenizeTargetView.scaleY = 1f
+        tokenizeTargetView.visibility = View.VISIBLE
+        if (postUntilAttached(
+            tokenizeTargetView,
+            shouldRun = { tokenizeTargetView.isVisible },
+            action = ::startTokenizeTargetShowAnimation,
+        )) return
+        startTokenizeTargetShowAnimation()
+    }
+
+    private fun startTokenizeTargetShowAnimation() {
+        if (!tokenizeTargetView.isAttachedToWindow) return
+        startTargetShowAnimation(
+            view = tokenizeTargetView,
+            startTranslation = 16f.dp2px,
+            setTranslation = { tokenizeTargetView.translationX = it },
+            setAnimator = { tokenizeTargetAnimator = it },
+        )
+    }
+
+    private fun hidePinTopTarget() {
+        if (!pinTopTargetView.isAttachedToWindow ||
+            pinTopTargetView.visibility != View.VISIBLE
+        ) {
+            return
+        }
+        pinTopTargetAnimator?.cancel()
+        val startAlpha = pinTopTargetView.alpha
+        val startTranslation = pinTopTargetView.translationX
+        pinTopTargetAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 140
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { animation ->
+                if (!pinTopTargetView.isAttachedToWindow) {
+                    cancel()
+                    return@addUpdateListener
+                }
+                val fraction = animation.animatedFraction
+                pinTopTargetView.translationX =
+                    startTranslation + ((-16f).dp2px - startTranslation) * fraction
+                pinTopTargetView.alpha = startAlpha * (1f - fraction)
+            }
+            addListener(onEnd = {
+                pinTopTargetView.visibility = View.GONE
+                pinTopTargetView.translationX = 0f
+                pinTopTargetView.alpha = dropTargetIdleAlpha
+                pinTopTargetView.scaleX = 1f
+                pinTopTargetView.scaleY = 1f
+                pinTopTargetParams.width = pinTopTargetBaseWidth
+                pinTopTargetParams.height = pinTopTargetBaseHeight
+                pinTopTargetParams.x = -(pinTopTargetBaseWidth / 2)
+                updatePinTopTargetLayout()
+                hideDropTargetOverlayIfIdle()
+            })
+            start()
+        }
+    }
+
+    private fun hideTokenizeTarget() {
+        if (!tokenizeTargetView.isAttachedToWindow ||
+            tokenizeTargetView.visibility != View.VISIBLE
+        ) {
+            return
+        }
+        tokenizeTargetAnimator?.cancel()
+        val startAlpha = tokenizeTargetView.alpha
+        val startTranslation = tokenizeTargetView.translationX
+        tokenizeTargetAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 140
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { animation ->
+                if (!tokenizeTargetView.isAttachedToWindow) {
+                    cancel()
+                    return@addUpdateListener
+                }
+                val fraction = animation.animatedFraction
+                tokenizeTargetView.translationX =
+                    startTranslation + (16f.dp2px - startTranslation) * fraction
+                tokenizeTargetView.alpha = startAlpha * (1f - fraction)
+            }
+            addListener(onEnd = {
+                tokenizeTargetView.visibility = View.GONE
+                tokenizeTargetView.translationX = 0f
+                tokenizeTargetView.alpha = dropTargetIdleAlpha
+                tokenizeTargetView.scaleX = 1f
+                tokenizeTargetView.scaleY = 1f
+                tokenizeTargetParams.width = tokenizeTargetBaseWidth
+                tokenizeTargetParams.height = tokenizeTargetBaseHeight
+                tokenizeTargetParams.x = -(tokenizeTargetBaseWidth / 2)
+                updateTokenizeTargetLayout()
+                hideDropTargetOverlayIfIdle()
+            })
+            start()
+        }
+    }
+
     private fun updateDropTargetState(rawX: Float, rawY: Float) {
         if (!dropTargetVisible) return
         val isActive = isPointInDropTarget(rawX, rawY)
@@ -1809,6 +2073,14 @@ class PictureFloating(
         val isTimerActive = isPointInTimerDropTarget(rawX, rawY)
         if (isTimerActive != timerDropTargetActive) {
             setTimerDropTargetActive(isTimerActive)
+        }
+        val isPinTopActive = isPointInPinTopTarget(rawX, rawY)
+        if (isPinTopActive != pinTopTargetActive) {
+            setPinTopTargetActive(isPinTopActive)
+        }
+        val isTokenizeActive = isPointInTokenizeTarget(rawX, rawY)
+        if (isTokenizeActive != tokenizeTargetActive) {
+            setTokenizeTargetActive(isTokenizeActive)
         }
     }
 
@@ -1838,6 +2110,70 @@ class PictureFloating(
                     return@addUpdateListener
                 }
                 timerDropTargetView.alpha =
+                    startAlpha + (endAlpha - startAlpha) * animation.animatedFraction
+            }
+            start()
+        }
+    }
+
+    private fun setPinTopTargetActive(active: Boolean) {
+        if (!pinTopTargetView.isAttachedToWindow) {
+            pinTopTargetAnimator?.cancel()
+            return
+        }
+        pinTopTargetActive = active
+        val startAlpha = pinTopTargetView.alpha
+        val endAlpha = if (active) dropTargetActiveAlpha else dropTargetIdleAlpha
+        val endScale = if (active) dropTargetActiveSize else 1f
+        pinTopTargetView.animate()
+            .scaleX(endScale)
+            .scaleY(endScale)
+            .setDuration(140)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
+        if (startAlpha == endAlpha) return
+        pinTopTargetAnimator?.cancel()
+        pinTopTargetAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 140
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { animation ->
+                if (!pinTopTargetView.isAttachedToWindow) {
+                    cancel()
+                    return@addUpdateListener
+                }
+                pinTopTargetView.alpha =
+                    startAlpha + (endAlpha - startAlpha) * animation.animatedFraction
+            }
+            start()
+        }
+    }
+
+    private fun setTokenizeTargetActive(active: Boolean) {
+        if (!tokenizeTargetView.isAttachedToWindow) {
+            tokenizeTargetAnimator?.cancel()
+            return
+        }
+        tokenizeTargetActive = active
+        val startAlpha = tokenizeTargetView.alpha
+        val endAlpha = if (active) dropTargetActiveAlpha else dropTargetIdleAlpha
+        val endScale = if (active) dropTargetActiveSize else 1f
+        tokenizeTargetView.animate()
+            .scaleX(endScale)
+            .scaleY(endScale)
+            .setDuration(140)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
+        if (startAlpha == endAlpha) return
+        tokenizeTargetAnimator?.cancel()
+        tokenizeTargetAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 140
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { animation ->
+                if (!tokenizeTargetView.isAttachedToWindow) {
+                    cancel()
+                    return@addUpdateListener
+                }
+                tokenizeTargetView.alpha =
                     startAlpha + (endAlpha - startAlpha) * animation.animatedFraction
             }
             start()
@@ -1898,6 +2234,16 @@ class PictureFloating(
     private fun handleDropIfNeeded(rawX: Float, rawY: Float): Boolean {
         if (!dropTargetVisible) return false
         return when {
+            isPointInPinTopTarget(rawX, rawY) -> {
+                pinCurrentContentToTop()
+                true
+            }
+
+            isPointInTokenizeTarget(rawX, rawY) -> {
+                tokenizeCurrentContent()
+                true
+            }
+
             isPointInTimerDropTarget(rawX, rawY) -> {
                 startFloatingReminder()
                 true
@@ -1941,6 +2287,28 @@ class PictureFloating(
             val top = ((screenHeight * SIDE_DROP_TARGET_CENTER_RATIO) - targetHeight / 2f).toInt() +
                 timerDropTargetParams.y
             Rect(left, top, left + targetWidth, top + targetHeight)
+        }
+    }
+
+    private fun isPointInPinTopTarget(rawX: Float, rawY: Float): Boolean {
+        return isPointInTarget(rawX, rawY, pinTopTargetView) { targetWidth, targetHeight ->
+            val left = pinTopTargetParams.x
+            val top = ((screenHeight * SIDE_ACTION_TARGET_CENTER_RATIO) - targetHeight / 2f).toInt() +
+                pinTopTargetParams.y
+            Rect(left, top, left + targetWidth, top + targetHeight)
+        }
+    }
+
+    private fun isPointInTokenizeTarget(rawX: Float, rawY: Float): Boolean {
+        return isPointInTarget(rawX, rawY, tokenizeTargetView) { targetWidth, targetHeight ->
+            Rect(
+                screenWidth - tokenizeTargetParams.x - targetWidth,
+                ((screenHeight * SIDE_ACTION_TARGET_CENTER_RATIO) - targetHeight / 2f).toInt() +
+                    tokenizeTargetParams.y,
+                screenWidth - tokenizeTargetParams.x,
+                ((screenHeight * SIDE_ACTION_TARGET_CENTER_RATIO) - targetHeight / 2f).toInt() +
+                    tokenizeTargetParams.y + targetHeight,
+            )
         }
     }
 
@@ -2057,6 +2425,38 @@ class PictureFloating(
                 remove()
             }
         }
+    }
+
+    private fun pinCurrentContentToTop() {
+        val currentContent = content ?: return
+        context.launch(Dispatchers.IO) {
+            val added = when (contentType) {
+                ContentType.TEXT -> PinPoolStore.addTextPin(context, currentContent as String)
+                ContentType.IMAGE -> (currentContent as ManagedBitmap).acquire()?.use { bitmapHandle ->
+                    PinPoolStore.addImagePin(context, bitmapHandle.requireBitmap())
+                }
+                ContentType.NONE -> null
+            }
+            if (added != null) {
+                PinPoolStore.togglePinTop(context, added)
+                context.postOnMain {
+                    PinPoolFloating.start(context, side = TriggerSide.LEFT)
+                    remove()
+                }
+            }
+        }
+    }
+
+    private fun tokenizeCurrentContent() {
+        val currentContent = content ?: return
+        InspireDataHolder.clear()
+        when (contentType) {
+            ContentType.TEXT -> InspireDataHolder.accessibilityContent = currentContent as String
+            ContentType.IMAGE -> InspireDataHolder.replaceScreenshotBitmap(currentContent as ManagedBitmap)
+            ContentType.NONE -> return
+        }
+        InspireContentActivity.start(context)
+        remove()
     }
 
     private fun postCurrentImageToNotification() {
@@ -2309,6 +2709,9 @@ class PictureFloating(
 
         /** Vertical center of the left/right edge drop targets, as a fraction of screen height. */
         private const val SIDE_DROP_TARGET_CENTER_RATIO = 0.56f
+
+        /** Vertical center of the left/right action drop targets, as a fraction of screen height. */
+        private const val SIDE_ACTION_TARGET_CENTER_RATIO = 0.62f
         private val activeInstances = linkedSetOf<PictureFloating>()
 
         fun build(service: GestureService, image: ManagedBitmap, side: String? = null) {
