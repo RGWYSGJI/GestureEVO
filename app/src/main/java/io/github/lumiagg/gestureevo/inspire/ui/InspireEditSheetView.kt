@@ -161,8 +161,21 @@ fun showInspireEditBottomSheet(
             }
             val windowHeight = sheet.context.resources.displayMetrics.heightPixels
             val fraction = heightFraction.coerceIn(0.3f, 1f)
-            sheet.layoutParams.height = (windowHeight * fraction).toInt()
+            val baseHeight = (windowHeight * fraction).toInt()
+            sheet.layoutParams.height = baseHeight
             sheet.requestLayout()
+            // When the IME resizes the dialog window instead of overlaying it, the sheet ends up
+            // taller than its container: BottomSheetBehavior clamps it to the top and the
+            // bottom-aligned buttons get clipped. Keep the sheet inside the visible window.
+            sheet.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                val available = (sheet.parent as? View)?.height ?: return@addOnLayoutChangeListener
+                if (available <= 0) return@addOnLayoutChangeListener
+                val target = if (available < baseHeight) available else baseHeight
+                if (sheet.layoutParams.height != target) {
+                    sheet.layoutParams.height = target
+                    sheet.requestLayout()
+                }
+            }
             if (animateEntrance) {
                 animateSheetEntrance(shownDialog as BottomSheetDialog, sheet)
             }
