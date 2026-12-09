@@ -27,6 +27,8 @@ class InspireEditSheetView @JvmOverloads constructor(
     private val binding =
         InspireEditSheetViewBinding.inflate(LayoutInflater.from(context), this, true)
 
+    private var imeRetryPosted = false
+
     init {
         orientation = VERTICAL
         binding.root.layoutParams = LayoutParams(
@@ -69,13 +71,28 @@ class InspireEditSheetView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * Requests the IME for the editor. The first call often lands before the dialog window has
+     * focus (quick note opens the sheet from onCreate), where showSoftInput is silently ignored,
+     * so the caller re-invokes this once the window gains focus and one short retry is queued.
+     */
     fun focusEditorAndShowKeyboard() {
         binding.inputField.post {
-            binding.inputField.requestFocus()
-            binding.inputField.setSelection(binding.inputField.text?.length ?: 0)
-            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-            imm?.showSoftInput(binding.inputField, InputMethodManager.SHOW_IMPLICIT)
+            val field = binding.inputField
+            if (!field.isAttachedToWindow) return@post
+            field.requestFocus()
+            field.setSelection(field.text?.length ?: 0)
+            requestIme(field)
+            if (!imeRetryPosted) {
+                imeRetryPosted = true
+                field.postDelayed({ if (field.isFocused) requestIme(field) }, IME_RETRY_DELAY_MILLIS)
+            }
         }
+    }
+
+    private fun requestIme(field: View) {
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT)
     }
 
     /**
@@ -186,6 +203,11 @@ fun showInspireEditBottomSheet(
     }
 
     dialog.show()
+    // Quick note opens this sheet before its host window has focus, where the IME request is
+    // dropped. Retry once the dialog window actually gains focus.
+    dialog.window?.decorView?.viewTreeObserver?.addOnWindowFocusChangeListener { hasFocus ->
+        if (hasFocus) contentView.focusEditorAndShowKeyboard()
+    }
     return dialog
 }
 
@@ -224,3 +246,4 @@ private fun animateSheetEntrance(dialog: BottomSheetDialog, sheet: FrameLayout) 
 }
 
 private const val ENTRANCE_DURATION_MILLIS = 420L
+private const val IME_RETRY_DELAY_MILLIS = 250L
