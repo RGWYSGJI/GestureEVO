@@ -39,6 +39,7 @@ class ImeInsetFollower(
     private var startBottom = 0
     private var animating = false
     private var attached = false
+    private val settleRunnable = Runnable { settle() }
 
     fun attach(followAnimation: Boolean = true) {
         if (!attached) {
@@ -52,6 +53,7 @@ class ImeInsetFollower(
     }
 
     fun detach() {
+        root.removeCallbacks(settleRunnable)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             ViewCompat.setWindowInsetsAnimationCallback(root, null)
         }
@@ -90,9 +92,22 @@ class ImeInsetFollower(
 
     override fun onPrepare(animation: WindowInsetsAnimationCompat) {
         if (animation.typeMask and imeType == 0) return
+        root.removeCallbacks(settleRunnable)
         animating = true
         startBottom = settledBottom
         onOffset(0)
+    }
+
+    override fun onStart(
+        animation: WindowInsetsAnimationCompat,
+        bounds: WindowInsetsAnimationCompat.BoundsCompat,
+    ): WindowInsetsAnimationCompat.BoundsCompat {
+        // Some IMEs stop sending frames without delivering an end callback; commit what the
+        // window already has instead of leaving the layout frozen mid-animation.
+        if (animation.typeMask and imeType != 0 && animation.durationMillis >= 0) {
+            root.postDelayed(settleRunnable, animation.durationMillis + 64L)
+        }
+        return bounds
     }
 
     override fun onProgress(
@@ -102,12 +117,14 @@ class ImeInsetFollower(
         if (!animating) return insets
         if (mode == Mode.PADDING) applyPadding(insets)
         val bottom = insets.getInsets(bottomTypes).bottom
-        onOffset((bottom - startBottom).coerceAtLeast(0))
+        // Negative while the keyboard retracts: the consumer keeps following it down.
+        onOffset(bottom - startBottom)
         return insets
     }
 
     override fun onEnd(animation: WindowInsetsAnimationCompat) {
         if (animation.typeMask and imeType == 0) return
+        root.removeCallbacks(settleRunnable)
         animating = false
         val insets = ViewCompat.getRootWindowInsets(root)
         if (insets == null) {
