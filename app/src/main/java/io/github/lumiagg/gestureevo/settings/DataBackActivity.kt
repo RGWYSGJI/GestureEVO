@@ -128,10 +128,6 @@ class DataBackActivity : AppCompatActivity() {
         binding.logsEntryButton.setOnClickListener {
             startActivity(Intent(this, LogManagerActivity::class.java))
         }
-        binding.statsEntryButton.setOnClickListener {
-            startActivity(Intent(this, DataStatsActivity::class.java))
-        }
-
         // Local backup/restore
         binding.backupButton.setOnClickListener {
             showBackupConfirmDialog()
