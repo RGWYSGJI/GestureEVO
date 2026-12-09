@@ -124,6 +124,7 @@ fun showInspireEditBottomSheet(
     showCancelButton: Boolean = true,
     confirmValidator: ((String) -> Boolean)? = null,
     heightFraction: Float = 0.9f,
+    fixedHeightDp: Int? = null,
     onCancel: (() -> Unit)? = null,
     onConfirm: (String) -> Unit,
     animateEntrance: Boolean = false,
@@ -160,11 +161,15 @@ fun showInspireEditBottomSheet(
     )
     dialog.setContentView(contentView)
     dialog.setOnCancelListener { onCancel?.invoke() }
-    contentView.followImeInsets()
+    if (fixedHeightDp == null) {
+        contentView.followImeInsets()
+    }
     // Quick note opens this sheet before its host window has focus, where the IME request is
     // dropped. The entrance animation has to finish first, otherwise the slide and the keyboard
     // fight over the same frames.
     var entranceFinished = !animateEntrance
+    var pendingImeOffset = 0
+    var sheetImeFollower: ImeInsetFollower? = null
 
     dialog.setOnShowListener { shownDialog ->
         val bottomSheet = (shownDialog as BottomSheetDialog)
@@ -181,9 +186,25 @@ fun showInspireEditBottomSheet(
                 isHideable = !disableDragToDismiss
             }
             val windowHeight = sheet.context.resources.displayMetrics.heightPixels
-            val fraction = heightFraction.coerceIn(0.3f, 1f)
-            sheet.layoutParams.height = (windowHeight * fraction).toInt()
+            val sheetHeight = if (fixedHeightDp != null) {
+                (fixedHeightDp * sheet.resources.displayMetrics.density).toInt()
+            } else {
+                (windowHeight * heightFraction.coerceIn(0.3f, 1f)).toInt()
+            }
+            sheet.layoutParams.height = sheetHeight
             sheet.requestLayout()
+            if (fixedHeightDp != null) {
+                val maxLift = (windowHeight - sheetHeight).coerceAtLeast(0)
+                sheetImeFollower = ImeInsetFollower(
+                    root = contentView,
+                    mode = ImeInsetFollower.Mode.TRANSLATE,
+                ) { offset ->
+                    pendingImeOffset = offset
+                    if (entranceFinished) {
+                        sheet.translationY = -offset.coerceIn(0, maxLift).toFloat()
+                    }
+                }.also { it.attach() }
+            }
             if (animateEntrance) {
                 animateSheetEntrance(shownDialog as BottomSheetDialog, sheet)
             }
@@ -193,6 +214,13 @@ fun showInspireEditBottomSheet(
             // Give the slide the stage first so the keyboard cannot fight it for the same frames.
             contentView.postDelayed({
                 entranceFinished = true
+                if (fixedHeightDp != null) {
+                    bottomSheet?.let { sheet ->
+                        val windowHeight = sheet.context.resources.displayMetrics.heightPixels
+                        val maxLift = (windowHeight - sheet.height).coerceAtLeast(0)
+                        sheet.translationY = -pendingImeOffset.coerceIn(0, maxLift).toFloat()
+                    }
+                }
                 contentView.focusEditorAndShowKeyboard()
             }, ENTRANCE_DURATION_MILLIS)
         } else {
@@ -202,6 +230,7 @@ fun showInspireEditBottomSheet(
     }
 
     dialog.show()
+    dialog.setOnDismissListener { sheetImeFollower?.detach() }
     // Quick note opens this sheet before its host window has focus, where the IME request is
     // dropped. Retry once the dialog window actually gains focus.
     dialog.window?.decorView?.viewTreeObserver?.addOnWindowFocusChangeListener { hasFocus ->

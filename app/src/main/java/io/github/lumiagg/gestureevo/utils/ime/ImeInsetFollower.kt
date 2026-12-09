@@ -20,6 +20,8 @@ import androidx.core.view.updatePadding
  * [Mode.PADDING] keeps the bottom padding in sync with the keyboard (the content scrolls inside
  * its container). [Mode.OFFSET] leaves the layout untouched and reports how far the content has
  * to be translated; use it when re-measuring mid-animation would reorder a list.
+ * [Mode.TRANSLATE] pads the navigation bar only and reports the keyboard delta, so a container
+ * can be lifted above the keyboard without changing its measured height.
  */
 class ImeInsetFollower(
     private val root: View,
@@ -29,7 +31,7 @@ class ImeInsetFollower(
 ) : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE),
     OnApplyWindowInsetsListener {
 
-    enum class Mode { PADDING, OFFSET }
+    enum class Mode { PADDING, OFFSET, TRANSLATE }
 
     private val imeType = WindowInsetsCompat.Type.ime()
     private val barsType = WindowInsetsCompat.Type.systemBars()
@@ -74,18 +76,17 @@ class ImeInsetFollower(
     fun settle() {
         val insets = ViewCompat.getRootWindowInsets(root) ?: return
         animating = false
-        settledBottom = insets.getInsets(bottomTypes).bottom
-        // Drop the translation before the layout moves, otherwise the frame that commits the
-        // final padding would apply both displacements at once.
-        onOffset(0)
-        if (mode == Mode.PADDING) applyPadding(insets)
+        settledBottom = bottomInset(insets)
+        applyPadding(insets)
+        emitOffset(insets, settled = true)
         onInsets(insets)
     }
 
     override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
         if (!animating) {
-            settledBottom = insets.getInsets(bottomTypes).bottom
-            if (mode == Mode.PADDING) applyPadding(insets)
+            settledBottom = bottomInset(insets)
+            applyPadding(insets)
+            emitOffset(insets, settled = true)
             onInsets(insets)
         }
         return insets
@@ -96,7 +97,9 @@ class ImeInsetFollower(
         root.removeCallbacks(settleRunnable)
         animating = true
         startBottom = settledBottom
-        onOffset(0)
+        // TRANSLATE keeps reporting the live delta; resetting it here would drop the container
+        // for one frame when the keyboard starts to hide.
+        if (mode != Mode.TRANSLATE) onOffset(0)
     }
 
     override fun onStart(
@@ -116,10 +119,8 @@ class ImeInsetFollower(
         runningAnimations: MutableList<WindowInsetsAnimationCompat>,
     ): WindowInsetsCompat {
         if (!animating) return insets
-        if (mode == Mode.PADDING) applyPadding(insets)
-        val bottom = insets.getInsets(bottomTypes).bottom
-        // Negative while the keyboard retracts: the consumer keeps following it down.
-        onOffset(bottom - startBottom)
+        applyPadding(insets)
+        emitOffset(insets, settled = false)
         return insets
     }
 
@@ -132,15 +133,38 @@ class ImeInsetFollower(
             onOffset(0)
             return
         }
-        settledBottom = insets.getInsets(bottomTypes).bottom
-        onOffset(0)
-        if (mode == Mode.PADDING) applyPadding(insets)
+        settledBottom = bottomInset(insets)
+        applyPadding(insets)
+        emitOffset(insets, settled = true)
         onInsets(insets)
     }
 
     private fun applyPadding(insets: WindowInsetsCompat) {
-        val bars = insets.getInsets(barsType).bottom
-        val ime = insets.getInsets(imeType).bottom
-        root.updatePadding(bottom = basePaddingBottom + maxOf(bars, ime))
+        val bottom = when (mode) {
+            Mode.PADDING -> maxOf(barsInset(insets), imeInset(insets))
+            Mode.TRANSLATE -> barsInset(insets)
+            Mode.OFFSET -> return
+        }
+        root.updatePadding(bottom = basePaddingBottom + bottom)
     }
+
+    private fun emitOffset(insets: WindowInsetsCompat, settled: Boolean) {
+        when (mode) {
+            Mode.PADDING -> if (settled) onOffset(0)
+            Mode.OFFSET -> onOffset(if (settled) 0 else bottomInset(insets) - startBottom)
+            Mode.TRANSLATE -> onOffset(keyboardDelta(insets))
+        }
+    }
+
+    private fun bottomInset(insets: WindowInsetsCompat): Int =
+        insets.getInsets(bottomTypes).bottom
+
+    private fun barsInset(insets: WindowInsetsCompat): Int =
+        insets.getInsets(barsType).bottom
+
+    private fun imeInset(insets: WindowInsetsCompat): Int =
+        insets.getInsets(imeType).bottom
+
+    private fun keyboardDelta(insets: WindowInsetsCompat): Int =
+        (bottomInset(insets) - barsInset(insets)).coerceAtLeast(0)
 }

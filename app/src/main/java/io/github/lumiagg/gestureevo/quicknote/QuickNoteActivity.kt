@@ -30,6 +30,7 @@ class QuickNoteActivity : AppCompatActivity() {
             defaultText = savedInstanceState?.getString(STATE_DRAFT).orEmpty(),
             showCancelButton = true,
             heightFraction = 0.7f,
+            fixedHeightDp = SHEET_HEIGHT_DP,
             animateEntrance = true,
             confirmValidator = { input ->
                 val empty = input.trim().isEmpty()
@@ -85,5 +86,8 @@ class QuickNoteActivity : AppCompatActivity() {
 
     companion object {
         private const val STATE_DRAFT = "quick_note_draft"
+        // Matches the size the sheet has while the keyboard is up, so the card no longer shrinks
+        // when the IME appears.
+        private const val SHEET_HEIGHT_DP = 260
     }
 }
