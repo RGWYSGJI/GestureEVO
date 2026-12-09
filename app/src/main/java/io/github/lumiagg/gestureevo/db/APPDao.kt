@@ -86,9 +86,6 @@ interface APPDao {
     ): List<APPModel>
 
 
-    @Query("SELECT * FROM APPModel WHERE state & :state = :state and (state & :excludeState) = 0 ORDER BY lastUsageTime desc LIMIT :limit")
-    suspend fun oderByLastUsageTime(state: Int, excludeState: Int = 0, limit: Int): List<APPModel>
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(vararg models: APPModel)
 

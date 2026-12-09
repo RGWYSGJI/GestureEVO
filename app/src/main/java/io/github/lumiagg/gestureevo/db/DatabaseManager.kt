@@ -7,7 +7,7 @@ object DatabaseManager {
     private const val DB_NAME = "GestureEvoRoom.db"
     val db: DataBase by lazy {
         Room.databaseBuilder(application.applicationContext, DataBase::class.java, DB_NAME)
-            .addMigrations(DataBase.MIGRATION_1_3, DataBase.MIGRATION_2_3)
+            .addMigrations(DataBase.MIGRATION_1_3, DataBase.MIGRATION_2_3, DataBase.MIGRATION_3_4)
             .build()
     }
 }

@@ -5,7 +5,6 @@ import android.content.res.Configuration
 import android.util.Log
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityEvent
-import io.github.lumiagg.gestureevo.db.getAPPDao
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.accessibilityActionEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.actionViewEventBus
 import io.github.lumiagg.gestureevo.gesture.EventBusManager.freeTriggerEventBus
@@ -43,7 +42,6 @@ import io.github.lumiagg.gestureevo.utils.ActionProxy
 import io.github.lumiagg.gestureevo.utils.ScreenTouch
 import io.github.lumiagg.gestureevo.utils.endsTouchStream
 import io.github.lumiagg.gestureevo.utils.CurrentPackageProvider
-import io.github.lumiagg.gestureevo.utils.RecentAppsRecorder
 import io.github.lumiagg.gestureevo.utils.VibratorUtils
 import io.github.lumiagg.gestureevo.utils.readKey
 import io.github.lumiagg.gestureevo.utils.settingsStore
@@ -323,9 +321,6 @@ class GestureManager(
                 val packageName = foregroundPackage ?: return@collect
                 Log.d(TAG, "Foreground application changed")
                 freeTriggerFloating.checkTriggerPackage(packageName)
-                if (packageName == context.packageName) return@collect
-                val model = getAPPDao().findByPkg(pkg = packageName) ?: return@collect
-                RecentAppsRecorder.recordApp(context, model)
             }
         }
     }

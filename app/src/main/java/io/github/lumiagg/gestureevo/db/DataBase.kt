@@ -6,7 +6,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    version = 3,
+    version = 4,
     exportSchema = true,
     entities = [
         APPModel::class,
@@ -52,6 +52,37 @@ abstract class DataBase : RoomDatabase() {
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.dropLegacyDynamicShortcutTable()
+            }
+        }
+
+        /** v3 tracked per-app launch counters; the feature is gone, so drop the columns. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `APPModel_new` (" +
+                        "`pkgName` TEXT NOT NULL, " +
+                        "`userId` INTEGER NOT NULL, " +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`state` INTEGER NOT NULL, " +
+                        "`isRemove` INTEGER NOT NULL, " +
+                        "`name` TEXT NOT NULL, " +
+                        "`pinyinFK` TEXT NOT NULL, " +
+                        "`initialsFK` TEXT NOT NULL, " +
+                        "`pinyinDK` TEXT NOT NULL, " +
+                        "`initialsDK` TEXT NOT NULL, " +
+                        "`pinyinT9` TEXT NOT NULL, " +
+                        "`initialsT9` TEXT NOT NULL)",
+                )
+                db.execSQL(
+                    "INSERT INTO `APPModel_new` (`pkgName`, `userId`, `id`, `state`, " +
+                        "`isRemove`, `name`, `pinyinFK`, `initialsFK`, `pinyinDK`, " +
+                        "`initialsDK`, `pinyinT9`, `initialsT9`) SELECT `pkgName`, " +
+                        "`userId`, `id`, `state`, `isRemove`, `name`, `pinyinFK`, " +
+                        "`initialsFK`, `pinyinDK`, `initialsDK`, `pinyinT9`, " +
+                        "`initialsT9` FROM `APPModel`",
+                )
+                db.execSQL("DROP TABLE `APPModel`")
+                db.execSQL("ALTER TABLE `APPModel_new` RENAME TO `APPModel`")
             }
         }
     }

@@ -81,7 +81,6 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.WeakHashMap
 import kotlin.math.abs
-import kotlin.math.ln1p
 
 class SearchResultManager(
     private val activity: QuickSearchActivity,
@@ -1013,10 +1012,6 @@ class SearchResultManager(
                 .sortedWith(
                     compareByDescending<AppSearchScore> { it.totalScore }
                         .thenByDescending { it.matchScore }
-                        .thenByDescending { it.recencyScore }
-                        .thenByDescending { it.usageScore }
-                        .thenByDescending { it.app.lastUsageTime }
-                        .thenByDescending { it.app.openCount }
                         .thenBy { it.app.name.lowercase(Locale.ROOT) }
                 )
                 .map { SearchResult.AppResult(it.app) }
@@ -1352,16 +1347,12 @@ class SearchResultManager(
             safeSimilarity(queryInitials, normalizedInitials).takeIf { includeInitials }
         ).maxOrNull()?.times(28.0) ?: 0.0
 
-        val usageScore = ln1p(app.openCount.coerceAtLeast(0L).toDouble()) * 14.0
-        val recencyScore = computeRecencyScore(app.lastUsageTime)
         val matchScore = (nameScore * 1.2) + (pinyinScore * 0.95) + (initialsScore * 0.88) + similarityScore
 
         return AppSearchScore(
             app = app,
-            totalScore = matchScore + usageScore + recencyScore,
-            matchScore = matchScore,
-            usageScore = usageScore,
-            recencyScore = recencyScore
+            totalScore = matchScore,
+            matchScore = matchScore
         )
     }
 
@@ -1388,19 +1379,6 @@ class SearchResultManager(
         return if (similarity.isFinite()) similarity else 0.0
     }
 
-    private fun computeRecencyScore(lastUsageTime: Long): Double {
-        if (lastUsageTime <= 0L) return 0.0
-        val elapsedHours =
-            ((System.currentTimeMillis() - lastUsageTime).coerceAtLeast(0L) / 3_600_000.0)
-        return when {
-            elapsedHours <= 1.0 -> 72.0
-            elapsedHours <= 24.0 -> 72.0 - ((elapsedHours - 1.0) / 23.0) * 24.0
-            elapsedHours <= 24.0 * 7 -> 48.0 - ((elapsedHours - 24.0) / (24.0 * 6)) * 24.0
-            elapsedHours <= 24.0 * 30 -> 24.0 - ((elapsedHours - 24.0 * 7) / (24.0 * 23)) * 16.0
-            else -> maxOf(4.0, 8.0 - ln1p(elapsedHours / (24.0 * 30.0)) * 4.0)
-        }
-    }
-
     private fun normalizeAppSearchToken(value: String): String {
         return value
             .trim()
@@ -1411,9 +1389,7 @@ class SearchResultManager(
     private data class AppSearchScore(
         val app: APPModel,
         val totalScore: Double,
-        val matchScore: Double,
-        val usageScore: Double,
-        val recencyScore: Double
+        val matchScore: Double
     )
 
     private fun List<SearchResult>.withClearHistoryAction(): List<SearchResult> {

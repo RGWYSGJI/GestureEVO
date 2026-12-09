@@ -8,8 +8,6 @@ class APPModel() : BaseModel() {
 
     var pkgName: String = ""
     var userId: Int = 0
-    var openCount: Long = 0
-    var lastUsageTime: Long = 0
 
     constructor(name: String, pkg: String) : this() {
         this.name = name
