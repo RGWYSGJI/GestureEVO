@@ -999,7 +999,6 @@
     <string name="gesture_action_screen_search">Screen search</string>
     <string name="gesture_action_open_other_link">Open external link</string>
     <string name="gesture_action_other_shortcut">Other app shortcuts</string>
-    <string name="gesture_action_freeform_foreground">Foreground freeform app</string>
     <string name="gesture_action_pointer">Pointer</string>
     <string name="gesture_action_touchpad">Touchpad</string>
     <string name="gesture_action_none">None</string>

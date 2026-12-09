@@ -183,8 +183,7 @@ internal fun actionCategories(
         ),
         R.string.action_select_category_apps to listOf(
             simple(GestureActionType.SIDE_APP_INDEX), ActionChoice(GestureActionType.OPEN_APP), ActionChoice(GestureActionType.OPEN_ACTIVITY),
-            ActionChoice(GestureActionType.OTHER_SHORTCUT),
-            simple(GestureActionType.FREEFORM_FOREGROUND)
+            ActionChoice(GestureActionType.OTHER_SHORTCUT)
         ),
         R.string.action_category_gestures to listOfNotNull(
             ActionChoice(GestureActionType.SHOW_ACTION_VIEW).takeIf { allowWheel },
