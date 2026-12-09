@@ -12,7 +12,6 @@
     <!-- SMS search is opt-in and still requires a runtime grant. -->
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Optional secure-setting actions use an explicit user grant through ADB/Shizuku. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
@@ -255,10 +254,6 @@
             android:exported="true"
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-        <receiver
-            android:name=".utils.TempDndNotificationReceiver"
-            android:enabled="true"
-            android:exported="false" />
         <receiver
             android:name=".gesture.PauseGestureNotificationReceiver"
             android:enabled="true"

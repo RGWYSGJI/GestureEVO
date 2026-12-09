@@ -368,7 +368,6 @@
     <string name="search_content_mode_text">Text search</string>
     <string name="search_content_mode_image">Image search</string>
 
-
     <string name="setting_gesture">Settings</string>
     <string name="settings_title">Settings</string>
     <string name="settings_gesture_title">Gestures</string>
@@ -797,9 +796,6 @@
     <string name="gesture_add_action_link_hint">Enter link</string>
     <string name="gesture_add_action_shell_title">Enter shell command</string>
     <string name="gesture_add_action_shell_hint">Enter shell command</string>
-    <string name="gesture_add_action_temp_dnd_minutes_title">Temporary DND</string>
-    <string name="gesture_add_action_temp_dnd_minutes_hint">Enter duration in minutes</string>
-    <string name="gesture_add_action_temp_dnd_minutes_invalid">Please enter a value greater than 0</string>
     <string name="gesture_add_action_shortcut_create_failed">Unable to create a shortcut for this app</string>
     <string name="data_backup_confirm_title">Confirm backup</string>
     <string name="data_backup_confirm_message">Choose a location to save the backup.\n\nThe backup will include:\n- All settings data\n- All saved icons\n\nThe backup file will be named with a timestamp.</string>
@@ -982,7 +978,6 @@
     <string name="gesture_action_clipboard_action">Clipboard actions (Pin, search, etc.)</string>
     <string name="gesture_action_search">Search</string>
     <string name="gesture_action_pin_pool">Pin pool</string>
-    <string name="gesture_action_temp_dnd">Temporary DND</string>
     <string name="gesture_action_pause_gesture">Pause gestures</string>
     <string name="gesture_add_action_pause_seconds_title">Pause gestures</string>
     <string name="gesture_add_action_pause_seconds_hint">Enter duration in seconds</string>
@@ -992,25 +987,7 @@
     <string name="pause_gesture_scope_all">All trigger areas</string>
     <string name="pause_gesture_scope_description">Current trigger area pauses the area used for this gesture, or the area that opened the wheel. Its mirrored area is included.</string>
     <string name="pause_gesture_action_summary">%1$s · %2$s s</string>
-    <string name="temp_dnd_policy_access_required">Please grant Do Not Disturb access first</string>
-    <plurals name="temp_dnd_enabled_minutes">
-        <item quantity="one">Do Not Disturb enabled for %1$d minute</item>
-        <item quantity="other">Do Not Disturb enabled for %1$d minutes</item>
-    </plurals>
-    <string name="temp_dnd_permission_notice_title">DND permission required</string>
-    <string name="temp_dnd_permission_notice_message">Temporary DND requires Do Not Disturb policy access, and notification permission is recommended for countdown notifications. You should grant both now.</string>
-    <string name="temp_dnd_permission_notice_authorize">Grant now</string>
-    <string name="temp_dnd_permission_notice_later">Configure later</string>
-    <string name="temp_dnd_notification_channel_name">Temporary DND countdown</string>
-    <string name="temp_dnd_notification_channel_desc">Shows the remaining time for temporary DND</string>
-    <string name="temp_dnd_notification_title">Temporary DND is active</string>
-    <plurals name="temp_dnd_notification_text">
-        <item quantity="one">Total duration: %1$d minute</item>
-        <item quantity="other">Total duration: %1$d minutes</item>
-    </plurals>
-    <string name="temp_dnd_notification_redefine_action">Redefine time</string>
-    <string name="temp_dnd_notification_redefine_hint">Enter minutes</string>
-    <string name="temp_dnd_notification_stop_action">Turn off now</string>
+
     <string name="pause_gesture_notification_channel_name">Paused gesture countdown</string>
     <string name="pause_gesture_notification_channel_desc">Shows the remaining time a trigger stays paused</string>
     <string name="pause_gesture_notification_title">Trigger is paused</string>
@@ -1270,7 +1247,6 @@
     <string name="action_config_copied">Settings copied</string>
     <string name="action_undo">Undo</string>
     <string name="action_configure">Configure action parameters</string>
-    <string name="action_minutes_summary">%1$s min</string>
     <string name="action_seconds_summary">%1$s sec</string>
     <string name="action_placeholder_single">Add a transparent placeholder</string>
     <string name="app_select_title">Select app</string>

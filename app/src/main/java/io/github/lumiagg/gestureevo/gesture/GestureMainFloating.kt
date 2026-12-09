@@ -596,11 +596,6 @@ internal class GestureMainFloating(
                 queryParams = listOf(
                     "accAction" to AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS.toString()
                 )
-            ),
-            buildBuiltInActionItem(
-                name = context.getString(R.string.gesture_action_temp_dnd),
-                actionType = GestureActionType.TEMP_DND,
-                queryParams = listOf("minutes" to "15")
             )
         )
     }

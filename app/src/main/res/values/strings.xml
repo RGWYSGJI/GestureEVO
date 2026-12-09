@@ -398,7 +398,6 @@
     <string name="search_content_mode_text">文字搜索</string>
     <string name="search_content_mode_image">图片搜索</string>
 
-
     <string name="setting_gesture">设置</string>
     <string name="settings_title">设置</string>
     <string name="settings_gesture_title">手势</string>
@@ -889,9 +888,6 @@
     <string name="gesture_add_action_link_hint">请输入链接</string>
     <string name="gesture_add_action_shell_title">请输入Shell</string>
     <string name="gesture_add_action_shell_hint">请输入Shell</string>
-    <string name="gesture_add_action_temp_dnd_minutes_title">临时免打扰</string>
-    <string name="gesture_add_action_temp_dnd_minutes_hint">请输入持续分钟数</string>
-    <string name="gesture_add_action_temp_dnd_minutes_invalid">请输入大于0的分钟数</string>
     <string name="gesture_add_action_shortcut_create_failed">无法创建该应用的快捷方式</string>
     <string name="data_backup_confirm_title">确认备份</string>
     <string name="data_backup_confirm_message">请选择备份文件保存位置。\n\n备份文件将包含：\n- 所有设置数据\n- 所有保存的图标\n\n备份文件将以时间戳命名。</string>
@@ -1076,7 +1072,6 @@
     <string name="gesture_action_clipboard_action">剪切板功能（Pin，搜索等）</string>
     <string name="gesture_action_search">搜索</string>
     <string name="gesture_action_pin_pool">Pin池</string>
-    <string name="gesture_action_temp_dnd">临时免打扰</string>
     <string name="gesture_action_pause_gesture">临时禁用手势</string>
     <string name="gesture_add_action_pause_seconds_title">临时禁用手势</string>
     <string name="gesture_add_action_pause_seconds_hint">请输入禁用秒数</string>
@@ -1086,25 +1081,7 @@
     <string name="pause_gesture_scope_all">全部触发区</string>
     <string name="pause_gesture_scope_description">当前触发区：仅禁用本次手势所在的触发区；从轮盘调用时，禁用唤出该轮盘的触发区。包含该触发区的镜像区域。</string>
     <string name="pause_gesture_action_summary">%1$s · %2$s 秒</string>
-    <string name="temp_dnd_policy_access_required">请先授权“免打扰权限”</string>
-    <plurals name="temp_dnd_enabled_minutes">
-        <item quantity="one">已开启免打扰 %1$d 分钟</item>
-        <item quantity="other">已开启免打扰 %1$d 分钟</item>
-    </plurals>
-    <string name="temp_dnd_permission_notice_title">需要免打扰管理权限</string>
-    <string name="temp_dnd_permission_notice_message">临时免打扰功能需要“免打扰管理权限”，并建议授予“通知权限”用于显示倒计时通知。建议现在完成授权。</string>
-    <string name="temp_dnd_permission_notice_authorize">去授权</string>
-    <string name="temp_dnd_permission_notice_later">稍后配置</string>
-    <string name="temp_dnd_notification_channel_name">临时免打扰倒计时</string>
-    <string name="temp_dnd_notification_channel_desc">显示临时免打扰的剩余时间</string>
-    <string name="temp_dnd_notification_title">临时免打扰进行中</string>
-    <plurals name="temp_dnd_notification_text">
-        <item quantity="one">本次总时长 %1$d 分钟</item>
-        <item quantity="other">本次总时长 %1$d 分钟</item>
-    </plurals>
-    <string name="temp_dnd_notification_redefine_action">重设时间</string>
-    <string name="temp_dnd_notification_redefine_hint">输入分钟数</string>
-    <string name="temp_dnd_notification_stop_action">立即关闭</string>
+
     <string name="pause_gesture_notification_channel_name">临时禁用手势倒计时</string>
     <string name="pause_gesture_notification_channel_desc">显示触发器临时禁用的剩余时间</string>
     <string name="pause_gesture_notification_title">触发器已临时禁用</string>
@@ -1271,7 +1248,6 @@
     <string name="action_config_copied">已复制配置</string>
     <string name="action_undo">撤销</string>
     <string name="action_configure">配置动作参数</string>
-    <string name="action_minutes_summary">%1$s 分钟</string>
     <string name="action_seconds_summary">%1$s 秒</string>
     <string name="action_placeholder_single">添加透明占位</string>
     <string name="app_select_title">选择应用</string>
