@@ -42,7 +42,7 @@ class ActionCatalogTest {
     @Test fun parameterizedChoicesRequireConfirmationBeforeCommitting() {
         val choices = actionCategories(36).flatMap { it.second }
         for (type in listOf(GestureActionType.OPEN_APP, GestureActionType.OPEN_ACTIVITY,
-            GestureActionType.OTHER_SHORTCUT, GestureActionType.OPEN_SHELL, GestureActionType.TEMP_DND,
+            GestureActionType.OTHER_SHORTCUT, GestureActionType.OPEN_SHELL,
             GestureActionType.PAUSE_GESTURE, GestureActionType.OTHER_LINK)) {
             assertNull(choices.single { it.type == type }.parameters)
         }

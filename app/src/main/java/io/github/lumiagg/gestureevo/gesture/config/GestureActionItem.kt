@@ -151,7 +151,7 @@ class GestureActionItem {
 
 enum class GestureActionType {
     SHOW_ACTION_VIEW, SCREEN_CONTENT, SCREEN_CONTENT_FULLSCREEN, SCREEN_SEARCH, SEARCH, PIN_POOL, POINTER, TOUCHPAD, OPEN_APP, OTHER_SHORTCUT, OTHER_LINK, CLIPBOARD_ACTION, ACC_ACTION,
-    OPEN_ACTIVITY, OPEN_SHELL, TEMP_DND, QUICK_NOTE,
+    OPEN_ACTIVITY, OPEN_SHELL, QUICK_NOTE,
     PAUSE_GESTURE,
     NONE, SIDE_APP_INDEX,
     ;
@@ -174,7 +174,6 @@ enum class GestureActionType {
             CLIPBOARD_ACTION -> context.getString(R.string.gesture_action_clipboard_action)
             SEARCH -> context.getString(R.string.gesture_action_search)
             PIN_POOL -> context.getString(R.string.gesture_action_pin_pool)
-            TEMP_DND -> context.getString(R.string.gesture_action_temp_dnd)
             QUICK_NOTE -> context.getString(R.string.gesture_action_quick_note)
             PAUSE_GESTURE -> context.getString(R.string.gesture_action_pause_gesture)
             SIDE_APP_INDEX -> context.getString(R.string.gesture_action_side_app_index)
@@ -200,7 +199,6 @@ enum class GestureActionType {
             PIN_POOL,
             POINTER,
             TOUCHPAD,
-            TEMP_DND,
             QUICK_NOTE,
         )
 

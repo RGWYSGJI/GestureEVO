@@ -227,11 +227,6 @@ class ActionProxy(private val context: Context, linkString: String) {
                 producePinPoolEvent(PinPoolEvent(show = true, side = TriggerSide.take()))
             }
 
-            GestureActionType.TEMP_DND -> {
-                val minutes = link.getQueryParameter("minutes")?.toIntOrNull() ?: 15
-                TempDndManager.enableTempDnd(context, minutes)
-            }
-
             GestureActionType.SHOW_ACTION_VIEW -> showActionView(sourceTriggerTag)
             GestureActionType.PAUSE_GESTURE -> pauseGesture(sourceTriggerTag)
             GestureActionType.NONE -> {}

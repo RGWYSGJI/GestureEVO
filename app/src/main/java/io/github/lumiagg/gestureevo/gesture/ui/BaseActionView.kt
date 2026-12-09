@@ -471,7 +471,6 @@ fun gestureActionIcon(context: Context, view: RoundImageTextView, item: GestureA
                 GestureActionType.TOUCHPAD -> view.setImageWithBackplate(R.drawable.baseline_keyboard_24)
                 GestureActionType.SIDE_APP_INDEX -> view.setImageWithBackplate(R.drawable.ic_side_app_index_24)
                 GestureActionType.PIN_POOL -> view.setImageWithBackplate(R.drawable.pinboard_24px)
-                GestureActionType.TEMP_DND -> view.setImageWithBackplate(R.drawable.do_not_disturb_on_24px)
                 GestureActionType.PAUSE_GESTURE -> view.setImageWithBackplate(R.drawable.baseline_gesture_24)
                 else -> {}
             }

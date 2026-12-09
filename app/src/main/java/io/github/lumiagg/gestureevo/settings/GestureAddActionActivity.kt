@@ -57,7 +57,6 @@ import io.github.lumiagg.gestureevo.utils.GestureActionLink
 import io.github.lumiagg.gestureevo.utils.MAX_ACTION_DELAY_MS
 import io.github.lumiagg.gestureevo.utils.MultiUserAPP
 import io.github.lumiagg.gestureevo.utils.NotificationPermissionUtils
-import io.github.lumiagg.gestureevo.utils.TempDndPermissionRequester
 import io.github.lumiagg.gestureevo.utils.app.syncAppCatalog
 import io.github.lumiagg.gestureevo.utils.icon.IconFileUtils
 import io.github.lumiagg.gestureevo.utils.icon.IconHelper
@@ -86,13 +85,11 @@ class GestureAddActionActivity : AppCompatActivity() {
     private var lastSelectedConfigBinding: ActivityGestureAddActionConfigBinding? = null
     private var selectTriggerActionMode = false
     private var expectItemTag: String? = null
-    private lateinit var tempDndPermissionRequester: TempDndPermissionRequester
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityGestureAddActionBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        tempDndPermissionRequester = TempDndPermissionRequester(this)
         initView()
         initData(savedInstanceState)
         savedInstanceState?.getString(STATE_SHORTCUT_LINK)?.let {
@@ -382,7 +379,6 @@ class GestureAddActionActivity : AppCompatActivity() {
                 "5" to R.string.acc_action_select_quick_settings, "6" to R.string.acc_action_select_power_dialog,
                 "8" to R.string.acc_action_select_lock_screen, "9" to R.string.acc_action_select_screenshot
             )[params["accAction"]]?.let(::getString)
-            GestureActionType.TEMP_DND -> params["minutes"]?.let { getString(R.string.action_minutes_summary, it) }
             GestureActionType.PAUSE_GESTURE -> getString(
                 R.string.pause_gesture_action_summary,
                 getString(if (params["scope"] == "all") R.string.pause_gesture_scope_all else R.string.pause_gesture_scope_current),
@@ -700,10 +696,6 @@ class GestureAddActionActivity : AppCompatActivity() {
                 )
             }
 
-            GestureActionType.TEMP_DND -> {
-                selectTempDndAction(configBinding, actionLink, oldQueryList)
-            }
-
             GestureActionType.PAUSE_GESTURE -> {
                 showPauseGestureSecondsInput(configBinding, actionLink, oldQueryList)
             }
@@ -747,39 +739,6 @@ class GestureAddActionActivity : AppCompatActivity() {
             else -> {
                 commitAction(configBinding, actionLink)
             }
-        }
-    }
-
-    private fun selectTempDndAction(
-        configBinding: ActivityGestureAddActionConfigBinding,
-        actionLink: GestureActionLink,
-        oldQueryList: ArrayList<Pair<String, String>>
-    ) {
-        val showMinutesInput = {
-            showEditTextBottomSheet(
-                activity = this,
-                coroutineScope = lifecycleScope,
-                title = getString(R.string.gesture_add_action_temp_dnd_minutes_title),
-                hint = getString(R.string.gesture_add_action_temp_dnd_minutes_hint),
-                defaultText = oldQueryList.find { it.first == "minutes" }?.second ?: "15",
-                onConfirm = { inputText ->
-                    val minutes = inputText.trim().toIntOrNull()
-                    if (minutes == null || minutes <= 0) {
-                        Toast.makeText(
-                            this,
-                            getString(R.string.gesture_add_action_temp_dnd_minutes_invalid),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    } else {
-                        actionLink.addParams("minutes", minutes.toString())
-                        commitAction(configBinding, actionLink)
-                    }
-                }
-            )
-        }
-
-        tempDndPermissionRequester.ensurePermissionWithPrompt {
-            showMinutesInput()
         }
     }
 
@@ -1042,7 +1001,7 @@ class GestureAddActionActivity : AppCompatActivity() {
         private val CONFIGURABLE_ACTIONS = setOf(
             GestureActionType.OPEN_APP, GestureActionType.OPEN_ACTIVITY,
             GestureActionType.OTHER_SHORTCUT, GestureActionType.OTHER_LINK, GestureActionType.OPEN_SHELL,
-            GestureActionType.CLIPBOARD_ACTION, GestureActionType.TEMP_DND, GestureActionType.PAUSE_GESTURE,
+            GestureActionType.CLIPBOARD_ACTION, GestureActionType.PAUSE_GESTURE,
             GestureActionType.SHOW_ACTION_VIEW, GestureActionType.ACC_ACTION
         )
         private const val STATE_SHORTCUT_LINK = "pending_shortcut_link"

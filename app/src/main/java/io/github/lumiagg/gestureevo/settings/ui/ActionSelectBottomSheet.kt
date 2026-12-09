@@ -191,7 +191,7 @@ internal fun actionCategories(
         ),
         R.string.action_select_category_other to listOfNotNull(
             ActionChoice(GestureActionType.OTHER_LINK), ActionChoice(GestureActionType.OPEN_SHELL),
-            ActionChoice(GestureActionType.CLIPBOARD_ACTION), ActionChoice(GestureActionType.TEMP_DND),
+            ActionChoice(GestureActionType.CLIPBOARD_ACTION),
             simple(GestureActionType.NONE).takeIf { allowNone }
         ),
         R.string.action_select_category_system to system
