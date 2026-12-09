@@ -1092,7 +1092,6 @@
     <string name="gesture_action_screen_content_fullscreen">屏幕内容（全屏图文）</string>
     <string name="gesture_action_screen_search">屏幕搜索</string>
     <string name="gesture_action_open_other_link">打开外部链接</string>
-    <string name="gesture_action_freeze_app">冻结应用</string>
     <string name="gesture_action_other_shortcut">其他应用的快捷方式</string>
     <string name="gesture_action_freeform_foreground">小窗前台应用</string>
     <string name="gesture_action_pointer">指针</string>

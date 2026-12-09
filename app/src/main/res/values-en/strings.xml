@@ -998,7 +998,6 @@
     <string name="gesture_action_screen_content_fullscreen">Screen content (fullscreen image text)</string>
     <string name="gesture_action_screen_search">Screen search</string>
     <string name="gesture_action_open_other_link">Open external link</string>
-    <string name="gesture_action_freeze_app">Freeze app</string>
     <string name="gesture_action_other_shortcut">Other app shortcuts</string>
     <string name="gesture_action_freeform_foreground">Foreground freeform app</string>
     <string name="gesture_action_pointer">Pointer</string>
