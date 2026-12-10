@@ -24,9 +24,9 @@ import java.util.TimeZone
 
 /**
  * Transparent host for the same Material date/time pickers used by the Pin pool.
- * On confirmation the floating content is added to the Pin pool (when it is not
- * there yet) and the reminder is attached to that row, so the scheduled item
- * stays visible, cancelable and marked with the reminder border.
+ * On confirmation the floating content is added to the Pin pool (or moved into
+ * the general category when it already exists) and the reminder is attached
+ * to that row, so the scheduled item stays visible, cancelable and marked.
  */
 class FloatingReminderActivity : AppCompatActivity() {
     private var reminderScheduled = false
@@ -96,8 +96,8 @@ class FloatingReminderActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val item = withContext(Dispatchers.IO) {
                 when {
-                    !text.isNullOrEmpty() -> findOrAddTextPin(appContext, text)
-                    imagePath != null -> findOrAddImagePin(appContext, imagePath)
+                    !text.isNullOrEmpty() -> findOrMoveTextPin(appContext, text)
+                    imagePath != null -> findOrMoveImagePin(appContext, imagePath)
                     else -> null
                 }
             }
@@ -116,25 +116,32 @@ class FloatingReminderActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun findOrAddTextPin(context: Context, text: String): PinPoolItem? {
-        val existing = PinPoolStore.loadPins(context).firstOrNull { item ->
-            item.type == PinType.TEXT &&
-                item.resolvedCategory() == PinPoolCategory.GENERAL &&
-                item.text == text
+    private suspend fun findOrMoveTextPin(context: Context, text: String): PinPoolItem? {
+        val candidates = PinPoolStore.loadPins(context)
+            .filter { it.type == PinType.TEXT && it.text == text }
+        val existing = candidates.firstOrNull { it.resolvedCategory() == PinPoolCategory.GENERAL }
+            ?: candidates.firstOrNull()
+            ?: return PinPoolStore.addTextPin(context, text, PinPoolCategory.GENERAL)
+        if (existing.resolvedCategory() != PinPoolCategory.GENERAL) {
+            PinPoolStore.updateCategory(context, existing, PinPoolCategory.GENERAL)
         }
-        return existing ?: PinPoolStore.addTextPin(context, text, PinPoolCategory.GENERAL)
+        return existing
     }
 
-    private suspend fun findOrAddImagePin(context: Context, path: String): PinPoolItem? {
+    private suspend fun findOrMoveImagePin(context: Context, path: String): PinPoolItem? {
         val file = File(path)
         if (!file.exists()) return null
         val hash = md5(file)
-        val existing = PinPoolStore.loadPins(context).firstOrNull { item ->
-            item.type == PinType.IMAGE &&
-                item.resolvedCategory() == PinPoolCategory.GENERAL &&
-                item.contentHash == hash
+        val candidates = PinPoolStore.loadPins(context)
+            .filter { it.type == PinType.IMAGE && it.contentHash == hash }
+        val existing = candidates.firstOrNull { it.resolvedCategory() == PinPoolCategory.GENERAL }
+            ?: candidates.firstOrNull()
+        if (existing != null) {
+            if (existing.resolvedCategory() != PinPoolCategory.GENERAL) {
+                PinPoolStore.updateCategory(context, existing, PinPoolCategory.GENERAL)
+            }
+            return existing
         }
-        if (existing != null) return existing
         val bitmap = BitmapFactory.decodeFile(path) ?: return null
         return try {
             PinPoolStore.addImagePin(context, bitmap, PinPoolCategory.GENERAL, hash)

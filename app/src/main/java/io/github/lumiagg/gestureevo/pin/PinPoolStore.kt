@@ -166,6 +166,17 @@ object PinPoolStore {
         loadCurrentPins(context)
     }
 
+    suspend fun updateCategory(
+        context: Context,
+        target: PinPoolItem,
+        category: String
+    ) = withContext(Dispatchers.IO) {
+        ensureMigrated(context)
+        val dao = getPinPoolDao()
+        val existing = dao.findById(target.id) ?: return@withContext
+        dao.update(existing.copy(category = category))
+    }
+
     suspend fun deletePin(context: Context, target: PinPoolItem): MutableList<PinPoolItem> =
         withContext(Dispatchers.IO) {
             ensureMigrated(context)
