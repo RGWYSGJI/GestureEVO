@@ -271,6 +271,9 @@ object PinPoolStore {
         )
     }
 
+    /** Fingerprint of the decoded pixels, used to dedupe pool images. */
+    fun contentHashFor(bitmap: Bitmap): String = bitmapFingerprint(bitmap)
+
     private fun bitmapFingerprint(bitmap: Bitmap): String {
         return runCatching {
             val width = 48

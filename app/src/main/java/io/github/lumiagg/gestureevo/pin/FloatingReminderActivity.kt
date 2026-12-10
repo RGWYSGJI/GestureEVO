@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -12,11 +13,11 @@ import com.google.android.material.timepicker.TimeFormat
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.utils.NotificationPermissionUtils
 import io.github.lumiagg.gestureevo.utils.ToastHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.security.MessageDigest
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -72,7 +73,6 @@ class FloatingReminderActivity : AppCompatActivity() {
                 reshow = true
                 return@addOnPositiveButtonClickListener
             }
-            reminderScheduled = true
             scheduleAsPinItem(triggerAt)
         }
         picker.addOnDismissListener {
@@ -94,25 +94,38 @@ class FloatingReminderActivity : AppCompatActivity() {
         val imagePath = intent.getStringExtra(EXTRA_IMAGE_PATH)
         val appContext = applicationContext
         lifecycleScope.launch {
-            val item = withContext(Dispatchers.IO) {
-                when {
-                    !text.isNullOrEmpty() -> findOrMoveTextPin(appContext, text)
-                    imagePath != null -> findOrMoveImagePin(appContext, imagePath)
-                    else -> null
+            try {
+                val item = withContext(Dispatchers.IO) {
+                    when {
+                        !text.isNullOrEmpty() -> findOrMoveTextPin(appContext, text)
+                        imagePath != null -> findOrMoveImagePin(appContext, imagePath)
+                        else -> null
+                    }
+                }
+                if (item != null) {
+                    PinPoolStore.updateReminderAt(appContext, item, triggerAt)
+                    PinPoolReminderManager.schedule(appContext, item, triggerAt)
+                    imagePath?.let { path -> runCatching { File(path).delete() } }
+                } else {
+                    PinPoolReminderManager.scheduleFloating(appContext, text, imagePath, triggerAt)
+                }
+                reminderScheduled = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to store the floating reminder in the pin pool", e)
+                runCatching {
+                    PinPoolReminderManager.scheduleFloating(appContext, text, imagePath, triggerAt)
+                }.also { reminderScheduled = it.isSuccess }
+            } finally {
+                if (!isFinishing && !isDestroyed) {
+                    ToastHelper.showInUIThread(
+                        this@FloatingReminderActivity,
+                        getString(R.string.pin_pool_reminder_scheduled, formatReminderTime(triggerAt))
+                    )
+                    finish()
                 }
             }
-            if (item != null) {
-                PinPoolStore.updateReminderAt(appContext, item, triggerAt)
-                PinPoolReminderManager.schedule(appContext, item, triggerAt)
-                imagePath?.let { runCatching { File(it).delete() } }
-            } else {
-                PinPoolReminderManager.scheduleFloating(appContext, text, imagePath, triggerAt)
-            }
-            ToastHelper.showInUIThread(
-                this@FloatingReminderActivity,
-                getString(R.string.pin_pool_reminder_scheduled, formatReminderTime(triggerAt))
-            )
-            finish()
         }
     }
 
@@ -131,37 +144,26 @@ class FloatingReminderActivity : AppCompatActivity() {
     private suspend fun findOrMoveImagePin(context: Context, path: String): PinPoolItem? {
         val file = File(path)
         if (!file.exists()) return null
-        val hash = md5(file)
-        val candidates = PinPoolStore.loadPins(context)
-            .filter { it.type == PinType.IMAGE && it.contentHash == hash }
-        val existing = candidates.firstOrNull { it.resolvedCategory() == PinPoolCategory.GENERAL }
-            ?: candidates.firstOrNull()
-        if (existing != null) {
-            if (existing.resolvedCategory() != PinPoolCategory.GENERAL) {
-                PinPoolStore.updateCategory(context, existing, PinPoolCategory.GENERAL)
-            }
-            return existing
-        }
         val bitmap = BitmapFactory.decodeFile(path) ?: return null
         return try {
-            PinPoolStore.addImagePin(context, bitmap, PinPoolCategory.GENERAL, hash)
+            val hash = PinPoolStore.contentHashFor(bitmap)
+            val candidates = PinPoolStore.loadPins(context)
+                .filter { it.type == PinType.IMAGE && hash.isNotEmpty() && it.contentHash == hash }
+            val existing = candidates.firstOrNull { it.resolvedCategory() == PinPoolCategory.GENERAL }
+                ?: candidates.firstOrNull()
+            if (existing != null) {
+                if (existing.resolvedCategory() != PinPoolCategory.GENERAL) {
+                    PinPoolStore.updateCategory(context, existing, PinPoolCategory.GENERAL)
+                }
+                existing
+            } else {
+                PinPoolStore.addImagePin(context, bitmap, PinPoolCategory.GENERAL, hash)
+            }
         } finally {
             bitmap.recycle()
         }
     }
 
-    private fun md5(file: File): String {
-        val digest = MessageDigest.getInstance("MD5")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            while (true) {
-                val read = input.read(buffer)
-                if (read <= 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
 
     private fun buildReminderTime(selectedDate: Long, hour: Int, minute: Int): Long {
         val utcCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
@@ -195,6 +197,7 @@ class FloatingReminderActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val TAG = "FloatingReminder"
         private const val EXTRA_TEXT = "floating_reminder_text"
         private const val EXTRA_IMAGE_PATH = "floating_reminder_image_path"
 
