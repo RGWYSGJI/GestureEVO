@@ -2,14 +2,21 @@ package io.github.lumiagg.gestureevo.pin
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import io.github.lumiagg.gestureevo.R
 import io.github.lumiagg.gestureevo.utils.NotificationPermissionUtils
 import io.github.lumiagg.gestureevo.utils.ToastHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.security.MessageDigest
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -17,7 +24,9 @@ import java.util.TimeZone
 
 /**
  * Transparent host for the same Material date/time pickers used by the Pin pool.
- * It schedules a reminder for a floating text or image pin without adding a Pin row.
+ * On confirmation the floating content is added to the Pin pool (when it is not
+ * there yet) and the reminder is attached to that row, so the scheduled item
+ * stays visible, cancelable and marked with the reminder border.
  */
 class FloatingReminderActivity : AppCompatActivity() {
     private var reminderScheduled = false
@@ -64,17 +73,7 @@ class FloatingReminderActivity : AppCompatActivity() {
                 return@addOnPositiveButtonClickListener
             }
             reminderScheduled = true
-            PinPoolReminderManager.scheduleFloating(
-                applicationContext,
-                intent.getStringExtra(EXTRA_TEXT),
-                intent.getStringExtra(EXTRA_IMAGE_PATH),
-                triggerAt
-            )
-            ToastHelper.showInUIThread(
-                this,
-                getString(R.string.pin_pool_reminder_scheduled, formatReminderTime(triggerAt))
-            )
-            finish()
+            scheduleAsPinItem(triggerAt)
         }
         picker.addOnDismissListener {
             if (reshow && !isFinishing) {
@@ -84,6 +83,77 @@ class FloatingReminderActivity : AppCompatActivity() {
         picker.addOnCancelListener { finish() }
         picker.addOnNegativeButtonClickListener { finish() }
         picker.show(supportFragmentManager, "floating_reminder_time")
+    }
+
+    /**
+     * Adds the floating content to the pin pool and schedules the reminder on that row.
+     * Falls back to the notification-only reminder when the content cannot be stored.
+     */
+    private fun scheduleAsPinItem(triggerAt: Long) {
+        val text = intent.getStringExtra(EXTRA_TEXT)?.trim()
+        val imagePath = intent.getStringExtra(EXTRA_IMAGE_PATH)
+        val appContext = applicationContext
+        lifecycleScope.launch {
+            val item = withContext(Dispatchers.IO) {
+                when {
+                    !text.isNullOrEmpty() -> findOrAddTextPin(appContext, text)
+                    imagePath != null -> findOrAddImagePin(appContext, imagePath)
+                    else -> null
+                }
+            }
+            if (item != null) {
+                PinPoolStore.updateReminderAt(appContext, item, triggerAt)
+                PinPoolReminderManager.schedule(appContext, item, triggerAt)
+                imagePath?.let { runCatching { File(it).delete() } }
+            } else {
+                PinPoolReminderManager.scheduleFloating(appContext, text, imagePath, triggerAt)
+            }
+            ToastHelper.showInUIThread(
+                this@FloatingReminderActivity,
+                getString(R.string.pin_pool_reminder_scheduled, formatReminderTime(triggerAt))
+            )
+            finish()
+        }
+    }
+
+    private suspend fun findOrAddTextPin(context: Context, text: String): PinPoolItem? {
+        val existing = PinPoolStore.loadPins(context).firstOrNull { item ->
+            item.type == PinType.TEXT &&
+                item.resolvedCategory() == PinPoolCategory.GENERAL &&
+                item.text == text
+        }
+        return existing ?: PinPoolStore.addTextPin(context, text, PinPoolCategory.GENERAL)
+    }
+
+    private suspend fun findOrAddImagePin(context: Context, path: String): PinPoolItem? {
+        val file = File(path)
+        if (!file.exists()) return null
+        val hash = md5(file)
+        val existing = PinPoolStore.loadPins(context).firstOrNull { item ->
+            item.type == PinType.IMAGE &&
+                item.resolvedCategory() == PinPoolCategory.GENERAL &&
+                item.contentHash == hash
+        }
+        if (existing != null) return existing
+        val bitmap = BitmapFactory.decodeFile(path) ?: return null
+        return try {
+            PinPoolStore.addImagePin(context, bitmap, PinPoolCategory.GENERAL, hash)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun md5(file: File): String {
+        val digest = MessageDigest.getInstance("MD5")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun buildReminderTime(selectedDate: Long, hour: Int, minute: Int): Long {
