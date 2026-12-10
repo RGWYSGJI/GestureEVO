@@ -225,9 +225,6 @@
     <string name="data_rebuild_index_description">将重建APP列表的索引数据，用于处理APP找不到或已经卸载的情况</string>
     <string name="data_rebuild_index_action">重建</string>
     <string name="data_rebuild_index_summary">重建应用索引并同步当前安装状态</string>
-    <string name="gesture_add_action_sync_up">向上同步</string>
-    <string name="gesture_add_action_sync_down">向下同步</string>
-    <string name="gesture_add_action_transparent_icon">透明图标</string>
     <string name="gesture_add_action_save">保存</string>
     <string name="gesture_add_action_config_short_press">短按</string>
     <string name="gesture_add_action_config_select_event">选择要触发的事件</string>
@@ -235,7 +232,6 @@
     <string name="gesture_add_action_config_new_window">新窗口</string>
     <string name="gesture_add_action_config_dual_open">双开应用</string>
     <string name="gesture_add_action_config_timeout_execute">超时后直接执行</string>
-    <string name="gesture_add_action_config_link_hint">link</string>
     <string name="icon_select_title">选择图标来源</string>
     <string name="icon_select_gallery">从图库选择</string>
     <string name="icon_editor_title">编辑图标</string>
@@ -384,14 +380,12 @@
     <string name="search_content_mode_text">文字搜索</string>
     <string name="search_content_mode_image">图片搜索</string>
 
-    <string name="setting_gesture">设置</string>
     <string name="settings_title">设置</string>
     <string name="settings_gesture_title">手势</string>
     <string name="settings_features_title">功能</string>
     <string name="settings_about_title">关于</string>
     <string name="settings_accessibility_running">服务正在运行</string>
     <string name="settings_accessibility_off">请确保无障碍服务是打开的!</string>
-    <string name="accessibility_service_off_tips">本应用需要先开启无障碍服务才能使用</string>
     <string name="service_des">手势服务</string>
 
     <string name="pin_pool_action_pin">置顶</string>
@@ -500,8 +494,6 @@
     <string name="inspire_settings_custom_link">自定义链接</string>
     <string name="inspire_settings_image_app_title">图片应用选择</string>
     <string name="inspire_settings_default_share_image_app_title">默认图片分享应用</string>
-    <string name="inspire_settings_default_link_open_title">默认链接打开方式</string>
-    <string name="inspire_settings_default_link_open_desc">为指定网站设置固定打开应用</string>
     <string name="pointer_top_edge_panels_title">顶部松手打开系统面板</string>
     <string name="pointer_top_edge_panels_summary">将指针移到屏幕顶部再松手，左侧打开通知中心，右侧打开控制中心。</string>
     <string name="link_radar_open_link">松手打开链接</string>
@@ -553,7 +545,6 @@
     <string name="inspire_settings_pin_pool_auto_copy_clipboard_title">自动写入剪贴板</string>
     <string name="inspire_settings_pin_pool_auto_copy_clipboard_desc">上述图片在保存时同时写入系统剪贴板，会覆盖剪贴板中的现有内容</string>
     <string name="pin_pool_search_action">搜索</string>
-    <string name="pin_pool_search">搜索 Pin</string>
     <string name="pin_pool_search_hint">搜索 Pin</string>
     <string name="pin_pool_search_clear">清除搜索</string>
     <string name="pin_pool_search_empty">没有匹配的 Pin</string>
@@ -800,10 +791,6 @@
     <string name="search_engine_direct_link_hint">使用 %s 作为搜索关键词占位符</string>
     <string name="search_engine_extern_jump_title">请输入外部跳转链接</string>
     <string name="search_engine_extern_jump_hint">请输入外部跳转链接</string>
-    <string name="search_engine_text_icon_title">请输入名称</string>
-    <string name="search_engine_text_icon_hint">请输入名称</string>
-    <string name="search_engine_icon_uri_failed">Uri处理失败</string>
-    <string name="search_engine_icon_image_failed">图片处理失败: %1$s</string>
     <string name="search_engine_name_required">请输入搜索引擎名称</string>
     <string name="search_engine_config_incomplete">请完成必要的配置</string>
     <string name="search_engine_image_required">当前没有可分享的图片</string>
@@ -861,9 +848,6 @@
     <string name="background_dialog_ok">确定</string>
     <string name="gesture_add_action_long_press">长按</string>
     <string name="gesture_add_action_touch_execute">触摸后直接执行</string>
-    <string name="gesture_add_action_uri_failed">Uri处理失败</string>
-    <string name="gesture_add_action_image_failed">图片处理失败: %1$s</string>
-    <string name="gesture_add_action_uri_missing">Uri获取失败</string>
     <string name="gesture_add_action_text_icon_title">请输入名称</string>
     <string name="gesture_add_action_text_icon_hint">请输入名称</string>
     <string name="gesture_add_action_link_title">请输入链接</string>
@@ -1184,10 +1168,8 @@
     <string name="action_placeholder_add">添加 5 个透明占位</string>
     <string name="action_placeholder_save">保存为透明占位</string>
     <string name="action_link_invalid">请输入有效的 GestureEVO 动作链接</string>
-    <string name="action_config_copied">已复制配置</string>
     <string name="action_undo">撤销</string>
     <string name="action_configure">配置动作参数</string>
-    <string name="action_seconds_summary">%1$s 秒</string>
     <string name="action_placeholder_single">添加透明占位</string>
     <string name="app_select_title">选择应用</string>
     <string name="app_select_blacklist_title">应用黑名单</string>

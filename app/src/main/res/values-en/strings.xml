@@ -205,9 +205,6 @@
     <string name="data_rebuild_index_description">Will rebuild the index data for the APP list to handle cases where APPs are not found or have been uninstalled</string>
     <string name="data_rebuild_index_action">Rebuild</string>
     <string name="data_rebuild_index_summary">Rebuild the app index and resync the current install state</string>
-    <string name="gesture_add_action_sync_up">Sync Up</string>
-    <string name="gesture_add_action_sync_down">Sync Down</string>
-    <string name="gesture_add_action_transparent_icon">Transparent Icon</string>
     <string name="gesture_add_action_save">Save</string>
     <string name="gesture_add_action_config_short_press">Short Press</string>
     <string name="gesture_add_action_config_select_event">Select Event to Trigger</string>
@@ -215,7 +212,6 @@
     <string name="gesture_add_action_config_new_window">New Window</string>
     <string name="gesture_add_action_config_dual_open">Dual App</string>
     <string name="gesture_add_action_config_timeout_execute">Execute Directly After Timeout</string>
-    <string name="gesture_add_action_config_link_hint">link</string>
     <string name="icon_select_title">Select Icon Source</string>
     <string name="icon_select_gallery">Select from Gallery</string>
     <string name="icon_editor_title">Edit icon</string>
@@ -354,14 +350,12 @@
     <string name="search_content_mode_text">Text search</string>
     <string name="search_content_mode_image">Image search</string>
 
-    <string name="setting_gesture">Settings</string>
     <string name="settings_title">Settings</string>
     <string name="settings_gesture_title">Gestures</string>
     <string name="settings_features_title">Features</string>
     <string name="settings_about_title">About</string>
     <string name="settings_accessibility_running">Service is running</string>
     <string name="settings_accessibility_off">Please ensure accessibility service is turned on!</string>
-    <string name="accessibility_service_off_tips">This app needs to turn on accessibility service first to use</string>
     <string name="service_des">Gesture Service</string>
 
     <string name="pin_pool_action_pin">Pin</string>
@@ -450,8 +444,6 @@
     <string name="inspire_settings_use_evo_image_editor">Use EVO image editor</string>
     <string name="inspire_settings_custom_link">Custom Link</string>
     <string name="inspire_settings_image_app_title">Image App Selection</string>
-    <string name="inspire_settings_default_link_open_title">Default Link Opening Method</string>
-    <string name="inspire_settings_default_link_open_desc">Choose a preferred app for specific websites</string>
     <string name="pointer_top_edge_panels_title">Open system panels on release at top edge</string>
     <string name="pointer_top_edge_panels_summary">Move the pointer to the top of the screen and release. The left side opens notifications and the right side opens Quick Settings.</string>
     <string name="link_radar_open_link">Release to open link</string>
@@ -498,7 +490,6 @@
     <string name="inspire_settings_pin_pool_auto_copy_clipboard_title">Also write to clipboard</string>
     <string name="inspire_settings_pin_pool_auto_copy_clipboard_desc">Write these images to the system clipboard as they are saved. This replaces the current clipboard content</string>
     <string name="pin_pool_search_action">Search</string>
-    <string name="pin_pool_search">Search Pins</string>
     <string name="pin_pool_search_hint">Search Pins</string>
     <string name="pin_pool_search_clear">Clear search</string>
     <string name="pin_pool_search_empty">No matching Pins</string>
@@ -708,10 +699,6 @@
     <string name="search_engine_direct_link_hint">Use %s as the search keyword placeholder</string>
     <string name="search_engine_extern_jump_title">Enter external jump link</string>
     <string name="search_engine_extern_jump_hint">Enter external jump link</string>
-    <string name="search_engine_text_icon_title">Enter name</string>
-    <string name="search_engine_text_icon_hint">Enter name</string>
-    <string name="search_engine_icon_uri_failed">Failed to process URI</string>
-    <string name="search_engine_icon_image_failed">Image processing failed: %1$s</string>
     <string name="search_engine_name_required">Please enter a search engine name</string>
     <string name="search_engine_config_incomplete">Please complete required settings</string>
     <string name="search_engine_image_required">No image available to share</string>
@@ -769,9 +756,6 @@
     <string name="background_dialog_ok">OK</string>
     <string name="gesture_add_action_long_press">Long press</string>
     <string name="gesture_add_action_touch_execute">Execute immediately after touch</string>
-    <string name="gesture_add_action_uri_failed">Failed to process URI</string>
-    <string name="gesture_add_action_image_failed">Image processing failed: %1$s</string>
-    <string name="gesture_add_action_uri_missing">Failed to get URI</string>
     <string name="gesture_add_action_text_icon_title">Enter name</string>
     <string name="gesture_add_action_text_icon_hint">Enter name</string>
     <string name="gesture_add_action_link_title">Enter link</string>
@@ -1186,10 +1170,8 @@
     <string name="action_placeholder_add">Add 5 transparent placeholders</string>
     <string name="action_placeholder_save">Save as a transparent placeholder</string>
     <string name="action_link_invalid">Enter a valid GestureEVO action link</string>
-    <string name="action_config_copied">Settings copied</string>
     <string name="action_undo">Undo</string>
     <string name="action_configure">Configure action parameters</string>
-    <string name="action_seconds_summary">%1$s sec</string>
     <string name="action_placeholder_single">Add a transparent placeholder</string>
     <string name="app_select_title">Select app</string>
     <string name="app_select_blacklist_title">App blocklist</string>
