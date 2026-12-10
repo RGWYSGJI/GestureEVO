@@ -9,6 +9,7 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.activity.OnBackPressedCallback
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.lumiagg.gestureevo.R
@@ -113,6 +114,15 @@ fun showInspireEditBottomSheet(
     )
     dialog.setContentView(contentView)
     dialog.setOnCancelListener { onCancel?.invoke() }
+    // Route the system back gesture (including predictive back) through cancel() so the
+    // sheet leaves with the same window animation as the cancel button.
+    dialog.onBackPressedDispatcher.addCallback(
+        object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (dialog.isShowing) dialog.cancel()
+            }
+        }
+    )
 
     dialog.setOnShowListener { shownDialog ->
         val bottomSheet = (shownDialog as BottomSheetDialog)

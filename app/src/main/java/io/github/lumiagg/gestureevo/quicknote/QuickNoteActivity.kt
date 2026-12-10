@@ -3,6 +3,7 @@ package io.github.lumiagg.gestureevo.quicknote
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -41,6 +42,21 @@ class QuickNoteActivity : AppCompatActivity() {
             onConfirm = { input ->
                 saveToAutoSave(input.trim())
             },
+        )
+        // The sheet lives in its own window; keep a fallback so back also works when the
+        // gesture is delivered to the activity instead of the dialog.
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    val dialog = editDialog
+                    if (dialog != null && dialog.isShowing) {
+                        dialog.cancel()
+                    } else {
+                        finish()
+                    }
+                }
+            }
         )
     }
 
