@@ -121,6 +121,7 @@ class PinPoolFloating : AppCompatActivity() {
         }
     }
     private val imagePinPaddingPx by lazy { 4.dp2px.toInt() }
+    private val textPinHorizontalInsetPx by lazy { 1.dp2px.toInt() }
     private val pinnedStrokeWidthPx by lazy { 3.dp2px.toInt() }
     private val previewMaxWidthPx by lazy { 720.dp2px.toInt() }
     private val previewMaxHeightPx by lazy { 420.dp2px.toInt() }
@@ -252,16 +253,16 @@ class PinPoolFloating : AppCompatActivity() {
                 val hasImage = item.type == PinType.IMAGE
                 val isPinned = item.pinnedAt > 0L
                 val showCreatedDate = !isPinned && item.createdAt > 0L
-                // Uniform 4dp card inset for both card types: the timestamp, the text
-                // body and the image preview all start on the same edge. The body is
-                // hard-coded to zero padding so left/right stay flush with that inset.
+                // The card keeps a uniform 4dp inset; image previews stay flush with it
+                // while text bodies get one extra dp on both sides (5dp effective).
                 itemBinding.itemContentContainer.setPadding(
                     imagePinPaddingPx,
                     imagePinPaddingPx,
                     imagePinPaddingPx,
                     imagePinPaddingPx
                 )
-                itemBinding.previewText.setPadding(0, 0, 0, 0)
+                val textInset = if (hasImage) 0 else textPinHorizontalInsetPx
+                itemBinding.previewText.setPadding(textInset, 0, textInset, 0)
                 GlassEffectUtils.applyCardStyle(
                     card = itemCard,
                     color = pinnedCardColor(isPinned),
