@@ -33,7 +33,6 @@ import io.github.lumiagg.gestureevo.databinding.ActivityGestureAddActionConfigBi
 import io.github.lumiagg.gestureevo.databinding.BottomSheetAccActionSelectBinding
 import io.github.lumiagg.gestureevo.databinding.BottomSheetClipboardActionSelectBinding
 import io.github.lumiagg.gestureevo.databinding.BottomSheetIconSelectBinding
-import io.github.lumiagg.gestureevo.databinding.BottomSheetShortcutSourceSelectBinding
 import io.github.lumiagg.gestureevo.db.APPModel
 import io.github.lumiagg.gestureevo.diagnostics.AppLogger
 import io.github.lumiagg.gestureevo.diagnostics.LogLevel
@@ -52,12 +51,9 @@ import io.github.lumiagg.gestureevo.gesture.ui.gestureActionIcon
 import io.github.lumiagg.gestureevo.settings.ui.ActivityModel
 import io.github.lumiagg.gestureevo.settings.ui.DefaultSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.IntegerSliderBottomSheet
-import io.github.lumiagg.gestureevo.settings.ui.LocalUserShortcutSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectAPPCallBack
 import io.github.lumiagg.gestureevo.settings.ui.SelectActivityBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.SelectActivityCallBack
-import io.github.lumiagg.gestureevo.settings.ui.SelectShortcutCallback
-import io.github.lumiagg.gestureevo.settings.ui.ShortcutModel
 import io.github.lumiagg.gestureevo.settings.ui.ShortcutSelectAPPBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.showActionSelectBottomSheet
 import io.github.lumiagg.gestureevo.settings.ui.showEditTextBottomSheet
@@ -816,35 +812,12 @@ class GestureAddActionActivity : AppCompatActivity() {
     }
 
     private fun selectOtherShortcut(configBinding: ActivityGestureAddActionConfigBinding, actionLink: GestureActionLink) {
-        val bottomSheet = BottomSheetDialog(
-            this, R.style.ThemeOverlay_BottomSheetDialog_Scrollable
-        )
-        val bottomSheetView = BottomSheetShortcutSourceSelectBinding.inflate(layoutInflater).root
-
-        bottomSheetView.findViewById<View>(R.id.selectLocalShortcut)
-            .setOnClickListener {
-                bottomSheet.dismiss()
-                ShortcutSelectAPPBottomSheet(this, lifecycleScope, object : SelectAPPCallBack {
-                    override fun selectCompleted(model: APPModel) {
-                        selectLegacyShortcutProvider(model.pkgName, configBinding, actionLink)
-                    }
-                }).show()
+        // The built-in template source was removed together with the shortcut import feature.
+        ShortcutSelectAPPBottomSheet(this, lifecycleScope, object : SelectAPPCallBack {
+            override fun selectCompleted(model: APPModel) {
+                selectLegacyShortcutProvider(model.pkgName, configBinding, actionLink)
             }
-
-        bottomSheetView.findViewById<View>(R.id.selectOnlineShortcut)
-            .setOnClickListener {
-                bottomSheet.dismiss()
-                LocalUserShortcutSheet(this, lifecycleScope, object : SelectShortcutCallback {
-                    override fun selectCompleted(model: ShortcutModel) {
-                        actionLink.addParams("uri", model.scheme)
-                        actionLink.addParams("pkg", model.packageName)
-                        commitAction(configBinding, actionLink)
-                    }
-                }).show()
-            }
-
-        bottomSheet.setContentView(bottomSheetView)
-        bottomSheet.show()
+        }).show()
     }
 
     private fun selectLegacyShortcutProvider(
