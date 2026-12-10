@@ -668,8 +668,6 @@
     <string name="search_engine_settings_image_badge">Show image search badge</string>
     <string name="search_engine_drag_reorder">Drag to reorder</string>
     <string name="search_engine_dialog_json_hint">Please enter JSON config</string>
-    <string name="shortcut_preview">Preview</string>
-    <string name="shortcut_install">Add shortcut</string>
     <string name="action_proxy_link_missing">No link provided</string>
     <string name="action_proxy_permission_message">Invocation action:%1$s\nInvocation link:\n%2$s</string>
     <string name="action_proxy_permission_unknown_caller">Unknown app</string>
@@ -763,8 +761,6 @@
     <string name="edit_delete_confirm_title">Confirm deletion</string>
     <string name="edit_delete_confirm_action">Delete</string>
     <string name="edit_delete_confirm_cancel">Cancel</string>
-    <string name="shortcut_added_by">Added by %1$s</string>
-    <string name="shortcut_load_failed">Load failed: %1$s</string>
     <string name="action_view_accessibility_required">Please enable accessibility service before configuring</string>
     <string name="action_view_item_menu_edit">Edit</string>
     <string name="action_view_item_menu_delete">Delete</string>
