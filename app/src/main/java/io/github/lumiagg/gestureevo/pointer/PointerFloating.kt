@@ -130,6 +130,17 @@ class PointerFloating(
     private val pointerHoldSession by lazy {
         PointerDragSession(context, context) { onPointerHoldStopped() }
     }
+    private var mouseLongPressHoldFromPad = false
+    private var mousePadLongPressTriggered = false
+    private val mousePadLongPressRunnable = Runnable {
+        if (mouseModeActive) {
+            mousePadLongPressTriggered = true
+            startMouseLongPress(
+                initialHoldMs = MOUSE_PAD_DRAG_INITIAL_HOLD_MS,
+                fromTouchPad = true,
+            )
+        }
+    }
     private var mouseArrowSpeed = 1.0f
     private var mousePadButtonBackgroundAlpha = 15
     private var mousePadButtonTextAlpha = 95
@@ -378,6 +389,16 @@ class PointerFloating(
 
         /** Simulated mouse mode. */
         const val MOUSE_LONG_PRESS_DURATION_MS = 600L
+
+        /** Touch-pad long-press recognition window. */
+        const val MOUSE_PAD_LONG_PRESS_MS = 380L
+
+        /**
+         * A touch-pad long press has already waited out the recognition window. A minimal
+         * initial stroke marks the virtual touch down; willContinue keeps it held while
+         * pointer movement is streamed.
+         */
+        const val MOUSE_PAD_DRAG_INITIAL_HOLD_MS = 1L
         const val MOUSE_SCROLL_DURATION_MS = 260L
         const val MOUSE_SCROLL_REPEAT_DELAY_MS = 40L
         const val MOUSE_QUICK_SCROLL_STEPS = 30
@@ -612,6 +633,9 @@ class PointerFloating(
     /** Clears mouse-mode-only state. Safe to call repeatedly. */
     private fun resetMouseModeState() {
         mousePadControlGesture = false
+        touchView.removeCallbacks(mousePadLongPressRunnable)
+        mousePadLongPressTriggered = false
+        mouseLongPressHoldFromPad = false
         mouseModeActive = false
         mouseHoldDirection = null
         cancelMouseScrollJobs()
@@ -693,20 +717,39 @@ class PointerFloating(
     private fun onMouseLongPress() {
         if (!mouseModeActive) return
         if (mouseLongPressHoldActive) {
-            mouseLongPressHoldActive = false
-            mousePadOverlay.setLongPressActive(false)
-            pointerHoldSession.end()
+            stopMouseLongPress()
             return
         }
-        if (pointerHoldSession.isBusy) return
+        startMouseLongPress(MOUSE_LONG_PRESS_DURATION_MS, fromTouchPad = false)
+    }
 
+    /**
+     * Starts the injected hold at the current pointer position. The explicit button uses the
+     * long-press duration so the target observes a long press. A touch-pad long press has
+     * already waited out the gesture in `handleMouseTouch`; it starts with a minimal down
+     * stroke and streams pointer movement as continuations.
+     */
+    private fun startMouseLongPress(initialHoldMs: Long, fromTouchPad: Boolean): Boolean {
+        if (!mouseModeActive || mouseLongPressHoldActive || pointerHoldSession.isBusy) {
+            return false
+        }
         cancelMouseScrollJobs()
 
         mouseLongPressHoldActive = true
+        mouseLongPressHoldFromPad = fromTouchPad
         mousePadOverlay.setLongPressActive(true)
         pointerManger.pulseClickFeedback()
         val point = pointerManger.pointerCenter()
-        pointerHoldSession.start(point.x, point.y, MOUSE_LONG_PRESS_DURATION_MS)
+        pointerHoldSession.start(point.x, point.y, initialHoldMs)
+        return true
+    }
+
+    private fun stopMouseLongPress() {
+        mouseLongPressHoldFromPad = false
+        if (!mouseLongPressHoldActive) return
+        mouseLongPressHoldActive = false
+        mousePadOverlay.setLongPressActive(false)
+        pointerHoldSession.end()
     }
 
     private fun onPointerHoldStopped() {
@@ -714,6 +757,7 @@ class PointerFloating(
             if (pointerHoldSession.isActive) return@postOnMain
             if (!mouseLongPressHoldActive) return@postOnMain
             mouseLongPressHoldActive = false
+            mouseLongPressHoldFromPad = false
             mousePadOverlay.setLongPressActive(false)
         }
     }
@@ -1213,11 +1257,22 @@ class PointerFloating(
             if (!mouseMode) return
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    touchView.removeCallbacks(mousePadLongPressRunnable)
+                    if (mouseLongPressHoldFromPad) {
+                        stopMouseLongPress()
+                    }
+                    mousePadLongPressTriggered = false
                     mouseLastX = event.rawX
                     mouseLastY = event.rawY
                     mouseDownX = event.rawX
                     mouseDownY = event.rawY
                     mouseMoved = false
+                    // Hold the empty pad area to start the same injected drag as the explicit
+                    // long-press button. Moving past touch slop cancels recognition.
+                    touchView.postDelayed(
+                        mousePadLongPressRunnable,
+                        MOUSE_PAD_LONG_PRESS_MS,
+                    )
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - mouseLastX
@@ -1226,6 +1281,7 @@ class PointerFloating(
                     mouseLastY = event.rawY
                     if (distance(mouseDownX, mouseDownY, event.rawX, event.rawY) > mouseTouchSlop) {
                         mouseMoved = true
+                        touchView.removeCallbacks(mousePadLongPressRunnable)
                     }
                     // Match the old pointer's absolute mapping speed: one pixel of finger
                     // travel on the pad moves the pointer by screen/pad pixels.
@@ -1234,11 +1290,24 @@ class PointerFloating(
                         dy * mouseScaleY(),
                     )
                 }
-                MotionEvent.ACTION_CANCEL -> {}
+                MotionEvent.ACTION_CANCEL -> {
+                    touchView.removeCallbacks(mousePadLongPressRunnable)
+                    if (mouseLongPressHoldFromPad) {
+                        stopMouseLongPress()
+                    }
+                    mousePadLongPressTriggered = false
+                    mouseMoved = false
+                }
                 MotionEvent.ACTION_UP -> {
-                    if (!mouseMoved) {
+                    touchView.removeCallbacks(mousePadLongPressRunnable)
+                    val longPressed = mousePadLongPressTriggered
+                    if (mouseLongPressHoldFromPad) {
+                        stopMouseLongPress()
+                    }
+                    if (!longPressed && !mouseMoved) {
                         handleMouseTap()
                     }
+                    mousePadLongPressTriggered = false
                     mouseMoved = false
                 }
             }
@@ -1303,7 +1372,8 @@ class PointerFloating(
             pulseClickFeedback()
             val point = pointerCenter()
             // Match the normal pointer's tap path: click immediately after release, no
-            // double-tap window. Double-click and long-press have their own explicit buttons.
+            // double-tap window. A touch-pad long press suppresses this tap; double-click
+            // and the explicit long-press button keep their own paths.
             context.launch {
                 delay(20)
                 if (mouseMode) {
