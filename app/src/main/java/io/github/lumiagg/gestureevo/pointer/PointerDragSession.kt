@@ -6,7 +6,9 @@ import io.github.lumiagg.gestureevo.diagnostics.LogLevel
 import io.github.lumiagg.gestureevo.diagnostics.LogModule
 import io.github.lumiagg.gestureevo.gesture.GestureService
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -16,12 +18,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 /**
- * Keeps one injected touch down after the initial long press and streams pointer movement as
+ * Keeps one injected touch down after the initial hold and streams pointer movement as
  * continuation strokes.
  *
  * Accessibility gestures are immutable once dispatched, but a stroke created with
  * [android.accessibilityservice.GestureDescription.StrokeDescription]'s `willContinue` flag can
- * be extended with `continueStroke`. The initial 600 ms stroke is the long press itself; after
+ * be extended with `continueStroke`. The initial stationary stroke is the long press itself for
+ * the explicit button (600 ms), or a minimal down stroke for the touch-pad latch (1 ms); after
  * it completes the finger is still down, and every pointer update becomes a short MOVE
  * continuation. A final continuation with `willContinue = false` lifts the finger.
  */
@@ -49,8 +52,8 @@ class PointerDragSession(
     private var lastX = 0f
     private var lastY = 0f
     private var moveJob: Job? = null
-    private var heartbeatJob: Job? = null
     private var startupJob: Job? = null
+    private var moveSignal: Channel<Unit>? = null
 
     val isActive: Boolean
         get() = active
@@ -74,13 +77,15 @@ class PointerDragSession(
         latestY = y
         lastX = x
         lastY = y
+        val signal = Channel<Unit>(Channel.CONFLATED)
+        moveSignal = signal
 
         if (!scope.isActive) {
             finish("scope_inactive")
             return
         }
 
-        startupJob = scope.launch {
+        startupJob = scope.launch(Dispatchers.Main.immediate) {
             delay(START_TIMEOUT_MS)
             if (!starting) return@launch
             Log.d(TAG, "start timeout, resetting")
@@ -90,7 +95,7 @@ class PointerDragSession(
             finish("start_timeout")
         }
 
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) {
             val accepted = try {
                 service.beginPointerDrag(x, y, initialHoldMs)
             } catch (_: Throwable) {
@@ -117,8 +122,7 @@ class PointerDragSession(
                 return@launch
             }
 
-            moveJob = scope.launch { moveLoop() }
-            heartbeatJob = scope.launch { heartbeatLoop() }
+            moveJob = scope.launch(Dispatchers.Main.immediate) { moveLoop(signal) }
         }
     }
 
@@ -127,6 +131,7 @@ class PointerDragSession(
         if (!active) return
         latestX = x
         latestY = y
+        moveSignal?.trySend(Unit)
     }
 
     /** Lifts the injected finger. Safe to call repeatedly. */
@@ -142,47 +147,45 @@ class PointerDragSession(
         if (starting) return
 
         val move = moveJob
-        val heartbeat = heartbeatJob
         moveJob = null
-        heartbeatJob = null
 
-        scope.launch {
-            move?.cancelAndJoinQuietly()
-            heartbeat?.cancelAndJoinQuietly()
+        scope.launch(Dispatchers.Main.immediate) {
+            // A continuation can only be ended after the preceding stroke has completed.
+            // Wait for an in-flight move before lifting instead of cancelling it mid-dispatch.
             mutex.withLock { endDragQuietly() }
+            move?.cancelAndJoinQuietly()
             finish("user_end")
         }
     }
 
-    private suspend fun moveLoop() {
+    /**
+     * Pumps pointer updates to the accessibility gesture. Only the newest target is kept
+     * (conflated channel), and the next segment is dispatched after the previous one has
+     * completed, with no fixed wait between segments. When no movement arrives for
+     * [HEARTBEAT_INTERVAL_MS], a tiny stationary continuation keeps the stroke alive.
+     */
+    private suspend fun moveLoop(signal: Channel<Unit>) {
         while (active && scope.isActive) {
+            val signalReceived = withTimeoutOrNull(HEARTBEAT_INTERVAL_MS) { signal.receive() }
+            if (!active) return
+            if (signalReceived == null) {
+                val accepted = continueDrag(lastX, lastY, HEARTBEAT_DURATION_MS)
+                if (!accepted) {
+                    if (active) finish("heartbeat_rejected")
+                    return
+                }
+                continue
+            }
             val targetX = latestX
             val targetY = latestY
             if (abs(targetX - lastX) > MOVE_EPSILON || abs(targetY - lastY) > MOVE_EPSILON) {
                 val accepted = continueDrag(targetX, targetY, MOVE_DURATION_MS)
                 if (!accepted) {
-                    finish("move_rejected")
+                    if (active) finish("move_rejected")
                     return
                 }
                 lastX = targetX
                 lastY = targetY
-            }
-            delay(MOVE_INTERVAL_MS)
-        }
-    }
-
-    /**
-     * A `willContinue` stroke stays down, but keeping a tiny continuation alive makes the
-     * session robust across OEM gesture implementations that time out an otherwise idle stroke.
-     */
-    private suspend fun heartbeatLoop() {
-        while (active && scope.isActive) {
-            delay(HEARTBEAT_INTERVAL_MS)
-            if (!active) return
-            val accepted = continueDrag(lastX, lastY, HEARTBEAT_DURATION_MS)
-            if (!accepted) {
-                finish("heartbeat_rejected")
-                return
             }
         }
     }
@@ -238,8 +241,7 @@ class PointerDragSession(
         const val TAG = "PointerDragSession"
         const val START_TIMEOUT_MS = 1_800L
         const val INITIAL_HOLD_MS = 600L
-        const val MOVE_INTERVAL_MS = 16L
-        const val MOVE_DURATION_MS = 16L
+        const val MOVE_DURATION_MS = 1L
         const val HEARTBEAT_INTERVAL_MS = 700L
         const val HEARTBEAT_DURATION_MS = 1L
         const val MOVE_EPSILON = 0.5f
